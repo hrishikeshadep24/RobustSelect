@@ -1,0 +1,242 @@
+algorithms:
+- default_hyperparameters:
+    C: 1.0
+    max_iter: 500
+    random_state: 42
+    solver: lbfgs
+  library_class: sklearn.linear_model.LogisticRegression
+  name: Logistic Regression
+  needs_scaling: true
+  rationale: Linear baseline; sensitive to feature scale and noise; interpretable
+    coefficients.
+- default_hyperparameters:
+    metric: euclidean
+    n_neighbors: 5
+    weights: uniform
+  library_class: sklearn.neighbors.KNeighborsClassifier
+  name: KNN
+  needs_scaling: true
+  rationale: Instance-based; highly sensitive to feature noise and scale; no training
+    phase.
+- default_hyperparameters:
+    max_depth: 10
+    min_samples_split: 5
+    random_state: 42
+  library_class: sklearn.tree.DecisionTreeClassifier
+  name: Decision Tree
+  needs_scaling: false
+  rationale: Interpretable tree; moderately robust to outliers; benchmark for XGBoost
+    comparison.
+- default_hyperparameters:
+    max_depth: null
+    min_samples_split: 2
+    n_estimators: 100
+    n_jobs: -1
+    random_state: 42
+  library_class: sklearn.ensemble.RandomForestClassifier
+  name: Random Forest
+  needs_scaling: false
+  rationale: Strong ensemble baseline; expected high robustness via averaging over
+    trees.
+- default_hyperparameters:
+    C: 1.0
+    gamma: scale
+    kernel: rbf
+    probability: true
+    random_state: 42
+  library_class: sklearn.svm.SVC
+  name: SVM (RBF)
+  needs_scaling: true
+  rationale: Non-linear, margin-based; sensitive to outliers; represents kernel methods.
+- default_hyperparameters:
+    colsample_bytree: 0.8
+    eval_metric: mlogloss
+    learning_rate: 0.1
+    max_depth: 6
+    n_estimators: 100
+    n_jobs: -1
+    random_state: 42
+    subsample: 0.8
+    use_label_encoder: false
+  library_class: xgboost.XGBClassifier
+  name: XGBoost
+  needs_scaling: false
+  rationale: State-of-the-art gradient boosting; expected robust via regularization.
+feasibility:
+  budget: 10000
+  formula: n_datasets × n_perturbations × n_severities × n_models × n_seeds
+  n_datasets: 8
+  n_models: 6
+  n_perturbations: 4
+  n_seeds: 5
+  n_severities: 5
+  over_budget: false
+  total_runs: 4800
+git_commit: null
+knowledge_base_datasets:
+- wine-quality
+- mushroom
+- churn
+- glass
+- sonar
+- optdigits
+- banknote
+- car-evaluation
+locked: true
+locked_at: '2026-10-23T08:51:21.759304+00:00'
+metrics:
+- description: Fraction of correctly classified instances.
+  formula: accuracy = correct / total
+  formula_latex: \text{Acc} = \frac{\text{TP}+\text{TN}}{N}
+  is_primary: false
+  name: Accuracy
+- description: Average precision across all classes (equal weight).
+  formula: precision_macro = mean(TP_k / (TP_k + FP_k)) over classes k
+  formula_latex: \text{Prec}_{\text{macro}} = \frac{1}{K}\sum_k \frac{TP_k}{TP_k+FP_k}
+  is_primary: false
+  name: Precision (macro)
+- description: Average recall across all classes (equal weight).
+  formula: recall_macro = mean(TP_k / (TP_k + FN_k)) over classes k
+  formula_latex: \text{Rec}_{\text{macro}} = \frac{1}{K}\sum_k \frac{TP_k}{TP_k+FN_k}
+  is_primary: false
+  name: Recall (macro)
+- description: Harmonic mean of macro precision and recall. PRIMARY metric.
+  formula: F1_macro = 2 * precision_macro * recall_macro / (precision_macro + recall_macro)
+  formula_latex: F1_{\text{macro}} = \frac{2 \cdot \text{Prec}_{\text{macro}} \cdot
+    \text{Rec}_{\text{macro}}}{\text{Prec}_{\text{macro}} + \text{Rec}_{\text{macro}}}
+  is_primary: true
+  name: F1 macro (primary)
+- description: Absolute performance degradation due to perturbation.
+  formula: abs_drop = score_clean - score_perturbed
+  formula_latex: \Delta_{\text{abs}} = s_{\text{clean}} - s_{\text{perturbed}}
+  is_primary: false
+  name: Absolute Drop
+- description: Relative performance degradation (scale-free).
+  formula: rel_drop = (score_clean - score_perturbed) / score_clean
+  formula_latex: \Delta_{\text{rel}} = \frac{s_{\text{clean}} - s_{\text{perturbed}}}{s_{\text{clean}}}
+  is_primary: false
+  name: Relative Drop
+- description: Standard deviation of drop across severity levels; low = stable.
+  formula: stability = std(drop[severity=0.05, 0.10, 0.20, 0.30])
+  formula_latex: \sigma_{\Delta} = \text{std}(\Delta_{\text{sev}})
+  is_primary: false
+  name: Stability (Std of Drop)
+- description: Area under the degradation curve normalized to [0,1]; higher = more
+    degradation.
+  formula: auc_deg = trapz(drop_curve) / (max_severity * max_drop)
+  formula_latex: \text{AUC}_{\text{deg}} = \frac{\int_0^{s_{\max}} \Delta(s) \, ds}{s_{\max}
+    \cdot \Delta_{\max}}
+  is_primary: false
+  name: AUC Degradation
+- description: Standard deviation of performance across repeated seeds; measures run-to-run
+    variance.
+  formula: seed_var = std(score_over_seeds)
+  formula_latex: \sigma_{\text{seed}} = \text{std}(s_{\text{seed}_1}, \ldots, s_{\text{seed}_N})
+  is_primary: false
+  name: Seed Variance
+perturbations:
+- applied_to: train_and_val
+  columns_affected: All feature columns (numeric and categorical), independent per
+    cell
+  definition: Randomly set a fraction p of all feature values to NaN, completely at
+    random (MCAR). The missing mechanism is ignorable.
+  formula_pseudocode: mask = random(shape=X.shape) < severity; X[mask] = NaN
+  name: Missing Values (MCAR)
+  perturbation_type: missing_mcar
+  seed_handling: Unique seed per (dataset, perturbation, severity, repeat_seed) tuple
+  what_is_logged:
+  - severity_level
+  - n_cells_missing_injected
+  - actual_missing_pct
+  - seed
+  - dataset
+  - split
+- applied_to: train_and_val
+  columns_affected: Numeric feature columns only
+  definition: Add zero-mean Gaussian noise scaled by each numeric feature's training-set
+    standard deviation. noise ~ N(0, severity * std_j) for feature j.
+  formula_pseudocode: X[:, j] += N(0, severity * std_train[j]) for each numeric j
+  name: Feature Noise (Gaussian)
+  perturbation_type: feature_noise
+  seed_handling: Unique seed per (dataset, perturbation, severity, repeat_seed) tuple
+  what_is_logged:
+  - severity_level
+  - n_features_affected
+  - mean_noise_std
+  - seed
+  - dataset
+  - split
+- applied_to: train_and_val
+  columns_affected: Numeric feature columns only
+  definition: 'Replace a fraction p of numeric feature values with extreme values:
+    μ ± k*σ where k is drawn from Uniform(5, 10). Simulates sensor faults or data-entry
+    errors.'
+  formula_pseudocode: idx = random_sample(p fraction); X[idx, j] = mean_j ± Uniform(5,10)*std_j
+  name: Outliers (Extreme Injection)
+  perturbation_type: outlier
+  seed_handling: Unique seed per (dataset, perturbation, severity, repeat_seed) tuple
+  what_is_logged:
+  - severity_level
+  - n_outliers_injected
+  - k_range
+  - seed
+  - dataset
+  - split
+- applied_to: train_only
+  columns_affected: Target column (training split only)
+  definition: Flip a fraction p of TRAINING labels uniformly to another class. Validation
+    and test labels remain clean. Simulates annotation errors.
+  formula_pseudocode: idx = random_sample(p fraction of train); y_train[idx] = random_choice(classes
+    - {y_true})
+  name: Label Noise (Class Flip)
+  perturbation_type: label_noise
+  seed_handling: Unique seed per (dataset, perturbation, severity, repeat_seed) tuple
+  what_is_logged:
+  - severity_level
+  - n_labels_flipped
+  - flip_distribution
+  - seed
+  - dataset
+protocol:
+  n_seeds: 5
+  preprocessing:
+    encoding_categorical: one_hot
+    fit_on: train_only
+    imputation_categorical: most_frequent
+    imputation_numeric: median
+    note: Preprocessing fitted on TRAIN split only; applied to val/test
+    scaling_scale_sensitive_models: standard
+  seed_list:
+  - 42
+  - 123
+  - 456
+  - 789
+  - 1001
+  test_ratio: 0.2
+  test_set_rule: NEVER used for tuning or model selection. Inspected only in Phase
+    6.
+  train_ratio: 0.6
+  val_ratio: 0.2
+run_budget: 10000
+severities:
+  heldout_note: RESERVED for Phase 7 generalization test. DO NOT USE when building
+    knowledge base.
+  heldout_severities:
+  - 0.15
+  - 0.25
+  label_noise_severities:
+  - 0.0
+  - 0.05
+  - 0.1
+  - 0.2
+  main_severities:
+  - 0.0
+  - 0.05
+  - 0.1
+  - 0.2
+  - 0.3
+unseen_datasets:
+- adult
+- letter
+version: 1.0.0
+version_hash: d6af53c1f04e

@@ -1,0 +1,194 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Light theme */
+    --background: 220 30% 97%;
+    --foreground: 220 20% 8%;
+    --card: 0 0% 100%;
+    --card-foreground: 220 20% 8%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 220 20% 8%;
+    --primary: 220 75% 52%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 220 20% 92%;
+    --secondary-foreground: 220 20% 20%;
+    --muted: 220 20% 94%;
+    --muted-foreground: 220 15% 50%;
+    --accent: 220 20% 92%;
+    --accent-foreground: 220 20% 20%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 220 20% 88%;
+    --input: 220 20% 88%;
+    --ring: 220 75% 52%;
+    --radius: 0.625rem;
+
+    /* Phase colors */
+    --phase-1: hsl(220 75% 52%);
+    --phase-2: hsl(258 80% 65%);
+    --phase-3: hsl(174 72% 48%);
+    --phase-4: hsl(38 92% 55%);
+    --phase-5: hsl(350 80% 62%);
+    --phase-6: hsl(142 72% 45%);
+    --phase-7: hsl(280 70% 60%);
+
+    /* Sidebar */
+    --sidebar: 220 25% 98%;
+    --sidebar-border: 220 20% 90%;
+    --sidebar-width: 260px;
+    --topbar-height: 56px;
+  }
+
+  .dark {
+    --background: 222 25% 8%;
+    --foreground: 220 20% 92%;
+    --card: 222 25% 11%;
+    --card-foreground: 220 20% 92%;
+    --popover: 222 25% 11%;
+    --popover-foreground: 220 20% 92%;
+    --primary: 220 80% 62%;
+    --primary-foreground: 220 20% 8%;
+    --secondary: 222 25% 16%;
+    --secondary-foreground: 220 20% 80%;
+    --muted: 222 25% 14%;
+    --muted-foreground: 220 15% 55%;
+    --accent: 222 25% 16%;
+    --accent-foreground: 220 20% 80%;
+    --destructive: 0 65% 55%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 222 25% 18%;
+    --input: 222 25% 16%;
+    --ring: 220 80% 62%;
+
+    --sidebar: 222 25% 6%;
+    --sidebar-border: 222 25% 14%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-muted-foreground/30 rounded-full;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-muted-foreground/50;
+  }
+}
+
+@layer components {
+  /* Glassmorphism card */
+  .glass-card {
+    @apply backdrop-blur-md bg-card/80 border border-border/50 shadow-lg;
+  }
+
+  /* Phase status chips */
+  .phase-chip {
+    @apply inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium;
+  }
+  .phase-chip-active {
+    @apply bg-primary/15 text-primary border border-primary/30;
+  }
+  .phase-chip-locked {
+    @apply bg-muted text-muted-foreground border border-border;
+  }
+  .phase-chip-done {
+    @apply bg-accent-green/15 text-green-600 dark:text-green-400 border border-green-500/30;
+  }
+
+  /* Gradient text */
+  .gradient-text {
+    @apply bg-gradient-to-r from-primary via-purple-500 to-accent-teal bg-clip-text text-transparent;
+  }
+
+  /* Shimmer loading state */
+  .shimmer {
+    background: linear-gradient(
+      90deg,
+      hsl(var(--muted)) 0%,
+      hsl(var(--muted-foreground) / 0.1) 50%,
+      hsl(var(--muted)) 100%
+    );
+    background-size: 200px 100%;
+    animation: shimmer 1.5s infinite;
+  }
+
+  /* Code block */
+  .code-block {
+    @apply font-mono text-sm bg-muted rounded-md p-4 overflow-auto;
+  }
+
+  /* Sidebar item */
+  .sidebar-item {
+    @apply flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium
+           transition-all duration-150 cursor-pointer select-none;
+  }
+  .sidebar-item-active {
+    @apply bg-primary/10 text-primary;
+  }
+  .sidebar-item-locked {
+    @apply opacity-50 cursor-not-allowed;
+  }
+  .sidebar-item-hover {
+    @apply hover:bg-muted;
+  }
+
+  /* Danger zone banner */
+  .danger-banner {
+    @apply flex items-start gap-3 p-4 rounded-lg border border-destructive/40
+           bg-destructive/5 text-sm;
+  }
+
+  /* Coverage bar */
+  .coverage-bar {
+    @apply relative h-2 rounded-full bg-muted overflow-hidden;
+  }
+  .coverage-bar-fill {
+    @apply absolute inset-y-0 left-0 rounded-full bg-primary transition-all duration-500;
+  }
+  .coverage-bar-selected {
+    @apply absolute inset-y-0 rounded-full bg-accent-teal/80 transition-all duration-500;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  /* Phase-specific accent colors via CSS var */
+  .border-phase-1 { border-color: var(--phase-1); }
+  .bg-phase-1\/10 { background-color: hsl(220 75% 52% / 0.1); }
+  .text-phase-1 { color: var(--phase-1); }
+
+  /* Animated underline on hover */
+  .animated-underline {
+    @apply relative;
+  }
+  .animated-underline::after {
+    @apply absolute bottom-0 left-0 h-px w-0 bg-primary transition-all duration-300 content-[''];
+  }
+  .animated-underline:hover::after {
+    @apply w-full;
+  }
+}

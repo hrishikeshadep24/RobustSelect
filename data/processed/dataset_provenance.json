@@ -1,0 +1,374 @@
+{
+  "adult": {
+    "source": "openml",
+    "openml_id": 179,
+    "openml_version": 1,
+    "license": "Public",
+    "name": "adult",
+    "target_col": "__target__",
+    "download_date": "2026-10-23T08:43:29.355540+00:00",
+    "checksum": "858b073116feaced92995f0957eaf47a",
+    "n_rows": 48842,
+    "n_cols": 15,
+    "cap_applied": null,
+    "domain": "finance",
+    "tags": [
+      "binary",
+      "mixed",
+      "large",
+      "natural_missing"
+    ]
+  },
+  "credit-g": {
+    "source": "openml",
+    "openml_id": 31,
+    "openml_version": 1,
+    "license": "Public",
+    "name": "credit-g",
+    "target_col": "__target__",
+    "download_date": "2026-10-23T08:43:58.545411+00:00",
+    "checksum": "9d7ec931bce0636dbf43e7de77db1250",
+    "n_rows": 1000,
+    "n_cols": 21,
+    "cap_applied": null,
+    "domain": "finance",
+    "tags": [
+      "binary",
+      "mixed"
+    ]
+  },
+  "breast-w": {
+    "source": "openml",
+    "openml_name": "breast-w",
+    "dataset_id": "15",
+    "url": "https://www.openml.org/search?type=data&id=15",
+    "name": "breast-w",
+    "target_col": "Class",
+    "download_date": "2026-10-23T08:45:58.271880+00:00",
+    "checksum": "a45beb2a4018a1d859edd6ca902e0505",
+    "n_rows": 699,
+    "n_cols": 10,
+    "cap_applied": null,
+    "domain": "medical",
+    "tags": [
+      "binary",
+      "numeric",
+      "natural_missing"
+    ]
+  },
+  "diabetes": {
+    "source": "openml",
+    "openml_name": "diabetes",
+    "dataset_id": "37",
+    "url": "https://www.openml.org/search?type=data&id=37",
+    "name": "diabetes",
+    "target_col": "class",
+    "download_date": "2026-10-23T08:46:10.801667+00:00",
+    "checksum": "5b9adc4da860aacb9a60c793476f8590",
+    "n_rows": 768,
+    "n_cols": 9,
+    "cap_applied": null,
+    "domain": "medical",
+    "tags": [
+      "binary",
+      "numeric",
+      "imbalanced"
+    ]
+  },
+  "heart-disease": {
+    "source": "openml",
+    "openml_name": "heart-statlog",
+    "dataset_id": "53",
+    "url": "https://www.openml.org/search?type=data&id=53",
+    "name": "heart-disease",
+    "target_col": "class",
+    "download_date": "2026-10-23T08:46:58.350529+00:00",
+    "checksum": "ebd3b2f801fc6b123686c617f4bcefb4",
+    "n_rows": 270,
+    "n_cols": 14,
+    "cap_applied": null,
+    "domain": "medical",
+    "tags": [
+      "binary",
+      "mixed"
+    ]
+  },
+  "spambase": {
+    "source": "openml",
+    "openml_name": "spambase",
+    "dataset_id": "44",
+    "url": "https://www.openml.org/search?type=data&id=44",
+    "name": "spambase",
+    "target_col": "class",
+    "download_date": "2026-10-23T08:47:08.604068+00:00",
+    "checksum": "d547385a543b5a144867018cf2b3be16",
+    "n_rows": 4601,
+    "n_cols": 58,
+    "cap_applied": null,
+    "domain": "text_spam",
+    "tags": [
+      "binary",
+      "numeric"
+    ]
+  },
+  "ionosphere": {
+    "source": "openml",
+    "openml_name": "ionosphere",
+    "dataset_id": "59",
+    "url": "https://www.openml.org/search?type=data&id=59",
+    "name": "ionosphere",
+    "target_col": "class",
+    "download_date": "2026-10-23T08:47:18.713475+00:00",
+    "checksum": "f867ebb8e2bf297e66ad6c53c5cf998d",
+    "n_rows": 351,
+    "n_cols": 35,
+    "cap_applied": null,
+    "domain": "signal_sensor",
+    "tags": [
+      "binary",
+      "numeric",
+      "imbalanced"
+    ]
+  },
+  "sonar": {
+    "source": "openml",
+    "openml_name": "sonar",
+    "dataset_id": "40",
+    "url": "https://www.openml.org/search?type=data&id=40",
+    "name": "sonar",
+    "target_col": "Class",
+    "download_date": "2026-10-23T08:47:29.019660+00:00",
+    "checksum": "f227cddc226aced3e5247f086287ad8e",
+    "n_rows": 208,
+    "n_cols": 61,
+    "cap_applied": null,
+    "domain": "signal_sensor",
+    "tags": [
+      "binary",
+      "numeric"
+    ]
+  },
+  "banknote": {
+    "source": "openml",
+    "openml_name": "banknote-authentication",
+    "dataset_id": "1462",
+    "url": "https://www.openml.org/search?type=data&id=1462",
+    "name": "banknote",
+    "target_col": "Class",
+    "download_date": "2026-10-23T08:47:45.422278+00:00",
+    "checksum": "d6ce1603621eef92d9ead7b38a2dbfe2",
+    "n_rows": 1372,
+    "n_cols": 5,
+    "cap_applied": null,
+    "domain": "finance",
+    "tags": [
+      "binary",
+      "numeric"
+    ]
+  },
+  "wine-quality": {
+    "source": "openml",
+    "openml_name": "wine-quality-red",
+    "dataset_id": "40691",
+    "url": "https://www.openml.org/search?type=data&id=40691",
+    "name": "wine-quality",
+    "target_col": "class",
+    "download_date": "2026-10-23T08:47:55.803060+00:00",
+    "checksum": "4d9bf605ab0cd8e4610615328c6489e9",
+    "n_rows": 1599,
+    "n_cols": 12,
+    "cap_applied": null,
+    "domain": "industrial",
+    "tags": [
+      "multiclass",
+      "numeric"
+    ]
+  },
+  "bank-marketing": {
+    "source": "openml",
+    "openml_name": "bank-marketing",
+    "dataset_id": "1461",
+    "url": "https://www.openml.org/search?type=data&id=1461",
+    "name": "bank-marketing",
+    "target_col": "Class",
+    "download_date": "2026-10-23T08:48:09.912682+00:00",
+    "checksum": "71e1fde9ca1cdfc627a2e54ea0401f0c",
+    "n_rows": 45211,
+    "n_cols": 17,
+    "cap_applied": null,
+    "domain": "consumer_telecom",
+    "tags": [
+      "binary",
+      "mixed",
+      "large",
+      "imbalanced"
+    ]
+  },
+  "mushroom": {
+    "source": "openml",
+    "openml_name": "mushroom",
+    "dataset_id": "24",
+    "url": "https://www.openml.org/search?type=data&id=24",
+    "name": "mushroom",
+    "target_col": "class",
+    "download_date": "2026-10-23T08:48:21.364273+00:00",
+    "checksum": "ea72ef44b029651b59f3f5543a411398",
+    "n_rows": 8124,
+    "n_cols": 23,
+    "cap_applied": null,
+    "domain": "biology_nature",
+    "tags": [
+      "binary",
+      "categorical"
+    ]
+  },
+  "car-evaluation": {
+    "source": "openml",
+    "openml_name": "car",
+    "dataset_id": "991",
+    "url": "https://www.openml.org/search?type=data&id=991",
+    "name": "car-evaluation",
+    "target_col": "binaryClass",
+    "download_date": "2026-10-23T08:48:28.538126+00:00",
+    "checksum": "2c87db3cc601813f0484910fdc1ddd8c",
+    "n_rows": 1728,
+    "n_cols": 7,
+    "cap_applied": null,
+    "domain": "consumer_telecom",
+    "tags": [
+      "multiclass",
+      "categorical"
+    ]
+  },
+  "optdigits": {
+    "source": "openml",
+    "openml_name": "optdigits",
+    "dataset_id": "28",
+    "url": "https://www.openml.org/search?type=data&id=28",
+    "name": "optdigits",
+    "target_col": "class",
+    "download_date": "2026-10-23T08:48:40.055248+00:00",
+    "checksum": "60f1f6d07924be988c9f7855a0c9df03",
+    "n_rows": 5620,
+    "n_cols": 65,
+    "cap_applied": null,
+    "domain": "image_derived",
+    "tags": [
+      "multiclass",
+      "numeric"
+    ]
+  },
+  "letter": {
+    "source": "openml",
+    "openml_name": "letter",
+    "dataset_id": "6",
+    "url": "https://www.openml.org/search?type=data&id=6",
+    "name": "letter",
+    "target_col": "class",
+    "download_date": "2026-10-23T08:48:59.724617+00:00",
+    "checksum": "1db381498299c4520da52fdd101911d1",
+    "n_rows": 20000,
+    "n_cols": 17,
+    "cap_applied": null,
+    "domain": "image_derived",
+    "tags": [
+      "multiclass",
+      "numeric",
+      "large"
+    ]
+  },
+  "satimage": {
+    "source": "openml",
+    "openml_name": "satimage",
+    "dataset_id": "182",
+    "url": "https://www.openml.org/search?type=data&id=182",
+    "name": "satimage",
+    "target_col": "class",
+    "download_date": "2026-10-23T08:49:21.082588+00:00",
+    "checksum": "b14023ca4b6defbd9afce32eb7ce7f3b",
+    "n_rows": 6430,
+    "n_cols": 37,
+    "cap_applied": null,
+    "domain": "image_derived",
+    "tags": [
+      "multiclass",
+      "numeric"
+    ]
+  },
+  "vehicle": {
+    "source": "openml",
+    "openml_name": "vehicle",
+    "dataset_id": "54",
+    "url": "https://www.openml.org/search?type=data&id=54",
+    "name": "vehicle",
+    "target_col": "Class",
+    "download_date": "2026-10-23T08:49:32.604650+00:00",
+    "checksum": "f39a4f55e8e798df53a78b68f5cfe5b4",
+    "n_rows": 846,
+    "n_cols": 19,
+    "cap_applied": null,
+    "domain": "industrial",
+    "tags": [
+      "multiclass",
+      "numeric"
+    ]
+  },
+  "glass": {
+    "source": "openml",
+    "openml_name": "glass",
+    "dataset_id": "41",
+    "url": "https://www.openml.org/search?type=data&id=41",
+    "name": "glass",
+    "target_col": "Type",
+    "download_date": "2026-10-23T08:49:42.304797+00:00",
+    "checksum": "1fdcac1ef28ac6c2f8675450bd6d9225",
+    "n_rows": 214,
+    "n_cols": 10,
+    "cap_applied": null,
+    "domain": "industrial",
+    "tags": [
+      "multiclass",
+      "numeric",
+      "small",
+      "imbalanced"
+    ]
+  },
+  "phoneme": {
+    "source": "openml",
+    "openml_name": "phoneme",
+    "dataset_id": "1489",
+    "url": "https://www.openml.org/search?type=data&id=1489",
+    "name": "phoneme",
+    "target_col": "Class",
+    "download_date": "2026-10-23T08:49:53.410092+00:00",
+    "checksum": "931fcaa20d85c3b73d703afba52f3c29",
+    "n_rows": 5404,
+    "n_cols": 6,
+    "cap_applied": null,
+    "domain": "signal_sensor",
+    "tags": [
+      "binary",
+      "numeric",
+      "imbalanced"
+    ]
+  },
+  "churn": {
+    "source": "openml",
+    "openml_name": "churn",
+    "dataset_id": "40701",
+    "url": "https://www.openml.org/search?type=data&id=40701",
+    "name": "churn",
+    "target_col": "class",
+    "download_date": "2026-10-23T08:50:02.204065+00:00",
+    "checksum": "0fc1255a8bbd1cabdd66328f8b8a8454",
+    "n_rows": 5000,
+    "n_cols": 21,
+    "cap_applied": null,
+    "domain": "consumer_telecom",
+    "tags": [
+      "binary",
+      "mixed",
+      "imbalanced"
+    ]
+  }
+}

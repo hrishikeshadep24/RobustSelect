@@ -1,0 +1,16 @@
+{
+  "locked": true,
+  "config_version": "d6af53c1f04e",
+  "locked_at": "2026-10-23T08:51:21.828308+00:00",
+  "git_commit": null,
+  "checklist": {
+    "research_question_finalized": true,
+    "literature_reviewed": true,
+    "datasets_selected": true,
+    "algorithms_selected": true,
+    "perturbations_defined": true,
+    "severities_metrics_defined": true,
+    "protocol_defined": true,
+    "config_locked": true
+  }
+}

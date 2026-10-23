@@ -1,0 +1,328 @@
+{
+  "selected_names": [
+    "wine-quality",
+    "mushroom",
+    "churn",
+    "glass",
+    "adult",
+    "sonar",
+    "letter",
+    "optdigits",
+    "banknote",
+    "car-evaluation"
+  ],
+  "knowledge_base": [
+    "wine-quality",
+    "mushroom",
+    "churn",
+    "glass",
+    "sonar",
+    "optdigits",
+    "banknote",
+    "car-evaluation"
+  ],
+  "unseen": [
+    "adult",
+    "letter"
+  ],
+  "ranked_candidates": [
+    {
+      "name": "adult",
+      "kept": true,
+      "forced_keep": false,
+      "forced_drop": false,
+      "nearest_kept_neighbor": null,
+      "nearest_distance": null,
+      "reason": "Kept: maximally distant from other selected datasets.",
+      "unique_contributions": []
+    },
+    {
+      "name": "credit-g",
+      "kept": false,
+      "forced_keep": false,
+      "forced_drop": false,
+      "nearest_kept_neighbor": "churn",
+      "nearest_distance": 1.7516,
+      "reason": "Dropped: very similar to 'churn' in size, features, and balance; 'churn' covers this region of characteristic space better.",
+      "unique_contributions": []
+    },
+    {
+      "name": "breast-w",
+      "kept": false,
+      "forced_keep": false,
+      "forced_drop": false,
+      "nearest_kept_neighbor": "banknote",
+      "nearest_distance": 1.2613,
+      "reason": "Dropped: very similar to 'banknote' in size, features, and balance; 'banknote' covers this region of characteristic space better.",
+      "unique_contributions": []
+    },
+    {
+      "name": "diabetes",
+      "kept": false,
+      "forced_keep": false,
+      "forced_drop": false,
+      "nearest_kept_neighbor": "glass",
+      "nearest_distance": 1.5083,
+      "reason": "Dropped: very similar to 'glass' in size, features, and balance; 'glass' covers this region of characteristic space better.",
+      "unique_contributions": []
+    },
+    {
+      "name": "heart-disease",
+      "kept": false,
+      "forced_keep": false,
+      "forced_drop": false,
+      "nearest_kept_neighbor": "glass",
+      "nearest_distance": 1.6938,
+      "reason": "Dropped: very similar to 'glass' in size, features, and balance; 'glass' covers this region of characteristic space better.",
+      "unique_contributions": []
+    },
+    {
+      "name": "spambase",
+      "kept": false,
+      "forced_keep": false,
+      "forced_drop": false,
+      "nearest_kept_neighbor": "optdigits",
+      "nearest_distance": 1.6144,
+      "reason": "Dropped: very similar to 'optdigits' in size, features, and balance; 'optdigits' covers this region of characteristic space better.",
+      "unique_contributions": []
+    },
+    {
+      "name": "ionosphere",
+      "kept": false,
+      "forced_keep": false,
+      "forced_drop": false,
+      "nearest_kept_neighbor": "sonar",
+      "nearest_distance": 1.6014,
+      "reason": "Dropped: very similar to 'sonar' in size, features, and balance; 'sonar' covers this region of characteristic space better.",
+      "unique_contributions": []
+    },
+    {
+      "name": "sonar",
+      "kept": true,
+      "forced_keep": false,
+      "forced_drop": false,
+      "nearest_kept_neighbor": null,
+      "nearest_distance": null,
+      "reason": "Kept: maximally distant from other selected datasets.",
+      "unique_contributions": []
+    },
+    {
+      "name": "banknote",
+      "kept": true,
+      "forced_keep": false,
+      "forced_drop": false,
+      "nearest_kept_neighbor": null,
+      "nearest_distance": null,
+      "reason": "Kept: maximally distant from other selected datasets.",
+      "unique_contributions": []
+    },
+    {
+      "name": "wine-quality",
+      "kept": true,
+      "forced_keep": false,
+      "forced_drop": false,
+      "nearest_kept_neighbor": null,
+      "nearest_distance": null,
+      "reason": "Kept: maximally distant from other selected datasets.",
+      "unique_contributions": []
+    },
+    {
+      "name": "bank-marketing",
+      "kept": false,
+      "forced_keep": false,
+      "forced_drop": false,
+      "nearest_kept_neighbor": "churn",
+      "nearest_distance": 1.8313,
+      "reason": "Dropped: very similar to 'churn' in size, features, and balance; 'churn' covers this region of characteristic space better.",
+      "unique_contributions": []
+    },
+    {
+      "name": "mushroom",
+      "kept": true,
+      "forced_keep": false,
+      "forced_drop": false,
+      "nearest_kept_neighbor": null,
+      "nearest_distance": null,
+      "reason": "Kept: maximally distant from other selected datasets.",
+      "unique_contributions": []
+    },
+    {
+      "name": "car-evaluation",
+      "kept": true,
+      "forced_keep": false,
+      "forced_drop": false,
+      "nearest_kept_neighbor": null,
+      "nearest_distance": null,
+      "reason": "Kept: maximally distant from other selected datasets.",
+      "unique_contributions": []
+    },
+    {
+      "name": "optdigits",
+      "kept": true,
+      "forced_keep": false,
+      "forced_drop": false,
+      "nearest_kept_neighbor": null,
+      "nearest_distance": null,
+      "reason": "Kept: maximally distant from other selected datasets.",
+      "unique_contributions": []
+    },
+    {
+      "name": "letter",
+      "kept": true,
+      "forced_keep": false,
+      "forced_drop": false,
+      "nearest_kept_neighbor": null,
+      "nearest_distance": null,
+      "reason": "Kept: maximally distant from other selected datasets.",
+      "unique_contributions": []
+    },
+    {
+      "name": "satimage",
+      "kept": false,
+      "forced_keep": false,
+      "forced_drop": false,
+      "nearest_kept_neighbor": "optdigits",
+      "nearest_distance": 1.0739,
+      "reason": "Dropped: very similar to 'optdigits' in size, features, and balance; 'optdigits' covers this region of characteristic space better.",
+      "unique_contributions": []
+    },
+    {
+      "name": "vehicle",
+      "kept": false,
+      "forced_keep": false,
+      "forced_drop": false,
+      "nearest_kept_neighbor": "churn",
+      "nearest_distance": 1.3362,
+      "reason": "Dropped: very similar to 'churn' in size, features, and balance; 'churn' covers this region of characteristic space better.",
+      "unique_contributions": []
+    },
+    {
+      "name": "glass",
+      "kept": true,
+      "forced_keep": false,
+      "forced_drop": false,
+      "nearest_kept_neighbor": null,
+      "nearest_distance": null,
+      "reason": "Kept: maximally distant from other selected datasets.",
+      "unique_contributions": []
+    },
+    {
+      "name": "phoneme",
+      "kept": false,
+      "forced_keep": false,
+      "forced_drop": false,
+      "nearest_kept_neighbor": "banknote",
+      "nearest_distance": 1.7676,
+      "reason": "Dropped: very similar to 'banknote' in size, features, and balance; 'banknote' covers this region of characteristic space better.",
+      "unique_contributions": []
+    },
+    {
+      "name": "churn",
+      "kept": true,
+      "forced_keep": false,
+      "forced_drop": false,
+      "nearest_kept_neighbor": null,
+      "nearest_distance": null,
+      "reason": "Kept: maximally distant from other selected datasets.",
+      "unique_contributions": []
+    }
+  ],
+  "coverage_report": {
+    "dimensions": [
+      {
+        "dimension": "Sample size",
+        "pool_min": 5.342,
+        "pool_max": 10.796,
+        "selected_min": 5.342,
+        "selected_max": 10.796,
+        "coverage_pct": 100.0
+      },
+      {
+        "dimension": "Feature count",
+        "pool_min": 1.609,
+        "pool_max": 4.174,
+        "selected_min": 1.609,
+        "selected_max": 4.174,
+        "coverage_pct": 100.0
+      },
+      {
+        "dimension": "Class count",
+        "pool_min": 2.0,
+        "pool_max": 26.0,
+        "selected_min": 2.0,
+        "selected_max": 26.0,
+        "coverage_pct": 100.0
+      },
+      {
+        "dimension": "Imbalance ratio",
+        "pool_min": 1.032,
+        "pool_max": 68.1,
+        "selected_min": 1.032,
+        "selected_max": 68.1,
+        "coverage_pct": 100.0
+      },
+      {
+        "dimension": "Numeric ratio",
+        "pool_min": 0.0,
+        "pool_max": 1.0,
+        "selected_min": 0.0,
+        "selected_max": 1.0,
+        "coverage_pct": 100.0
+      },
+      {
+        "dimension": "Missingness %",
+        "pool_min": 0.0,
+        "pool_max": 0.014,
+        "selected_min": 0.0,
+        "selected_max": 0.014,
+        "coverage_pct": 100.0
+      },
+      {
+        "dimension": "Difficulty (proxy)",
+        "pool_min": 0.267,
+        "pool_max": 0.977,
+        "selected_min": 0.267,
+        "selected_max": 0.977,
+        "coverage_pct": 100.0
+      },
+      {
+        "dimension": "Domain diversity",
+        "pool_min": 0,
+        "pool_max": 8,
+        "selected_min": 0,
+        "selected_max": 6,
+        "coverage_pct": 75.0,
+        "pool_domains": [
+          "biology_nature",
+          "consumer_telecom",
+          "finance",
+          "image_derived",
+          "industrial",
+          "medical",
+          "signal_sensor",
+          "text_spam"
+        ],
+        "selected_domains": [
+          "biology_nature",
+          "consumer_telecom",
+          "finance",
+          "image_derived",
+          "industrial",
+          "signal_sensor"
+        ]
+      }
+    ],
+    "warnings": [],
+    "n_binary": 6,
+    "n_multiclass": 4,
+    "n_imbalanced": 4,
+    "n_mostly_categorical": 3,
+    "n_purely_numeric": 6,
+    "n_with_missing": 2,
+    "n_domains_covered": 6,
+    "diversity_score": 96.9,
+    "valid": true
+  },
+  "n_selected": 10,
+  "n_candidates": 20
+}

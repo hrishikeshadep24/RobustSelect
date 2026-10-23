@@ -1,0 +1,98 @@
+// API client with typed helpers
+const BASE = '/api/v1'
+
+async function get<T>(path: string): Promise<T> {
+  const res = await fetch(`${BASE}${path}`)
+  if (!res.ok) throw new Error(`GET ${path} failed: ${res.status}`)
+  return res.json()
+}
+
+async function post<T>(path: string, body?: unknown): Promise<T> {
+  const res = await fetch(`${BASE}${path}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: body ? JSON.stringify(body) : undefined,
+  })
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ detail: res.statusText }))
+    throw new Error(err.detail || `POST ${path} failed: ${res.status}`)
+  }
+  return res.json()
+}
+
+async function patch<T>(path: string, body?: unknown): Promise<T> {
+  const res = await fetch(`${BASE}${path}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: body ? JSON.stringify(body) : undefined,
+  })
+  if (!res.ok) throw new Error(`PATCH ${path} failed: ${res.status}`)
+  return res.json()
+}
+
+// ── Research ─────────────────────────────────────────────────────────────────
+export const researchApi = {
+  getDefinition: () => get('/research/definition'),
+  getQuestions: () => get('/research/questions'),
+  getObjectives: () => get('/research/objectives'),
+  getDoNotRules: () => get('/research/do-not-rules'),
+  getPipeline: () => get('/research/pipeline'),
+}
+
+// ── Literature ────────────────────────────────────────────────────────────────
+export const literatureApi = {
+  getPapers: (params?: Record<string, string>) => {
+    const qs = params ? '?' + new URLSearchParams(params).toString() : ''
+    return get(`/literature/papers${qs}`)
+  },
+  getPaper: (id: string) => get(`/literature/papers/${id}`),
+  updateStatus: (id: string, status: string, notes?: string) =>
+    patch(`/literature/papers/${id}/status?status=${status}${notes ? `&notes=${encodeURIComponent(notes)}` : ''}`),
+  getCategories: () => get('/literature/categories'),
+  getGap: () => get('/literature/gap'),
+  exportMd: () => fetch(`${BASE}/literature/export/markdown`).then(r => r.text()),
+  exportCsv: () => fetch(`${BASE}/literature/export/csv`).then(r => r.text()),
+}
+
+// ── Datasets ─────────────────────────────────────────────────────────────────
+export const datasetsApi = {
+  getRegistry: () => get('/datasets/registry'),
+  getProvenance: () => get('/datasets/provenance'),
+  getCharacteristics: () => get('/datasets/characteristics'),
+  getDetails: (name: string) => get(`/datasets/details/${name}`),
+  loadDataset: (name: string) => post(`/datasets/load/${name}`),
+  loadAll: () => post('/datasets/load-all'),
+  runSelection: (params: { target_n?: number; forced_keep?: string[]; forced_drop?: string[]; n_unseen?: number }) =>
+    post('/datasets/select', params),
+  getSelection: () => get('/datasets/selection'),
+  setOverride: (name: string, action: string, reason?: string) =>
+    patch(`/datasets/overrides/${name}?action=${action}&reason=${encodeURIComponent(reason || '')}`),
+}
+
+// ── Phase 1 ───────────────────────────────────────────────────────────────────
+export const phase1Api = {
+  getState: () => get('/phase1/state'),
+  getChecklist: () => get('/phase1/checklist'),
+  getDefaultConfig: () => get('/phase1/config/default'),
+  getConfig: () => get('/phase1/config'),
+  validate: () => post('/phase1/validate'),
+  lock: () => post('/phase1/lock'),
+  unlock: (reason?: string) => post(`/phase1/unlock${reason ? `?reason=${encodeURIComponent(reason)}` : ''}`),
+  exportDocument: () => fetch(`${BASE}/phase1/export/document`).then(r => r.text()),
+  calculateMetrics: (clean_f1: number, perturbed_f1: number) =>
+    get(`/phase1/metrics/calculate?clean_f1=${clean_f1}&perturbed_f1=${perturbed_f1}`),
+  getFeasibility: (n_datasets?: number) =>
+    get(`/phase1/feasibility${n_datasets ? `?n_datasets=${n_datasets}` : ''}`),
+}
+
+// ── Jobs ──────────────────────────────────────────────────────────────────────
+export const jobsApi = {
+  list: () => get('/jobs'),
+  get: (id: string) => get(`/jobs/${id}`),
+  streamUrl: (id: string) => `${BASE}/jobs/${id}/stream`,
+}
+
+// ── Health ────────────────────────────────────────────────────────────────────
+export const healthApi = {
+  check: () => get('/health' as string),
+}
