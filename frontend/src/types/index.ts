@@ -198,6 +198,7 @@ export interface Phase6Results {
   n_datasets: number
   n_conditions: number
   runtime_seconds: number
+  test_read_counter?: number
   svm_calibration_table: any[]
   svm_overall: any
   lodo_alpha_stars: Record<string, number>

@@ -268,7 +268,7 @@ def recompute_weights(req: WeightsRequest):
 
         # Reference Prior Only (alpha = 1)
         p_pr = sum(prior_vec[i] * val_probs[m] for i, m in enumerate(MODELS))
-        prior_f1s.append(float(f1_score(y_val, np.argmax(p_pr, axis=1), average="macro", zero_division=0)))
+        prior_f1s.append(compute_metrics(y_val, p_pr)["macro_f1"])
 
     mean_weights = np.mean(seed_weights, axis=0)
     mean_v_hats = np.mean(seed_v_hats, axis=0)

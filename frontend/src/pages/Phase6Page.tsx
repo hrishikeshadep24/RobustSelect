@@ -966,7 +966,7 @@ export default function Phase6Page() {
                   </span>
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  Test split loader guard counter is strictly <strong>0</strong>. Test indices for both KB and unseen datasets were never read or evaluated.
+                  Test split loader guard counter is strictly <strong>{benchmarkResults?.leakage_panel?.test_read_counter ?? benchmarkResults?.test_read_counter ?? 0}</strong>. Test indices for both KB and unseen datasets were never read or evaluated.
                 </p>
               </div>
 

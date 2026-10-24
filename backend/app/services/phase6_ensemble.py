@@ -375,16 +375,32 @@ def evaluate_condition_models(
 def compute_metrics(y_true: np.ndarray, prob_matrix: np.ndarray) -> dict[str, float]:
     """Computes Macro-F1, Accuracy, and Log Loss."""
     preds = np.argmax(prob_matrix, axis=1)
-    f1 = float(f1_score(y_true, preds, average="macro", zero_division=0))
-    acc = float(accuracy_score(y_true, preds))
+    y_arr = np.asarray(y_true, dtype=int)
+    acc = float(np.mean(preds == y_arr))
+
+    try:
+        n_c = prob_matrix.shape[1]
+        cm = np.bincount(n_c * y_arr + preds, minlength=n_c * n_c).reshape(n_c, n_c)
+        tp = np.diag(cm)
+        fp = cm.sum(axis=0) - tp
+        fn = cm.sum(axis=1) - tp
+        denom = 2 * tp + fp + fn
+        f1_per_c = np.where(denom > 0, (2.0 * tp) / np.maximum(denom, 1), 0.0)
+        f1 = float(np.mean(f1_per_c))
+    except Exception:
+        f1 = float(f1_score(y_true, preds, average="macro", zero_division=0))
 
     eps = 1e-15
     p_clipped = np.clip(prob_matrix, eps, 1.0 - eps)
     p_clipped = p_clipped / np.sum(p_clipped, axis=1, keepdims=True)
     try:
-        ll = float(log_loss(y_true, p_clipped, labels=list(range(prob_matrix.shape[1]))))
+        y_int = np.asarray(y_true, dtype=int)
+        ll = float(-np.mean(np.log(p_clipped[np.arange(len(y_int)), y_int])))
     except Exception:
-        ll = float("nan")
+        try:
+            ll = float(log_loss(y_true, p_clipped, labels=list(range(prob_matrix.shape[1]))))
+        except Exception:
+            ll = float("nan")
 
     return {
         "macro_f1": round(f1, 4),

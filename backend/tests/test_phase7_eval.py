@@ -1,5 +1,5 @@
-"""Unit tests for Phase 7 evaluation engine and security guards."""
 import os
+from pathlib import Path
 import pytest
 import numpy as np
 
@@ -13,6 +13,22 @@ from app.services.phase7_eval import (
     friedman_test,
     bootstrap_ci_over_datasets,
 )
+
+
+@pytest.fixture(autouse=True)
+def isolate_test_read_log(tmp_path, monkeypatch):
+    """Enforces that all test split reads in test suite write strictly to a temporary read_log.jsonl path."""
+    from app.services import phase7_eval
+    temp_log = tmp_path / "temp_read_log.jsonl"
+    monkeypatch.setattr(phase7_eval, "READ_LOG_FILE", temp_log)
+    phase7_eval.reset_global_test_read_counter()
+
+
+def test_no_test_touches_results_phase7_read_log():
+    """Fails if any test touches or creates results/phase7/read_log.jsonl."""
+    real_log = Path("results/phase7/read_log.jsonl")
+    assert not real_log.exists(), f"HYGIENE VIOLATION: {real_log} was touched or created during test execution!"
+
 
 
 def test_phase7_plan_hash_verification():
