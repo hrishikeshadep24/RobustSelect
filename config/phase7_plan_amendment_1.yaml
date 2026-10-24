@@ -1,0 +1,37 @@
+# Phase 7 Evaluation Plan - Amendment 1
+# RobustSelect Research Platform
+# Pre-registered and cryptographically hashed before any test partition access.
+
+amendment_id: 1
+date: "2026-10-24"
+timestamp_iso: "2026-10-24T15:22:00Z"
+target_plan: "config/phase7_plan.yaml"
+target_plan_hash: "2fa074f41d84c5d76455183163a3341e5cad79e8bfbc47de1666255f63554700"
+parent_git_commit: "4d505a30364d9fa242b667e4566bbbe75924dd78"
+
+amendments:
+  - id: "AMEND-01"
+    section: "test_split_access_guard"
+    title: "Persistent Disk-Backed Test Read Audit Log"
+    rule: >
+      In addition to the in-memory access guard counter, every disk access to any test partition
+      is logged immediately to an append-only JSONL file at `results/phase7/read_log.jsonl`.
+      Each entry records dataset name, seed, unix timestamp, ISO 8601 UTC timestamp, process PID,
+      and cumulative test read counter.
+  - id: "AMEND-02"
+    section: "evaluation_protocol"
+    title: "Incremental Checkpoint Persistence and Resumption"
+    rule: >
+      Test evaluation conditions are checkpointed incrementally to `results/phase7/test_runs.parquet`
+      in batches of 20 conditions. Each unique (dataset, perturbation, severity, seed) condition is
+      evaluated against test data exactly once. If a job is interrupted, resuming will reload completed
+      conditions from the checkpoint and evaluate only remaining un-evaluated conditions.
+  - id: "AMEND-03"
+    section: "hyperparameters_and_priors"
+    title: "Verification of Reconciled Phase 6 Unseen Parameters"
+    verification_status: "MATCH_VERIFIED"
+    details: >
+      Confirmed that the unseen dataset parameters pre-registered in config/phase7_plan.yaml
+      (alpha* = 0.25, validation Macro-F1 = 0.8121; P_global weights: LR 0.1198, KNN 0.1289,
+      DT 0.1147, RF 0.2348, SVM 0.1227, XGBoost 0.2790) identically match the final reconciled
+      Phase 6 validation tables and knowledge base outputs to four decimal places.
