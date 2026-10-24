@@ -1,0 +1,146 @@
+# Frozen Phase 7 Evaluation Plan
+# RobustSelect Research Platform
+# Pre-registered and cryptographically hashed before any test partition access.
+
+version: "1.0.0"
+date_frozen: "2026-10-24"
+status: "FROZEN"
+git_commit_hash: "417b7eaa0bb6f9c93a93b24c54ed7b2ba0a00039"
+
+research_questions:
+  primary:
+    question: "Does Method 5 (Adaptive Hybrid Ensemble) beat BOTH Method 2 (Equal-Weight) and Method 3 (CV-Weighted) on untouched test data?"
+    decision_rule: >
+      Method 5 is declared superior if and only if it achieves a statistically significant
+      improvement (Holm-adjusted Wilcoxon p < 0.05, two-tailed) over BOTH equal-weight and
+      CV-weighted soft voting across datasets.
+    honest_prior_context: >
+      Phase 6 validation benchmarking revealed that CV-only weighting (Method 3) slightly
+      outperformed the adaptive hybrid ensemble (Method 5) by +0.0021 validation Macro-F1
+      (wins: 5 for CV-weighted vs 2 for Method 5, 1 tie). The evaluation plan assumes NO
+      favorable outcome; it explicitly tests whether the historical robustness prior offers
+      any true out-of-sample benefit or whether in-sample validation CV dominates.
+  secondary:
+    - "Method 5 vs Method 1 (Best Single Model by CV on perturbed training data)"
+    - "Method 5 vs Method 4 (Historical Robustness Model Selection alone)"
+
+methods:
+  primary_formula: "Formula A (Linear convex combination: w_i proportional to alpha * prior_i + (1 - alpha) * v_hat_i)"
+  temperature_tau: 0.25
+  low_spread_threshold: 0.01
+  low_spread_fallback: "Uniform weights (1/6 for all 6 models if max(v) - min(v) < 0.01)"
+  primary_prior: "P_global (dataset-agnostic across perturbations; headline evaluation mode)"
+  sensitivity_formulas:
+    - "Formula B (Geometric combination)"
+    - "Formula C (Borda count rank aggregation)"
+    - "Formula D (Softmax standardized z-scores)"
+  methods_evaluated:
+    - id: "M1"
+      name: "Best Single Model (CV)"
+      description: "Select single model with highest out-of-fold CV Macro-F1 on perturbed train split"
+    - id: "M2"
+      name: "Equal-Weight Ensemble"
+      description: "Uniform soft voting across all 6 calibrated model probability outputs"
+    - id: "M3"
+      name: "CV-Weighted Ensemble"
+      description: "Soft voting weighted by v_hat = softmax(minmax(v) / tau) with alpha = 0.0"
+    - id: "M4"
+      name: "Historical Selection Only"
+      description: "Select single model with highest historical robustness probability from KB"
+    - id: "M5"
+      name: "Adaptive Hybrid Ensemble (Headline)"
+      description: "Convex combination of historical robustness prior and validation CV with pre-selected alpha"
+  reference_bounds:
+    - id: "Ref_Oracle"
+      name: "Oracle Best Single Model"
+      description: "Retrospective upper bound: single model with highest actual test split Macro-F1"
+    - id: "Ref_Prior_Only"
+      name: "Prior-Only Ensemble"
+      description: "Static ensemble weighted purely by historical prior (alpha = 1.0)"
+
+hyperparameters_and_priors:
+  unseen_datasets:
+    datasets: ["adult", "letter"]
+    alpha_selected: 0.25
+    alpha_selection_rule: >
+      Chosen strictly by the Phase 6 pre-registered rule: optimal alpha maximizing mean validation
+      Macro-F1 across all 8 Knowledge Base datasets (mean over conditions within dataset, then unweighted
+      mean across 8 datasets).
+    alpha_validation_table:
+      alpha_0.0: 0.8117
+      alpha_0.25: 0.8121
+      alpha_0.50: 0.8119
+      alpha_0.75: 0.8116
+      alpha_1.0: 0.8089
+    p_global_weights:
+      Logistic Regression: 0.1198
+      KNN: 0.1289
+      Decision Tree: 0.1147
+      Random Forest: 0.2348
+      SVM (RBF): 0.1227
+      XGBoost: 0.2790
+      sum: 0.9999
+  knowledge_base_datasets:
+    datasets: ["wine-quality", "mushroom", "churn", "glass", "sonar", "optdigits", "banknote", "car-evaluation"]
+    alpha_rule: "Outer LODO alpha* selected on the other 7 KB datasets (as frozen in Phase 6)"
+    alpha_stars:
+      wine-quality: 0.25
+      mushroom: 0.25
+      churn: 0.25
+      glass: 0.25
+      sonar: 0.00
+      optdigits: 0.25
+      banknote: 0.25
+      car-evaluation: 0.25
+    prior_rule: "Outer LODO fold-specific knowledge base (held-out dataset strictly excluded from fold KB)"
+
+evaluation_sets:
+  set_1_kb_main_grid:
+    description: "8 Knowledge Base datasets evaluated on untouched TEST split across main-grid severities"
+    datasets: ["wine-quality", "mushroom", "churn", "glass", "sonar", "optdigits", "banknote", "car-evaluation"]
+    severities:
+      missing_mcar: [0.05, 0.10, 0.20, 0.40]
+      feature_noise: [0.05, 0.10, 0.20, 0.50]
+      outlier: [0.01, 0.05, 0.10, 0.20]
+      label_noise: [0.05, 0.10, 0.20]
+    seeds: [42, 123, 456, 789, 101112]
+    conditions_count: 624
+  set_2_heldout_severities:
+    description: "8 Knowledge Base datasets evaluated on held-out severities 15% and 25% (unseen intensities)"
+    datasets: ["wine-quality", "mushroom", "churn", "glass", "sonar", "optdigits", "banknote", "car-evaluation"]
+    severities: [0.15, 0.25]
+    isolation_assertion: "Assert strictly that severities 0.15 and 0.25 are absent from the Phase 5 Knowledge Base"
+  set_3_unseen_datasets:
+    description: "Completely unseen datasets evaluated on untouched TEST split across all valid perturbation conditions"
+    datasets: ["adult", "letter"]
+    seeds: [42, 123, 456, 789, 101112]
+    reporting: "Descriptive statistics only (mean, median, individual differences). No inferential p-values (n = 2)"
+
+statistical_protocol:
+  aggregation_unit: "Mean over conditions within dataset, then mean over datasets (unweighted)"
+  paired_tests:
+    test: "Wilcoxon signed-rank test (two-tailed, Pratt zero-handling)"
+    multiple_testing_correction: "Holm-Bonferroni step-down (strictly enforced monotone, p_adj <= 1.0)"
+    confidence_intervals: "95% BCa / Percentile Bootstrap CI (2,000 resamples over datasets, not runs)"
+    effect_sizes: "Rank-biserial correlation and matched-pairs standardized difference"
+    omnibus_test: "Friedman test across evaluated methods with datasets as blocking factors"
+  evidence_levels:
+    strong: "p_adj < 0.05 AND 95% bootstrap CI excludes 0 in favored direction"
+    weak: "Raw p < 0.05 but p_adj >= 0.05, OR CI strictly excludes 0 but p_adj >= 0.05"
+    inconclusive: "p_adj >= 0.05 AND 95% bootstrap CI spans 0"
+
+test_split_access_guard:
+  mechanism: "Single access guard function `load_test_split(dataset, seed)` with global access counter"
+  caching: "In-memory test split caching to ensure each partition is read from disk exactly once"
+  expected_test_read_count: 50
+  expected_breakdown:
+    kb_datasets: "8 datasets * 5 seeds = 40 test split reads"
+    unseen_datasets: "2 datasets * 5 seeds = 10 test split reads"
+    total: 50
+  leakage_policy: "Any read of test splits prior to Stage 1 execution raises an immediate exception and halts"
+
+reproducibility_and_deviation_policy:
+  policy: >
+    If a post-freeze bug or implementation defect is discovered during test evaluation,
+    the original buggy result MUST be reported alongside the corrected result in the final report.
+    Silent replacement or post-hoc parameter retuning is strictly prohibited.
