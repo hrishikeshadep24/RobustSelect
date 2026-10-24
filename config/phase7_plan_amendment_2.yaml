@@ -1,0 +1,25 @@
+# Phase 7 Evaluation Plan - Amendment 2
+# RobustSelect Research Platform
+# Pre-registered and cryptographically hashed before any test partition access.
+
+amendment_id: 2
+date: "2026-10-24"
+timestamp_iso: "2026-10-24T17:20:00Z"
+target_plan: "config/phase7_plan.yaml"
+target_plan_hash: "2fa074f41d84c5d76455183163a3341e5cad79e8bfbc47de1666255f63554700"
+parent_git_commit: "1069493"
+
+amendments:
+  - id: "AMEND-04"
+    section: "quarantined_test_reads_and_fresh_final_run"
+    title: "Documenting Quarantined Spent Reads and Fresh Log Protocol"
+    rule: >
+      An unauthorized test evaluation run (PID 7988) on 2026-10-24 evaluated 820 of 950 conditions
+      and logged 50 partition test reads across 10 datasets and 5 seeds before being terminated.
+      In accordance with freeze recovery protocols, the partial results and log were quarantined
+      to `results/phase7/quarantine_run2/` (SHA256: 8062b71e946a27c517809ea58fbffcb6d1ff9e2bec8320db58b01eb28b9276c7
+      and 7e2781651427265fbbf1ed9cc3b69fbc40d17df171a9bf9843d0c28f8da84a20).
+      Zero test metrics, scores, or probabilities were inspected or analyzed.
+      The final authorized test evaluation run will execute from a fresh clean directory state and
+      re-read the splits from disk. Consequently, the final authorized run expects exactly 50 partition reads
+      in a fresh `results/phase7/read_log.jsonl`, with the 50 quarantined reads documented as prior spent reads.

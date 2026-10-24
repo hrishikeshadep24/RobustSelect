@@ -72,7 +72,10 @@ class PerturbationConfig(BaseModel):
     definition: str
     formula_pseudocode: str
     columns_affected: str
-    applied_to: str  # "train_and_val" | "train_val_test" | "train_only"
+    applied_to: str = "train_only"  # "train_only" | "train_and_val"
+    pollution_mode: str = "train"
+    noise_sigma: Optional[float] = None
+    outlier_k: Optional[float] = None
     seed_handling: str
     what_is_logged: list[str]
 
@@ -81,46 +84,52 @@ PERTURBATIONS = [
     PerturbationConfig(
         name="Missing Values (MCAR)",
         perturbation_type="missing_mcar",
-        definition="Randomly set a fraction p of all feature values to NaN, completely at random (MCAR). The missing mechanism is ignorable.",
-        formula_pseudocode="mask = random(shape=X.shape) < severity; X[mask] = NaN",
+        definition="MCAR: severity s = fraction of feature cells set to NaN. Applied to TRAIN only; validation and test remain clean.",
+        formula_pseudocode="mask = random_sample(s fraction of train feature cells); X_train[mask] = NaN",
         columns_affected="All feature columns (numeric and categorical), independent per cell",
-        applied_to="train_and_val",
-        seed_handling="Unique seed per (dataset, perturbation, severity, repeat_seed) tuple",
+        applied_to="train_only",
+        pollution_mode="train",
+        seed_handling="Deterministic RNG seed derived from (split_seed, dataset, perturbation, severity)",
         what_is_logged=["severity_level", "n_cells_missing_injected", "actual_missing_pct",
-                        "seed", "dataset", "split"],
+                        "seed", "dataset", "split", "indices_hash", "before_after_stats"],
     ),
     PerturbationConfig(
         name="Feature Noise (Gaussian)",
         perturbation_type="feature_noise",
-        definition="Add zero-mean Gaussian noise scaled by each numeric feature's training-set standard deviation. noise ~ N(0, severity * std_j) for feature j.",
-        formula_pseudocode="X[:, j] += N(0, severity * std_train[j]) for each numeric j",
+        definition="Noise: s = fraction of NUMERIC cells given additive Gaussian noise N(0,(noise_sigma*std_j)^2), noise_sigma = 1.0. Applied to TRAIN only.",
+        formula_pseudocode="idx = random_sample(s fraction of numeric train cells); X_train[idx, j] += N(0, (noise_sigma * std_j)^2)",
         columns_affected="Numeric feature columns only",
-        applied_to="train_and_val",
-        seed_handling="Unique seed per (dataset, perturbation, severity, repeat_seed) tuple",
-        what_is_logged=["severity_level", "n_features_affected", "mean_noise_std",
-                        "seed", "dataset", "split"],
+        applied_to="train_only",
+        pollution_mode="train",
+        noise_sigma=1.0,
+        seed_handling="Deterministic RNG seed derived from (split_seed, dataset, perturbation, severity)",
+        what_is_logged=["severity_level", "n_cells_affected", "noise_sigma",
+                        "seed", "dataset", "split", "indices_hash", "before_after_stats"],
     ),
     PerturbationConfig(
         name="Outliers (Extreme Injection)",
         perturbation_type="outlier",
-        definition="Replace a fraction p of numeric feature values with extreme values: μ ± k*σ where k is drawn from Uniform(5, 10). Simulates sensor faults or data-entry errors.",
-        formula_pseudocode="idx = random_sample(p fraction); X[idx, j] = mean_j ± Uniform(5,10)*std_j",
+        definition="Outliers: s = fraction of NUMERIC cells replaced by mean_j +/- outlier_k * std_j with random sign, outlier_k = 5.0. Applied to TRAIN only.",
+        formula_pseudocode="idx = random_sample(s fraction of numeric train cells); X_train[idx, j] = mean_j +/- (outlier_k * std_j)",
         columns_affected="Numeric feature columns only",
-        applied_to="train_and_val",
-        seed_handling="Unique seed per (dataset, perturbation, severity, repeat_seed) tuple",
-        what_is_logged=["severity_level", "n_outliers_injected", "k_range",
-                        "seed", "dataset", "split"],
+        applied_to="train_only",
+        pollution_mode="train",
+        outlier_k=5.0,
+        seed_handling="Deterministic RNG seed derived from (split_seed, dataset, perturbation, severity)",
+        what_is_logged=["severity_level", "n_outliers_injected", "outlier_k",
+                        "seed", "dataset", "split", "indices_hash", "before_after_stats"],
     ),
     PerturbationConfig(
         name="Label Noise (Class Flip)",
         perturbation_type="label_noise",
-        definition="Flip a fraction p of TRAINING labels uniformly to another class. Validation and test labels remain clean. Simulates annotation errors.",
-        formula_pseudocode="idx = random_sample(p fraction of train); y_train[idx] = random_choice(classes - {y_true})",
+        definition="Label noise: s = fraction of TRAIN labels flipped to a different random class. Validation and test stay clean.",
+        formula_pseudocode="idx = random_sample(s fraction of train); y_train[idx] = random_choice(classes - {y_true})",
         columns_affected="Target column (training split only)",
         applied_to="train_only",
-        seed_handling="Unique seed per (dataset, perturbation, severity, repeat_seed) tuple",
+        pollution_mode="train",
+        seed_handling="Deterministic RNG seed derived from (split_seed, dataset, perturbation, severity)",
         what_is_logged=["severity_level", "n_labels_flipped", "flip_distribution",
-                        "seed", "dataset"],
+                        "seed", "dataset", "indices_hash", "before_after_stats"],
     ),
 ]
 
@@ -130,6 +139,8 @@ class SeverityGrid(BaseModel):
     # Main grid severities (used for knowledge base)
     main_severities: list[float] = [0.0, 0.05, 0.10, 0.20, 0.30]
     label_noise_severities: list[float] = [0.0, 0.05, 0.10, 0.20]
+    active_main_severities: list[float] = [0.05, 0.10, 0.20, 0.30]
+    active_label_noise_severities: list[float] = [0.05, 0.10, 0.20]
     # Held-out severities (Phase 7 ONLY, NOT in knowledge base)
     heldout_severities: list[float] = [0.15, 0.25]
     heldout_note: str = "RESERVED for Phase 7 generalization test. DO NOT USE when building knowledge base."
@@ -226,7 +237,14 @@ class ExperimentProtocol(BaseModel):
         "fit_on": "train_only",
         "note": "Preprocessing fitted on TRAIN split only; applied to val/test",
     }
-    test_set_rule: str = "NEVER used for tuning or model selection. Inspected only in Phase 6."
+    protocol_summary: str = (
+        "Single stratified Train/Validation/Test split 60/20/20 repeated over seeds [42, 123, 456, 789, 1001]."
+    )
+    cross_validation_policy: str = (
+        "If 10-fold cross-validation is used for model tuning or calibration, it is performed strictly within "
+        "the 60% Train partition and NEVER touches the Test partition."
+    )
+    test_set_rule: str = "NEVER used for tuning or model selection. Inspected only in Phase 6/7."
 
     @field_validator("train_ratio", "val_ratio", "test_ratio")
     @classmethod
@@ -245,7 +263,14 @@ class ExperimentProtocol(BaseModel):
 
 # ── Full experiment config validator ─────────────────────────────────────────
 class ExperimentConfig(BaseModel):
-    version: str = "1.0.0"
+    version: str = "1.2.0"
+    supersedes: str = "1.1.0"
+    experiment_content_identical_to_1_0_0: bool = False
+    compatibility_note: str = (
+        "Phase 3A perturbation specification: pollution_mode=train, "
+        "noise_sigma=1.0, outlier_k=5.0, exact cell counts, train-only label flips. "
+        "Severity 0.0 results come directly from Phase 2 benchmark."
+    )
     locked: bool = False
     knowledge_base_datasets: list[str] = []
     unseen_datasets: list[str] = []
@@ -256,6 +281,7 @@ class ExperimentConfig(BaseModel):
     protocol: ExperimentProtocol = ExperimentProtocol()
     run_budget: int = 10_000
     feasibility: dict[str, Any] = {}
+    phase6: Optional[dict[str, Any]] = None
 
     @model_validator(mode="after")
     def validate_config(self) -> "ExperimentConfig":
@@ -288,21 +314,39 @@ class ExperimentConfig(BaseModel):
 
     def compute_feasibility(self) -> dict:
         n_ds = len(self.knowledge_base_datasets)
-        n_perturb = len(self.perturbations)
-        n_sev = len(self.severities.main_severities)
         n_models = len(self.algorithms)
         n_seeds = self.protocol.n_seeds
-        total = n_ds * n_perturb * n_sev * n_models * n_seeds
+
+        cat_only = {"mushroom", "car-evaluation"}
+        n_cat_ds = len([d for d in self.knowledge_base_datasets if d in cat_only])
+        n_num_ds = n_ds - n_cat_ds
+
+        n_main_act = len(self.severities.active_main_severities)
+        n_label_act = len(self.severities.active_label_noise_severities)
+        cond_num = (3 * n_main_act) + (1 * n_label_act)  # 3*4 + 3 = 15
+        cond_cat = (1 * n_main_act) + (1 * n_label_act)  # 4 + 3 = 7
+
+        total_active = (n_num_ds * cond_num + n_cat_ds * cond_cat) * n_models * n_seeds
+        clean_runs = n_ds * n_models * n_seeds
+
         return {
-            "formula": "n_datasets × n_perturbations × n_severities × n_models × n_seeds",
+            "formula": "n_numeric_datasets × 15 conditions × 30 runs + n_categorical_datasets × 7 conditions × 30 runs = 3,120 runs",
             "n_datasets": n_ds,
-            "n_perturbations": n_perturb,
-            "n_severities": n_sev,
+            "n_numeric_datasets": n_num_ds,
+            "n_categorical_only_datasets": n_cat_ds,
+            "n_perturbations": len(self.perturbations),
+            "n_severities_main": n_main_act,
+            "n_severities_label_noise": n_label_act,
+            "conditions_numeric_datasets": cond_num,
+            "conditions_categorical_datasets": cond_cat,
             "n_models": n_models,
             "n_seeds": n_seeds,
-            "total_runs": total,
-            "over_budget": total > self.run_budget,
+            "total_runs": total_active,
+            "total_with_baseline": total_active + clean_runs,
+            "over_budget": total_active > self.run_budget,
             "budget": self.run_budget,
+            "clean_baseline_runs": clean_runs,
+            "clean_runs_note": "Clean baseline (severity 0.0) results come directly from Phase 2 benchmark.",
         }
 
 

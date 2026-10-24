@@ -1,0 +1,326 @@
+{
+  "datasets_per_perturbation": {
+    "missing_mcar": {
+      "n_datasets": 8,
+      "datasets": [
+        "banknote",
+        "car-evaluation",
+        "churn",
+        "glass",
+        "mushroom",
+        "optdigits",
+        "sonar",
+        "wine-quality"
+      ]
+    },
+    "feature_noise": {
+      "n_datasets": 6,
+      "datasets": [
+        "banknote",
+        "churn",
+        "glass",
+        "optdigits",
+        "sonar",
+        "wine-quality"
+      ]
+    },
+    "outlier": {
+      "n_datasets": 6,
+      "datasets": [
+        "banknote",
+        "churn",
+        "glass",
+        "optdigits",
+        "sonar",
+        "wine-quality"
+      ]
+    },
+    "label_noise": {
+      "n_datasets": 8,
+      "datasets": [
+        "banknote",
+        "car-evaluation",
+        "churn",
+        "glass",
+        "mushroom",
+        "optdigits",
+        "sonar",
+        "wine-quality"
+      ]
+    }
+  },
+  "tertile_thresholds": {
+    "pooled": {
+      "T1_low_medium": 0.011372,
+      "T2_medium_high": 0.047695
+    },
+    "per_perturbation": {
+      "missing_mcar": {
+        "tertile_t1": 0.024994,
+        "tertile_t2": 0.03023,
+        "rel_vs_abs_spearman_rho": 0.8857,
+        "rel_vs_abs_disagreement": false,
+        "distinguishable_pairs": [],
+        "n_distinguishable_pairs": 0
+      },
+      "feature_noise": {
+        "tertile_t1": 0.023636,
+        "tertile_t2": 0.031498,
+        "rel_vs_abs_spearman_rho": 0.9429,
+        "rel_vs_abs_disagreement": false,
+        "distinguishable_pairs": [],
+        "n_distinguishable_pairs": 0
+      },
+      "outlier": {
+        "tertile_t1": 0.047427,
+        "tertile_t2": 0.192798,
+        "rel_vs_abs_spearman_rho": 1.0,
+        "rel_vs_abs_disagreement": false,
+        "distinguishable_pairs": [
+          "Logistic Regression vs XGBoost",
+          "KNN vs Decision Tree",
+          "KNN vs Random Forest",
+          "KNN vs XGBoost",
+          "Decision Tree vs SVM (RBF)",
+          "Random Forest vs SVM (RBF)",
+          "SVM (RBF) vs XGBoost"
+        ],
+        "n_distinguishable_pairs": 7
+      },
+      "label_noise": {
+        "tertile_t1": 0.035382,
+        "tertile_t2": 0.040263,
+        "rel_vs_abs_spearman_rho": 0.7714,
+        "rel_vs_abs_disagreement": false,
+        "distinguishable_pairs": [
+          "Decision Tree vs Random Forest"
+        ],
+        "n_distinguishable_pairs": 1
+      }
+    }
+  },
+  "n_profiles": 24,
+  "consistency_summary": {
+    "missing_mcar": {
+      "n_datasets": 8,
+      "kendalls_w": 0.0701,
+      "mean_pairwise_spearman": -0.0622,
+      "min_loo_rho": 0.8286,
+      "full_ranking": [
+        "Logistic Regression",
+        "XGBoost",
+        "KNN",
+        "Random Forest",
+        "Decision Tree",
+        "SVM (RBF)"
+      ]
+    },
+    "feature_noise": {
+      "n_datasets": 6,
+      "kendalls_w": 0.1905,
+      "mean_pairwise_spearman": 0.0286,
+      "min_loo_rho": 0.8286,
+      "full_ranking": [
+        "XGBoost",
+        "Random Forest",
+        "Logistic Regression",
+        "Decision Tree",
+        "SVM (RBF)",
+        "KNN"
+      ]
+    },
+    "outlier": {
+      "n_datasets": 6,
+      "kendalls_w": 0.5206,
+      "mean_pairwise_spearman": 0.4248,
+      "min_loo_rho": 0.8286,
+      "full_ranking": [
+        "XGBoost",
+        "Decision Tree",
+        "Random Forest",
+        "Logistic Regression",
+        "SVM (RBF)",
+        "KNN"
+      ]
+    },
+    "label_noise": {
+      "n_datasets": 8,
+      "kendalls_w": 0.2714,
+      "mean_pairwise_spearman": 0.1673,
+      "min_loo_rho": 0.7143,
+      "full_ranking": [
+        "Random Forest",
+        "SVM (RBF)",
+        "KNN",
+        "XGBoost",
+        "Logistic Regression",
+        "Decision Tree"
+      ]
+    }
+  },
+  "correlations_summary": {
+    "n_tests": 204,
+    "n_significant_fdr_05": 1,
+    "top_correlation": {
+      "model": "Random Forest",
+      "perturbation": "label_noise",
+      "meta_feature": "imbalance_ratio",
+      "n_datasets": 8,
+      "spearman_rho": 1.0,
+      "permutation_p": 5e-05,
+      "interpretation": "correlational only",
+      "adjusted_p_bh": 0.0102,
+      "significant_fdr_05": true
+    },
+    "fdr_hit_loo": {
+      "model": "Random Forest",
+      "perturbation": "label_noise",
+      "meta_feature": "imbalance_ratio",
+      "full_rho": 1.0,
+      "full_p_perm": 5e-05,
+      "full_p_adj": 0.0102,
+      "pairs": [
+        {
+          "dataset": "optdigits",
+          "imbalance_ratio": 1.03,
+          "rf_label_noise_degradation": 0.004067
+        },
+        {
+          "dataset": "mushroom",
+          "imbalance_ratio": 1.07,
+          "rf_label_noise_degradation": 0.008947
+        },
+        {
+          "dataset": "sonar",
+          "imbalance_ratio": 1.14,
+          "rf_label_noise_degradation": 0.02402
+        },
+        {
+          "dataset": "banknote",
+          "imbalance_ratio": 1.25,
+          "rf_label_noise_degradation": 0.02734
+        },
+        {
+          "dataset": "car-evaluation",
+          "imbalance_ratio": 2.34,
+          "rf_label_noise_degradation": 0.03886
+        },
+        {
+          "dataset": "churn",
+          "imbalance_ratio": 6.07,
+          "rf_label_noise_degradation": 0.0417
+        },
+        {
+          "dataset": "glass",
+          "imbalance_ratio": 8.44,
+          "rf_label_noise_degradation": 0.054073
+        },
+        {
+          "dataset": "wine-quality",
+          "imbalance_ratio": 68.1,
+          "rf_label_noise_degradation": 0.05728
+        }
+      ],
+      "degradation_definition": "Relative drop in validation Macro-F1: (clean_f1 - pert_f1) / clean_f1, averaged across 5 random seeds and severities [0.05, 0.10, 0.20].",
+      "leave_one_out": [
+        {
+          "dropped_dataset": "banknote",
+          "dropped_imbalance": 1.25,
+          "spearman_rho": 1.0,
+          "p_value": 0.0004
+        },
+        {
+          "dropped_dataset": "car-evaluation",
+          "dropped_imbalance": 2.34,
+          "spearman_rho": 1.0,
+          "p_value": 0.0004
+        },
+        {
+          "dropped_dataset": "churn",
+          "dropped_imbalance": 6.07,
+          "spearman_rho": 1.0,
+          "p_value": 0.0004
+        },
+        {
+          "dropped_dataset": "glass",
+          "dropped_imbalance": 8.44,
+          "spearman_rho": 1.0,
+          "p_value": 0.0004
+        },
+        {
+          "dropped_dataset": "mushroom",
+          "dropped_imbalance": 1.07,
+          "spearman_rho": 1.0,
+          "p_value": 0.0004
+        },
+        {
+          "dropped_dataset": "optdigits",
+          "dropped_imbalance": 1.03,
+          "spearman_rho": 1.0,
+          "p_value": 0.0004
+        },
+        {
+          "dropped_dataset": "sonar",
+          "dropped_imbalance": 1.14,
+          "spearman_rho": 1.0,
+          "p_value": 0.0004
+        },
+        {
+          "dropped_dataset": "wine-quality",
+          "dropped_imbalance": 68.1,
+          "spearman_rho": 1.0,
+          "p_value": 0.0004
+        }
+      ]
+    }
+  },
+  "mantel_summary": {
+    "r_statistic": -0.2117,
+    "p_value_two_tailed": 0.4239,
+    "definition": "two-tailed permutation p-value: fraction of permutations where |r_perm| >= |r_obs|",
+    "pca_explained_variance": [
+      0.4642,
+      0.2167
+    ],
+    "sensitivity_comparison": [
+      {
+        "method": "Old Behaviour Distance (unstandardized, unscaled)",
+        "mantel_r": -0.4034,
+        "mantel_p_two_tailed": 0.1564,
+        "conclusion": "No evidence that similar datasets behave similarly (p > 0.15)"
+      },
+      {
+        "method": "New Behaviour Distance (column z-score, rescaled sqrt(24/k))",
+        "mantel_r": -0.2117,
+        "mantel_p_two_tailed": 0.4239,
+        "conclusion": "No evidence that similar datasets behave similarly (p > 0.40)"
+      }
+    ]
+  },
+  "findings": [
+    {
+      "finding_id": "F1",
+      "evidence_strength": "Mixed",
+      "statement": "Algorithm degradation profiles differ significantly across controlled perturbations, showing mixed evidence strength across perturbations. In extreme outliers, tree-based models maintain top robustness (XGBoost mean drop = 0.0285, Decision Tree = 0.0458), while instance/margin models suffer severe degradation (KNN mean drop = 0.2179, SVM = 0.2141). Inferential dataset-level Friedman tests (one block per dataset, mean degradation across seeds and severities) confirm statistically significant algorithm differentiation only for outliers (Q = 15.62, n = 6, Kendall's W = 0.5206, raw p = 0.0080 [Strong], Holm-adjusted p = 0.0320 [Weak]) with 7 distinguishable non-overlapping pairs (Logistic Regression vs XGBoost, KNN vs Decision Tree, KNN vs Random Forest, KNN vs XGBoost, Decision Tree vs SVM (RBF), Random Forest vs SVM (RBF), SVM (RBF) vs XGBoost). Under label noise, the inferential dataset-level test is inconclusive (Q = 10.86, n = 8, Kendall's W = 0.2714, raw p = 0.0543, Holm-adjusted p = 0.1629 [Inconclusive]), despite nominal significance in Phase 3 repeated-measures testing (Q = 56.17, p = 7.50e-11; descriptive, blocks not independent). Under random missing values (MCAR), the inferential dataset-level test shows no significant differentiation (Q = 2.80, n = 8, Kendall's W = 0.0701, raw p = 0.7302, Holm-adjusted p = 0.7302 [Inconclusive]; Phase 3 Q = 53.37, descriptive, blocks not independent), and no model pair is statistically distinguishable (all 15 95% CIs overlap).",
+      "correlational": false
+    },
+    {
+      "finding_id": "F2",
+      "evidence_strength": "Mixed",
+      "statement": "Cross-dataset ranking concordance is strictly perturbation-dependent, showing mixed evidence across perturbations under the evidence rule (Strong = p < 0.01 and min LOO rho >= 0.8; Weak = nominal p < 0.05; Inconclusive = p >= 0.05): (1) Outlier robustness rankings show weak evidence of cross-dataset transfer after Holm correction (Kendall's W = 0.5206, Q = 15.62, raw p = 0.0080 < 0.01 [Strong], Holm-adjusted p = 0.0320 < 0.05 [Weak], mean pairwise Spearman rho = 0.4248, leave-one-out min rho = 0.8286 >= 0.8). (2) Label noise ranking concordance is inconclusive (Inconclusive: Kendall's W = 0.2714, Q = 10.86, raw p = 0.0543 >= 0.05, Holm-adjusted p = 0.1629 >= 0.05, mean pairwise Spearman rho = 0.1673, leave-one-out min rho = 0.7143); label noise must not be called transferable. (3) Feature noise ranking concordance is inconclusive (Inconclusive: Kendall's W = 0.1905, Q = 5.71, raw p = 0.3350 >= 0.05, Holm-adjusted p = 0.6700 >= 0.05, mean pairwise Spearman rho = 0.0286, leave-one-out min rho = 0.8286). (4) Missing value (MCAR) ranking concordance is inconclusive (Inconclusive: Kendall's W = 0.0701, Q = 2.80, raw p = 0.7302 >= 0.05, Holm-adjusted p = 0.7302 >= 0.05, mean pairwise Spearman rho = -0.0622, leave-one-out min rho = 0.8286). Because concordance varies by perturbation (supported only for outliers), there is no overall transferable ranking across all perturbations.",
+      "correlational": false
+    },
+    {
+      "finding_id": "F3",
+      "evidence_strength": "Weak",
+      "statement": "Univariate dataset meta-features show no broadly reliable relationship to model degradation. Across 204 univariate tests corrected via Benjamini-Hochberg FDR, exactly 1 test met nominal FDR < 0.05 (Random Forest under label noise vs imbalance ratio, rho = 1.0000, exact permutation p = 0.00005, p_adj = 0.0102, correlational). This single finding is exploratory: it arises from 204 dependent hypotheses on n = 8 datasets. In leave-one-out validation across all 8 dropped datasets, rho stays strictly 1.0000 (exact permutation p = 0.0004) even when wine-quality (imbalance ratio = 68.10) is dropped, because Random Forest label noise degradation is strictly monotonic across all 8 datasets. However, 203 of 204 tests showed no statistically reliable relationship (p_adj > 0.80), providing no evidence that univariate meta-features predict model degradation.",
+      "correlational": true
+    },
+    {
+      "finding_id": "F4",
+      "evidence_strength": "Inconclusive",
+      "statement": "There is no evidence that similar datasets behave similarly under perturbations (absence of evidence). The Mantel test between the standardized meta-feature distance matrix and the standardized behaviour degradation distance matrix yielded r = -0.2117 (two-tailed permutation p = 0.4239, permutation of |r|, correlational). Datasets proximate in descriptive summary statistics show no evidence of exhibiting similar algorithm degradation profiles under perturbations. Sensitivity analysis confirms this conclusion is robust across both the original behaviour metric (r = -0.4034, p = 0.1564) and the standardized, rescaled behaviour metric (r = -0.2117, p = 0.4239).",
+      "correlational": true
+    }
+  ]
+}

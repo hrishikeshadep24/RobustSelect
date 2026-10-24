@@ -1,0 +1,1046 @@
+{
+  "adult": {
+    "dataset": "adult",
+    "meta_features": {
+      "dataset": "adult",
+      "n_samples": 39073,
+      "n_features": 14,
+      "numeric_ratio": 0.1429,
+      "imbalance_ratio": 3.1794,
+      "missing_pct_overall": 0.0094,
+      "mean_abs_skewness": 0.8842,
+      "mean_kurtosis": 3.3816,
+      "mean_abs_pairwise_corr": 0.0377,
+      "difficulty_proxy": 0.7442,
+      "split_evaluated": "TRAIN (60%) + VAL (20%) rows only",
+      "difficulty_proxy_evaluated_on": "TRAIN (60%) split only via 5-fold CV",
+      "test_set_touched": false,
+      "methodology_limitation": "Unseen meta-features computed on Train+Val only (80%); KB meta-features were computed on full data in Phase 1."
+    },
+    "applicable_perturbations": [
+      "missing_mcar",
+      "feature_noise",
+      "outlier",
+      "label_noise"
+    ],
+    "nearest_kb_neighbors": [
+      {
+        "dataset": "mushroom",
+        "distance": 2.3321,
+        "weight": 0.5659,
+        "k_available": 6
+      },
+      {
+        "dataset": "churn",
+        "distance": 2.9729,
+        "weight": 0.2982,
+        "k_available": 9
+      },
+      {
+        "dataset": "car-evaluation",
+        "distance": 3.7582,
+        "weight": 0.136,
+        "k_available": 6
+      }
+    ],
+    "ood_guard": {
+      "is_ood": false,
+      "ood_flag": "In-distribution (within KB max LOO neighbor distance)",
+      "min_neighbor_distance": 2.3321,
+      "kb_max_loo_distance": 4.2573
+    },
+    "chosen_lambda": 1.0,
+    "perturbation_recommendations": {
+      "missing_mcar": {
+        "top_recommended_model": "Random Forest",
+        "recommended_ranking": [
+          "Random Forest",
+          "KNN",
+          "XGBoost",
+          "Decision Tree",
+          "SVM (RBF)",
+          "Logistic Regression"
+        ],
+        "model_ranks": {
+          "Random Forest": 1,
+          "KNN": 2,
+          "XGBoost": 3,
+          "Decision Tree": 4,
+          "SVM (RBF)": 5,
+          "Logistic Regression": 6
+        },
+        "P_global": {
+          "Logistic Regression": 0.1995,
+          "KNN": 0.2313,
+          "Decision Tree": 0.089,
+          "Random Forest": 0.1825,
+          "SVM (RBF)": 0.1039,
+          "XGBoost": 0.1939
+        },
+        "P_sim": {
+          "Logistic Regression": 0.0673,
+          "KNN": 0.2721,
+          "Decision Tree": 0.0983,
+          "Random Forest": 0.2911,
+          "SVM (RBF)": 0.0894,
+          "XGBoost": 0.1817
+        },
+        "P_blend": {
+          "Logistic Regression": 0.0673,
+          "KNN": 0.2721,
+          "Decision Tree": 0.0983,
+          "Random Forest": 0.2911,
+          "SVM (RBF)": 0.0894,
+          "XGBoost": 0.1817
+        },
+        "prior_weights": {
+          "Logistic Regression": 0.0673,
+          "KNN": 0.2721,
+          "Decision Tree": 0.0983,
+          "Random Forest": 0.2911,
+          "SVM (RBF)": 0.0894,
+          "XGBoost": 0.1817
+        },
+        "confidence_label": "Low",
+        "confidence_reason": "Confidence capped at Low: Nested LODO finds no evidence that similarity improves on a global prior. Distance to nearest neighbor (2.33) is within typical KB neighbor radius (4.26). Nearest neighbors exhibit 0.0% consensus on top robust model 'Random Forest' (neighbors: mushroom (KNN), churn (Logistic Regression), car-evaluation (Logistic Regression)), while global prior top model is 'KNN'.",
+        "evidence_table": [
+          {
+            "model": "Logistic Regression",
+            "mushroom_score": 0.0,
+            "churn_score": 1.0,
+            "car-evaluation_score": 1.0,
+            "P_global_weight": 0.1995,
+            "P_sim_weight": 0.0673,
+            "P_blend_weight": 0.0673
+          },
+          {
+            "model": "KNN",
+            "mushroom_score": 1.0,
+            "churn_score": 0.6283,
+            "car-evaluation_score": 0.2205,
+            "P_global_weight": 0.2313,
+            "P_sim_weight": 0.2721,
+            "P_blend_weight": 0.2721
+          },
+          {
+            "model": "Decision Tree",
+            "mushroom_score": 0.7184,
+            "churn_score": 0.4095,
+            "car-evaluation_score": 0.0,
+            "P_global_weight": 0.089,
+            "P_sim_weight": 0.0983,
+            "P_blend_weight": 0.0983
+          },
+          {
+            "model": "Random Forest",
+            "mushroom_score": 1.0,
+            "churn_score": 0.6772,
+            "car-evaluation_score": 0.2373,
+            "P_global_weight": 0.1825,
+            "P_sim_weight": 0.2911,
+            "P_blend_weight": 0.2911
+          },
+          {
+            "model": "SVM (RBF)",
+            "mushroom_score": 0.6552,
+            "churn_score": 0.0,
+            "car-evaluation_score": 0.9862,
+            "P_global_weight": 0.1039,
+            "P_sim_weight": 0.0894,
+            "P_blend_weight": 0.0894
+          },
+          {
+            "model": "XGBoost",
+            "mushroom_score": 0.8966,
+            "churn_score": 0.3818,
+            "car-evaluation_score": 0.4494,
+            "P_global_weight": 0.1939,
+            "P_sim_weight": 0.1817,
+            "P_blend_weight": 0.1817
+          }
+        ],
+        "model_explanations": {
+          "Logistic Regression": "Model 'Logistic Regression' ranked #6 under missing_mcar (prior weight = 0.0673). Global robustness probability = 0.1995; Similarity-weighted probability from neighbors (mushroom, churn, car-evaluation) = 0.0673.",
+          "KNN": "Model 'KNN' ranked #2 under missing_mcar (prior weight = 0.2721). Global robustness probability = 0.2313; Similarity-weighted probability from neighbors (mushroom, churn, car-evaluation) = 0.2721.",
+          "Decision Tree": "Model 'Decision Tree' ranked #4 under missing_mcar (prior weight = 0.0983). Global robustness probability = 0.0890; Similarity-weighted probability from neighbors (mushroom, churn, car-evaluation) = 0.0983.",
+          "Random Forest": "Model 'Random Forest' ranked #1 under missing_mcar (prior weight = 0.2911). Global robustness probability = 0.1825; Similarity-weighted probability from neighbors (mushroom, churn, car-evaluation) = 0.2911.",
+          "SVM (RBF)": "Model 'SVM (RBF)' ranked #5 under missing_mcar (prior weight = 0.0894). Global robustness probability = 0.1039; Similarity-weighted probability from neighbors (mushroom, churn, car-evaluation) = 0.0894.",
+          "XGBoost": "Model 'XGBoost' ranked #3 under missing_mcar (prior weight = 0.1817). Global robustness probability = 0.1939; Similarity-weighted probability from neighbors (mushroom, churn, car-evaluation) = 0.1817."
+        }
+      },
+      "feature_noise": {
+        "top_recommended_model": "Logistic Regression",
+        "recommended_ranking": [
+          "Logistic Regression",
+          "XGBoost",
+          "Random Forest",
+          "Decision Tree",
+          "KNN",
+          "SVM (RBF)"
+        ],
+        "model_ranks": {
+          "Logistic Regression": 1,
+          "XGBoost": 2,
+          "Random Forest": 3,
+          "Decision Tree": 4,
+          "KNN": 5,
+          "SVM (RBF)": 6
+        },
+        "P_global": {
+          "Logistic Regression": 0.1013,
+          "KNN": 0.0967,
+          "Decision Tree": 0.0686,
+          "Random Forest": 0.2738,
+          "SVM (RBF)": 0.0884,
+          "XGBoost": 0.371
+        },
+        "P_sim": {
+          "Logistic Regression": 0.328,
+          "KNN": 0.0421,
+          "Decision Tree": 0.1046,
+          "Random Forest": 0.2165,
+          "SVM (RBF)": 0.0172,
+          "XGBoost": 0.2916
+        },
+        "P_blend": {
+          "Logistic Regression": 0.328,
+          "KNN": 0.0421,
+          "Decision Tree": 0.1046,
+          "Random Forest": 0.2165,
+          "SVM (RBF)": 0.0172,
+          "XGBoost": 0.2916
+        },
+        "prior_weights": {
+          "Logistic Regression": 0.328,
+          "KNN": 0.0421,
+          "Decision Tree": 0.1046,
+          "Random Forest": 0.2165,
+          "SVM (RBF)": 0.0172,
+          "XGBoost": 0.2916
+        },
+        "confidence_label": "Low",
+        "confidence_reason": "Confidence capped at Low: Nested LODO finds no evidence that similarity improves on a global prior. Distance to nearest neighbor (2.33) is within typical KB neighbor radius (4.26). Nearest neighbors exhibit 100.0% consensus on top robust model 'Logistic Regression' (neighbors: mushroom (Logistic Regression), churn (Logistic Regression), car-evaluation (Logistic Regression)), while global prior top model is 'XGBoost'.",
+        "evidence_table": [
+          {
+            "model": "Logistic Regression",
+            "mushroom_score": "N/A",
+            "churn_score": 1.0,
+            "car-evaluation_score": "N/A",
+            "P_global_weight": 0.1013,
+            "P_sim_weight": 0.328,
+            "P_blend_weight": 0.328
+          },
+          {
+            "model": "KNN",
+            "mushroom_score": "N/A",
+            "churn_score": 0.4119,
+            "car-evaluation_score": "N/A",
+            "P_global_weight": 0.0967,
+            "P_sim_weight": 0.0421,
+            "P_blend_weight": 0.0421
+          },
+          {
+            "model": "Decision Tree",
+            "mushroom_score": "N/A",
+            "churn_score": 0.8408,
+            "car-evaluation_score": "N/A",
+            "P_global_weight": 0.0686,
+            "P_sim_weight": 0.1046,
+            "P_blend_weight": 0.1046
+          },
+          {
+            "model": "Random Forest",
+            "mushroom_score": "N/A",
+            "churn_score": 0.9382,
+            "car-evaluation_score": "N/A",
+            "P_global_weight": 0.2738,
+            "P_sim_weight": 0.2165,
+            "P_blend_weight": 0.2165
+          },
+          {
+            "model": "SVM (RBF)",
+            "mushroom_score": "N/A",
+            "churn_score": 0.0,
+            "car-evaluation_score": "N/A",
+            "P_global_weight": 0.0884,
+            "P_sim_weight": 0.0172,
+            "P_blend_weight": 0.0172
+          },
+          {
+            "model": "XGBoost",
+            "mushroom_score": "N/A",
+            "churn_score": 0.858,
+            "car-evaluation_score": "N/A",
+            "P_global_weight": 0.371,
+            "P_sim_weight": 0.2916,
+            "P_blend_weight": 0.2916
+          }
+        ],
+        "model_explanations": {
+          "Logistic Regression": "Model 'Logistic Regression' ranked #1 under feature_noise (prior weight = 0.3280). Global robustness probability = 0.1013; Similarity-weighted probability from neighbors (mushroom, churn, car-evaluation) = 0.3280.",
+          "KNN": "Model 'KNN' ranked #5 under feature_noise (prior weight = 0.0421). Global robustness probability = 0.0967; Similarity-weighted probability from neighbors (mushroom, churn, car-evaluation) = 0.0421.",
+          "Decision Tree": "Model 'Decision Tree' ranked #4 under feature_noise (prior weight = 0.1046). Global robustness probability = 0.0686; Similarity-weighted probability from neighbors (mushroom, churn, car-evaluation) = 0.1046.",
+          "Random Forest": "Model 'Random Forest' ranked #3 under feature_noise (prior weight = 0.2165). Global robustness probability = 0.2738; Similarity-weighted probability from neighbors (mushroom, churn, car-evaluation) = 0.2165.",
+          "SVM (RBF)": "Model 'SVM (RBF)' ranked #6 under feature_noise (prior weight = 0.0172). Global robustness probability = 0.0884; Similarity-weighted probability from neighbors (mushroom, churn, car-evaluation) = 0.0172.",
+          "XGBoost": "Model 'XGBoost' ranked #2 under feature_noise (prior weight = 0.2916). Global robustness probability = 0.3710; Similarity-weighted probability from neighbors (mushroom, churn, car-evaluation) = 0.2916."
+        }
+      },
+      "outlier": {
+        "top_recommended_model": "XGBoost",
+        "recommended_ranking": [
+          "XGBoost",
+          "Decision Tree",
+          "Logistic Regression",
+          "Random Forest",
+          "KNN",
+          "SVM (RBF)"
+        ],
+        "model_ranks": {
+          "XGBoost": 1,
+          "Decision Tree": 2,
+          "Logistic Regression": 3,
+          "Random Forest": 4,
+          "KNN": 5,
+          "SVM (RBF)": 6
+        },
+        "P_global": {
+          "Logistic Regression": 0.0377,
+          "KNN": 0.0317,
+          "Decision Tree": 0.2808,
+          "Random Forest": 0.2611,
+          "SVM (RBF)": 0.0312,
+          "XGBoost": 0.3574
+        },
+        "P_sim": {
+          "Logistic Regression": 0.2078,
+          "KNN": 0.0382,
+          "Decision Tree": 0.2613,
+          "Random Forest": 0.1759,
+          "SVM (RBF)": 0.0103,
+          "XGBoost": 0.3066
+        },
+        "P_blend": {
+          "Logistic Regression": 0.2078,
+          "KNN": 0.0382,
+          "Decision Tree": 0.2613,
+          "Random Forest": 0.1759,
+          "SVM (RBF)": 0.0103,
+          "XGBoost": 0.3066
+        },
+        "prior_weights": {
+          "Logistic Regression": 0.2078,
+          "KNN": 0.0382,
+          "Decision Tree": 0.2613,
+          "Random Forest": 0.1759,
+          "SVM (RBF)": 0.0103,
+          "XGBoost": 0.3066
+        },
+        "confidence_label": "Low",
+        "confidence_reason": "Confidence capped at Low: Nested LODO finds no evidence that similarity improves on a global prior. Distance to nearest neighbor (2.33) is within typical KB neighbor radius (4.26). Nearest neighbors exhibit 0.0% consensus on top robust model 'XGBoost' (neighbors: mushroom (Logistic Regression), churn (Logistic Regression), car-evaluation (Logistic Regression)), while global prior top model is 'XGBoost'.",
+        "evidence_table": [
+          {
+            "model": "Logistic Regression",
+            "mushroom_score": "N/A",
+            "churn_score": 1.0,
+            "car-evaluation_score": "N/A",
+            "P_global_weight": 0.0377,
+            "P_sim_weight": 0.2078,
+            "P_blend_weight": 0.2078
+          },
+          {
+            "model": "KNN",
+            "mushroom_score": "N/A",
+            "churn_score": 0.5283,
+            "car-evaluation_score": "N/A",
+            "P_global_weight": 0.0317,
+            "P_sim_weight": 0.0382,
+            "P_blend_weight": 0.0382
+          },
+          {
+            "model": "Decision Tree",
+            "mushroom_score": "N/A",
+            "churn_score": 0.973,
+            "car-evaluation_score": "N/A",
+            "P_global_weight": 0.2808,
+            "P_sim_weight": 0.2613,
+            "P_blend_weight": 0.2613
+          },
+          {
+            "model": "Random Forest",
+            "mushroom_score": "N/A",
+            "churn_score": 0.8292,
+            "car-evaluation_score": "N/A",
+            "P_global_weight": 0.2611,
+            "P_sim_weight": 0.1759,
+            "P_blend_weight": 0.1759
+          },
+          {
+            "model": "SVM (RBF)",
+            "mushroom_score": "N/A",
+            "churn_score": 0.0,
+            "car-evaluation_score": "N/A",
+            "P_global_weight": 0.0312,
+            "P_sim_weight": 0.0103,
+            "P_blend_weight": 0.0103
+          },
+          {
+            "model": "XGBoost",
+            "mushroom_score": "N/A",
+            "churn_score": 0.9603,
+            "car-evaluation_score": "N/A",
+            "P_global_weight": 0.3574,
+            "P_sim_weight": 0.3066,
+            "P_blend_weight": 0.3066
+          }
+        ],
+        "model_explanations": {
+          "Logistic Regression": "Model 'Logistic Regression' ranked #3 under outlier (prior weight = 0.2078). Global robustness probability = 0.0377; Similarity-weighted probability from neighbors (mushroom, churn, car-evaluation) = 0.2078.",
+          "KNN": "Model 'KNN' ranked #5 under outlier (prior weight = 0.0382). Global robustness probability = 0.0317; Similarity-weighted probability from neighbors (mushroom, churn, car-evaluation) = 0.0382.",
+          "Decision Tree": "Model 'Decision Tree' ranked #2 under outlier (prior weight = 0.2613). Global robustness probability = 0.2808; Similarity-weighted probability from neighbors (mushroom, churn, car-evaluation) = 0.2613.",
+          "Random Forest": "Model 'Random Forest' ranked #4 under outlier (prior weight = 0.1759). Global robustness probability = 0.2611; Similarity-weighted probability from neighbors (mushroom, churn, car-evaluation) = 0.1759.",
+          "SVM (RBF)": "Model 'SVM (RBF)' ranked #6 under outlier (prior weight = 0.0103). Global robustness probability = 0.0312; Similarity-weighted probability from neighbors (mushroom, churn, car-evaluation) = 0.0103.",
+          "XGBoost": "Model 'XGBoost' ranked #1 under outlier (prior weight = 0.3066). Global robustness probability = 0.3574; Similarity-weighted probability from neighbors (mushroom, churn, car-evaluation) = 0.3066."
+        }
+      },
+      "label_noise": {
+        "top_recommended_model": "Logistic Regression",
+        "recommended_ranking": [
+          "Logistic Regression",
+          "SVM (RBF)",
+          "XGBoost",
+          "Random Forest",
+          "KNN",
+          "Decision Tree"
+        ],
+        "model_ranks": {
+          "Logistic Regression": 1,
+          "SVM (RBF)": 2,
+          "XGBoost": 3,
+          "Random Forest": 4,
+          "KNN": 5,
+          "Decision Tree": 6
+        },
+        "P_global": {
+          "Logistic Regression": 0.1408,
+          "KNN": 0.1559,
+          "Decision Tree": 0.0203,
+          "Random Forest": 0.2218,
+          "SVM (RBF)": 0.2674,
+          "XGBoost": 0.1938
+        },
+        "P_sim": {
+          "Logistic Regression": 0.5275,
+          "KNN": 0.0374,
+          "Decision Tree": 0.012,
+          "Random Forest": 0.1181,
+          "SVM (RBF)": 0.1607,
+          "XGBoost": 0.1443
+        },
+        "P_blend": {
+          "Logistic Regression": 0.5275,
+          "KNN": 0.0374,
+          "Decision Tree": 0.012,
+          "Random Forest": 0.1181,
+          "SVM (RBF)": 0.1607,
+          "XGBoost": 0.1443
+        },
+        "prior_weights": {
+          "Logistic Regression": 0.5275,
+          "KNN": 0.0374,
+          "Decision Tree": 0.012,
+          "Random Forest": 0.1181,
+          "SVM (RBF)": 0.1607,
+          "XGBoost": 0.1443
+        },
+        "confidence_label": "Low",
+        "confidence_reason": "Confidence capped at Low: Nested LODO finds no evidence that similarity improves on a global prior. Distance to nearest neighbor (2.33) is within typical KB neighbor radius (4.26). Nearest neighbors exhibit 66.7% consensus on top robust model 'Logistic Regression' (neighbors: mushroom (Logistic Regression), churn (Logistic Regression), car-evaluation (SVM (RBF))), while global prior top model is 'SVM (RBF)'.",
+        "evidence_table": [
+          {
+            "model": "Logistic Regression",
+            "mushroom_score": 1.0,
+            "churn_score": 1.0,
+            "car-evaluation_score": 0.963,
+            "P_global_weight": 0.1408,
+            "P_sim_weight": 0.5275,
+            "P_blend_weight": 0.5275
+          },
+          {
+            "model": "KNN",
+            "mushroom_score": 0.0116,
+            "churn_score": 0.8696,
+            "car-evaluation_score": 0.4948,
+            "P_global_weight": 0.1559,
+            "P_sim_weight": 0.0374,
+            "P_blend_weight": 0.0374
+          },
+          {
+            "model": "Decision Tree",
+            "mushroom_score": 0.0,
+            "churn_score": 0.1668,
+            "car-evaluation_score": 0.0,
+            "P_global_weight": 0.0203,
+            "P_sim_weight": 0.012,
+            "P_blend_weight": 0.012
+          },
+          {
+            "model": "Random Forest",
+            "mushroom_score": 0.6124,
+            "churn_score": 0.5631,
+            "car-evaluation_score": 0.7824,
+            "P_global_weight": 0.2218,
+            "P_sim_weight": 0.1181,
+            "P_blend_weight": 0.1181
+          },
+          {
+            "model": "SVM (RBF)",
+            "mushroom_score": 0.9929,
+            "churn_score": 0.0,
+            "car-evaluation_score": 1.0,
+            "P_global_weight": 0.2674,
+            "P_sim_weight": 0.1607,
+            "P_blend_weight": 0.1607
+          },
+          {
+            "model": "XGBoost",
+            "mushroom_score": 0.8705,
+            "churn_score": 0.3116,
+            "car-evaluation_score": 0.6282,
+            "P_global_weight": 0.1938,
+            "P_sim_weight": 0.1443,
+            "P_blend_weight": 0.1443
+          }
+        ],
+        "model_explanations": {
+          "Logistic Regression": "Model 'Logistic Regression' ranked #1 under label_noise (prior weight = 0.5275). Global robustness probability = 0.1408; Similarity-weighted probability from neighbors (mushroom, churn, car-evaluation) = 0.5275.",
+          "KNN": "Model 'KNN' ranked #5 under label_noise (prior weight = 0.0374). Global robustness probability = 0.1559; Similarity-weighted probability from neighbors (mushroom, churn, car-evaluation) = 0.0374.",
+          "Decision Tree": "Model 'Decision Tree' ranked #6 under label_noise (prior weight = 0.0120). Global robustness probability = 0.0203; Similarity-weighted probability from neighbors (mushroom, churn, car-evaluation) = 0.0120.",
+          "Random Forest": "Model 'Random Forest' ranked #4 under label_noise (prior weight = 0.1181). Global robustness probability = 0.2218; Similarity-weighted probability from neighbors (mushroom, churn, car-evaluation) = 0.1181.",
+          "SVM (RBF)": "Model 'SVM (RBF)' ranked #2 under label_noise (prior weight = 0.1607). Global robustness probability = 0.2674; Similarity-weighted probability from neighbors (mushroom, churn, car-evaluation) = 0.1607.",
+          "XGBoost": "Model 'XGBoost' ranked #3 under label_noise (prior weight = 0.1443). Global robustness probability = 0.1938; Similarity-weighted probability from neighbors (mushroom, churn, car-evaluation) = 0.1443."
+        }
+      }
+    }
+  },
+  "letter": {
+    "dataset": "letter",
+    "meta_features": {
+      "dataset": "letter",
+      "n_samples": 16000,
+      "n_features": 16,
+      "numeric_ratio": 1.0,
+      "imbalance_ratio": 1.109,
+      "missing_pct_overall": 0.0,
+      "mean_abs_skewness": 0.4189,
+      "mean_kurtosis": 0.6956,
+      "mean_abs_pairwise_corr": 0.1829,
+      "difficulty_proxy": 0.7015,
+      "split_evaluated": "TRAIN (60%) + VAL (20%) rows only",
+      "difficulty_proxy_evaluated_on": "TRAIN (60%) split only via 5-fold CV",
+      "test_set_touched": false,
+      "methodology_limitation": "Unseen meta-features computed on Train+Val only (80%); KB meta-features were computed on full data in Phase 1."
+    },
+    "applicable_perturbations": [
+      "missing_mcar",
+      "feature_noise",
+      "outlier",
+      "label_noise"
+    ],
+    "nearest_kb_neighbors": [
+      {
+        "dataset": "churn",
+        "distance": 1.7784,
+        "weight": 0.6913,
+        "k_available": 9
+      },
+      {
+        "dataset": "banknote",
+        "distance": 3.1299,
+        "weight": 0.1789,
+        "k_available": 9
+      },
+      {
+        "dataset": "sonar",
+        "distance": 3.4511,
+        "weight": 0.1298,
+        "k_available": 9
+      }
+    ],
+    "ood_guard": {
+      "is_ood": false,
+      "ood_flag": "In-distribution (within KB max LOO neighbor distance)",
+      "min_neighbor_distance": 1.7784,
+      "kb_max_loo_distance": 4.2573
+    },
+    "chosen_lambda": 1.0,
+    "perturbation_recommendations": {
+      "missing_mcar": {
+        "top_recommended_model": "Logistic Regression",
+        "recommended_ranking": [
+          "Logistic Regression",
+          "KNN",
+          "Random Forest",
+          "Decision Tree",
+          "XGBoost",
+          "SVM (RBF)"
+        ],
+        "model_ranks": {
+          "Logistic Regression": 1,
+          "KNN": 2,
+          "Random Forest": 3,
+          "Decision Tree": 4,
+          "XGBoost": 5,
+          "SVM (RBF)": 6
+        },
+        "P_global": {
+          "Logistic Regression": 0.1995,
+          "KNN": 0.2313,
+          "Decision Tree": 0.089,
+          "Random Forest": 0.1825,
+          "SVM (RBF)": 0.1039,
+          "XGBoost": 0.1939
+        },
+        "P_sim": {
+          "Logistic Regression": 0.3192,
+          "KNN": 0.2384,
+          "Decision Tree": 0.1059,
+          "Random Forest": 0.2338,
+          "SVM (RBF)": 0.0276,
+          "XGBoost": 0.075
+        },
+        "P_blend": {
+          "Logistic Regression": 0.3192,
+          "KNN": 0.2384,
+          "Decision Tree": 0.1059,
+          "Random Forest": 0.2338,
+          "SVM (RBF)": 0.0276,
+          "XGBoost": 0.075
+        },
+        "prior_weights": {
+          "Logistic Regression": 0.3192,
+          "KNN": 0.2384,
+          "Decision Tree": 0.1059,
+          "Random Forest": 0.2338,
+          "SVM (RBF)": 0.0276,
+          "XGBoost": 0.075
+        },
+        "confidence_label": "Low",
+        "confidence_reason": "Confidence capped at Low: Nested LODO finds no evidence that similarity improves on a global prior. Distance to nearest neighbor (1.78) is within typical KB neighbor radius (4.26). Nearest neighbors exhibit 33.3% consensus on top robust model 'Logistic Regression' (neighbors: churn (Logistic Regression), banknote (Random Forest), sonar (Decision Tree)), while global prior top model is 'KNN'.",
+        "evidence_table": [
+          {
+            "model": "Logistic Regression",
+            "churn_score": 1.0,
+            "banknote_score": 0.0,
+            "sonar_score": 0.5087,
+            "P_global_weight": 0.1995,
+            "P_sim_weight": 0.3192,
+            "P_blend_weight": 0.3192
+          },
+          {
+            "model": "KNN",
+            "churn_score": 0.6283,
+            "banknote_score": 0.9411,
+            "sonar_score": 0.6291,
+            "P_global_weight": 0.2313,
+            "P_sim_weight": 0.2384,
+            "P_blend_weight": 0.2384
+          },
+          {
+            "model": "Decision Tree",
+            "churn_score": 0.4095,
+            "banknote_score": 0.3835,
+            "sonar_score": 1.0,
+            "P_global_weight": 0.089,
+            "P_sim_weight": 0.1059,
+            "P_blend_weight": 0.1059
+          },
+          {
+            "model": "Random Forest",
+            "churn_score": 0.6772,
+            "banknote_score": 1.0,
+            "sonar_score": 0.2494,
+            "P_global_weight": 0.1825,
+            "P_sim_weight": 0.2338,
+            "P_blend_weight": 0.2338
+          },
+          {
+            "model": "SVM (RBF)",
+            "churn_score": 0.0,
+            "banknote_score": 0.7875,
+            "sonar_score": 0.035,
+            "P_global_weight": 0.1039,
+            "P_sim_weight": 0.0276,
+            "P_blend_weight": 0.0276
+          },
+          {
+            "model": "XGBoost",
+            "churn_score": 0.3818,
+            "banknote_score": 0.7343,
+            "sonar_score": 0.0,
+            "P_global_weight": 0.1939,
+            "P_sim_weight": 0.075,
+            "P_blend_weight": 0.075
+          }
+        ],
+        "model_explanations": {
+          "Logistic Regression": "Model 'Logistic Regression' ranked #1 under missing_mcar (prior weight = 0.3192). Global robustness probability = 0.1995; Similarity-weighted probability from neighbors (churn, banknote, sonar) = 0.3192.",
+          "KNN": "Model 'KNN' ranked #2 under missing_mcar (prior weight = 0.2384). Global robustness probability = 0.2313; Similarity-weighted probability from neighbors (churn, banknote, sonar) = 0.2384.",
+          "Decision Tree": "Model 'Decision Tree' ranked #4 under missing_mcar (prior weight = 0.1059). Global robustness probability = 0.0890; Similarity-weighted probability from neighbors (churn, banknote, sonar) = 0.1059.",
+          "Random Forest": "Model 'Random Forest' ranked #3 under missing_mcar (prior weight = 0.2338). Global robustness probability = 0.1825; Similarity-weighted probability from neighbors (churn, banknote, sonar) = 0.2338.",
+          "SVM (RBF)": "Model 'SVM (RBF)' ranked #6 under missing_mcar (prior weight = 0.0276). Global robustness probability = 0.1039; Similarity-weighted probability from neighbors (churn, banknote, sonar) = 0.0276.",
+          "XGBoost": "Model 'XGBoost' ranked #5 under missing_mcar (prior weight = 0.0750). Global robustness probability = 0.1939; Similarity-weighted probability from neighbors (churn, banknote, sonar) = 0.0750."
+        }
+      },
+      "feature_noise": {
+        "top_recommended_model": "Random Forest",
+        "recommended_ranking": [
+          "Random Forest",
+          "XGBoost",
+          "Decision Tree",
+          "Logistic Regression",
+          "KNN",
+          "SVM (RBF)"
+        ],
+        "model_ranks": {
+          "Random Forest": 1,
+          "XGBoost": 2,
+          "Decision Tree": 3,
+          "Logistic Regression": 4,
+          "KNN": 5,
+          "SVM (RBF)": 6
+        },
+        "P_global": {
+          "Logistic Regression": 0.1013,
+          "KNN": 0.0967,
+          "Decision Tree": 0.0686,
+          "Random Forest": 0.2738,
+          "SVM (RBF)": 0.0884,
+          "XGBoost": 0.371
+        },
+        "P_sim": {
+          "Logistic Regression": 0.1609,
+          "KNN": 0.074,
+          "Decision Tree": 0.1732,
+          "Random Forest": 0.392,
+          "SVM (RBF)": 0.0168,
+          "XGBoost": 0.1832
+        },
+        "P_blend": {
+          "Logistic Regression": 0.1609,
+          "KNN": 0.074,
+          "Decision Tree": 0.1732,
+          "Random Forest": 0.392,
+          "SVM (RBF)": 0.0168,
+          "XGBoost": 0.1832
+        },
+        "prior_weights": {
+          "Logistic Regression": 0.1609,
+          "KNN": 0.074,
+          "Decision Tree": 0.1732,
+          "Random Forest": 0.392,
+          "SVM (RBF)": 0.0168,
+          "XGBoost": 0.1832
+        },
+        "confidence_label": "Low",
+        "confidence_reason": "Confidence capped at Low: Nested LODO finds no evidence that similarity improves on a global prior. Distance to nearest neighbor (1.78) is within typical KB neighbor radius (4.26). Nearest neighbors exhibit 33.3% consensus on top robust model 'Random Forest' (neighbors: churn (Logistic Regression), banknote (Random Forest), sonar (Decision Tree)), while global prior top model is 'XGBoost'.",
+        "evidence_table": [
+          {
+            "model": "Logistic Regression",
+            "churn_score": 1.0,
+            "banknote_score": 0.008,
+            "sonar_score": 0.0,
+            "P_global_weight": 0.1013,
+            "P_sim_weight": 0.1609,
+            "P_blend_weight": 0.1609
+          },
+          {
+            "model": "KNN",
+            "churn_score": 0.4119,
+            "banknote_score": 0.6634,
+            "sonar_score": 0.7318,
+            "P_global_weight": 0.0967,
+            "P_sim_weight": 0.074,
+            "P_blend_weight": 0.074
+          },
+          {
+            "model": "Decision Tree",
+            "churn_score": 0.8408,
+            "banknote_score": 0.0,
+            "sonar_score": 1.0,
+            "P_global_weight": 0.0686,
+            "P_sim_weight": 0.1732,
+            "P_blend_weight": 0.1732
+          },
+          {
+            "model": "Random Forest",
+            "churn_score": 0.9382,
+            "banknote_score": 1.0,
+            "sonar_score": 0.6762,
+            "P_global_weight": 0.2738,
+            "P_sim_weight": 0.392,
+            "P_blend_weight": 0.392
+          },
+          {
+            "model": "SVM (RBF)",
+            "churn_score": 0.0,
+            "banknote_score": 0.5938,
+            "sonar_score": 0.1604,
+            "P_global_weight": 0.0884,
+            "P_sim_weight": 0.0168,
+            "P_blend_weight": 0.0168
+          },
+          {
+            "model": "XGBoost",
+            "churn_score": 0.858,
+            "banknote_score": 0.6482,
+            "sonar_score": 0.1234,
+            "P_global_weight": 0.371,
+            "P_sim_weight": 0.1832,
+            "P_blend_weight": 0.1832
+          }
+        ],
+        "model_explanations": {
+          "Logistic Regression": "Model 'Logistic Regression' ranked #4 under feature_noise (prior weight = 0.1609). Global robustness probability = 0.1013; Similarity-weighted probability from neighbors (churn, banknote, sonar) = 0.1609.",
+          "KNN": "Model 'KNN' ranked #5 under feature_noise (prior weight = 0.0740). Global robustness probability = 0.0967; Similarity-weighted probability from neighbors (churn, banknote, sonar) = 0.0740.",
+          "Decision Tree": "Model 'Decision Tree' ranked #3 under feature_noise (prior weight = 0.1732). Global robustness probability = 0.0686; Similarity-weighted probability from neighbors (churn, banknote, sonar) = 0.1732.",
+          "Random Forest": "Model 'Random Forest' ranked #1 under feature_noise (prior weight = 0.3920). Global robustness probability = 0.2738; Similarity-weighted probability from neighbors (churn, banknote, sonar) = 0.3920.",
+          "SVM (RBF)": "Model 'SVM (RBF)' ranked #6 under feature_noise (prior weight = 0.0168). Global robustness probability = 0.0884; Similarity-weighted probability from neighbors (churn, banknote, sonar) = 0.0168.",
+          "XGBoost": "Model 'XGBoost' ranked #2 under feature_noise (prior weight = 0.1832). Global robustness probability = 0.3710; Similarity-weighted probability from neighbors (churn, banknote, sonar) = 0.1832."
+        }
+      },
+      "outlier": {
+        "top_recommended_model": "Decision Tree",
+        "recommended_ranking": [
+          "Decision Tree",
+          "XGBoost",
+          "Random Forest",
+          "Logistic Regression",
+          "KNN",
+          "SVM (RBF)"
+        ],
+        "model_ranks": {
+          "Decision Tree": 1,
+          "XGBoost": 2,
+          "Random Forest": 3,
+          "Logistic Regression": 4,
+          "KNN": 5,
+          "SVM (RBF)": 6
+        },
+        "P_global": {
+          "Logistic Regression": 0.0377,
+          "KNN": 0.0317,
+          "Decision Tree": 0.2808,
+          "Random Forest": 0.2611,
+          "SVM (RBF)": 0.0312,
+          "XGBoost": 0.3574
+        },
+        "P_sim": {
+          "Logistic Regression": 0.1218,
+          "KNN": 0.0571,
+          "Decision Tree": 0.3179,
+          "Random Forest": 0.201,
+          "SVM (RBF)": 0.0143,
+          "XGBoost": 0.2879
+        },
+        "P_blend": {
+          "Logistic Regression": 0.1218,
+          "KNN": 0.0571,
+          "Decision Tree": 0.3179,
+          "Random Forest": 0.201,
+          "SVM (RBF)": 0.0143,
+          "XGBoost": 0.2879
+        },
+        "prior_weights": {
+          "Logistic Regression": 0.1218,
+          "KNN": 0.0571,
+          "Decision Tree": 0.3179,
+          "Random Forest": 0.201,
+          "SVM (RBF)": 0.0143,
+          "XGBoost": 0.2879
+        },
+        "confidence_label": "Low",
+        "confidence_reason": "Confidence capped at Low: Nested LODO finds no evidence that similarity improves on a global prior. Distance to nearest neighbor (1.78) is within typical KB neighbor radius (4.26). Nearest neighbors exhibit 33.3% consensus on top robust model 'Decision Tree' (neighbors: churn (Logistic Regression), banknote (KNN), sonar (Decision Tree)), while global prior top model is 'XGBoost'.",
+        "evidence_table": [
+          {
+            "model": "Logistic Regression",
+            "churn_score": 1.0,
+            "banknote_score": 0.0,
+            "sonar_score": 0.3241,
+            "P_global_weight": 0.0377,
+            "P_sim_weight": 0.1218,
+            "P_blend_weight": 0.1218
+          },
+          {
+            "model": "KNN",
+            "churn_score": 0.5283,
+            "banknote_score": 1.0,
+            "sonar_score": 0.0,
+            "P_global_weight": 0.0317,
+            "P_sim_weight": 0.0571,
+            "P_blend_weight": 0.0571
+          },
+          {
+            "model": "Decision Tree",
+            "churn_score": 0.973,
+            "banknote_score": 0.9552,
+            "sonar_score": 1.0,
+            "P_global_weight": 0.2808,
+            "P_sim_weight": 0.3179,
+            "P_blend_weight": 0.3179
+          },
+          {
+            "model": "Random Forest",
+            "churn_score": 0.8292,
+            "banknote_score": 0.9952,
+            "sonar_score": 0.8274,
+            "P_global_weight": 0.2611,
+            "P_sim_weight": 0.201,
+            "P_blend_weight": 0.201
+          },
+          {
+            "model": "SVM (RBF)",
+            "churn_score": 0.0,
+            "banknote_score": 0.9184,
+            "sonar_score": 0.2602,
+            "P_global_weight": 0.0312,
+            "P_sim_weight": 0.0143,
+            "P_blend_weight": 0.0143
+          },
+          {
+            "model": "XGBoost",
+            "churn_score": 0.9603,
+            "banknote_score": 0.9649,
+            "sonar_score": 0.8628,
+            "P_global_weight": 0.3574,
+            "P_sim_weight": 0.2879,
+            "P_blend_weight": 0.2879
+          }
+        ],
+        "model_explanations": {
+          "Logistic Regression": "Model 'Logistic Regression' ranked #4 under outlier (prior weight = 0.1218). Global robustness probability = 0.0377; Similarity-weighted probability from neighbors (churn, banknote, sonar) = 0.1218.",
+          "KNN": "Model 'KNN' ranked #5 under outlier (prior weight = 0.0571). Global robustness probability = 0.0317; Similarity-weighted probability from neighbors (churn, banknote, sonar) = 0.0571.",
+          "Decision Tree": "Model 'Decision Tree' ranked #1 under outlier (prior weight = 0.3179). Global robustness probability = 0.2808; Similarity-weighted probability from neighbors (churn, banknote, sonar) = 0.3179.",
+          "Random Forest": "Model 'Random Forest' ranked #3 under outlier (prior weight = 0.2010). Global robustness probability = 0.2611; Similarity-weighted probability from neighbors (churn, banknote, sonar) = 0.2010.",
+          "SVM (RBF)": "Model 'SVM (RBF)' ranked #6 under outlier (prior weight = 0.0143). Global robustness probability = 0.0312; Similarity-weighted probability from neighbors (churn, banknote, sonar) = 0.0143.",
+          "XGBoost": "Model 'XGBoost' ranked #2 under outlier (prior weight = 0.2879). Global robustness probability = 0.3574; Similarity-weighted probability from neighbors (churn, banknote, sonar) = 0.2879."
+        }
+      },
+      "label_noise": {
+        "top_recommended_model": "Logistic Regression",
+        "recommended_ranking": [
+          "Logistic Regression",
+          "KNN",
+          "Random Forest",
+          "XGBoost",
+          "SVM (RBF)",
+          "Decision Tree"
+        ],
+        "model_ranks": {
+          "Logistic Regression": 1,
+          "KNN": 2,
+          "Random Forest": 3,
+          "XGBoost": 4,
+          "SVM (RBF)": 5,
+          "Decision Tree": 6
+        },
+        "P_global": {
+          "Logistic Regression": 0.1408,
+          "KNN": 0.1559,
+          "Decision Tree": 0.0203,
+          "Random Forest": 0.2218,
+          "SVM (RBF)": 0.2674,
+          "XGBoost": 0.1938
+        },
+        "P_sim": {
+          "Logistic Regression": 0.3902,
+          "KNN": 0.3233,
+          "Decision Tree": 0.0282,
+          "Random Forest": 0.1577,
+          "SVM (RBF)": 0.0363,
+          "XGBoost": 0.0643
+        },
+        "P_blend": {
+          "Logistic Regression": 0.3902,
+          "KNN": 0.3233,
+          "Decision Tree": 0.0282,
+          "Random Forest": 0.1577,
+          "SVM (RBF)": 0.0363,
+          "XGBoost": 0.0643
+        },
+        "prior_weights": {
+          "Logistic Regression": 0.3902,
+          "KNN": 0.3233,
+          "Decision Tree": 0.0282,
+          "Random Forest": 0.1577,
+          "SVM (RBF)": 0.0363,
+          "XGBoost": 0.0643
+        },
+        "confidence_label": "Low",
+        "confidence_reason": "Confidence capped at Low: Nested LODO finds no evidence that similarity improves on a global prior. Distance to nearest neighbor (1.78) is within typical KB neighbor radius (4.26). Nearest neighbors exhibit 66.7% consensus on top robust model 'Logistic Regression' (neighbors: churn (Logistic Regression), banknote (Logistic Regression), sonar (Random Forest)), while global prior top model is 'SVM (RBF)'.",
+        "evidence_table": [
+          {
+            "model": "Logistic Regression",
+            "churn_score": 1.0,
+            "banknote_score": 1.0,
+            "sonar_score": 0.0,
+            "P_global_weight": 0.1408,
+            "P_sim_weight": 0.3902,
+            "P_blend_weight": 0.3902
+          },
+          {
+            "model": "KNN",
+            "churn_score": 0.8696,
+            "banknote_score": 0.749,
+            "sonar_score": 0.6782,
+            "P_global_weight": 0.1559,
+            "P_sim_weight": 0.3233,
+            "P_blend_weight": 0.3233
+          },
+          {
+            "model": "Decision Tree",
+            "churn_score": 0.1668,
+            "banknote_score": 0.0,
+            "sonar_score": 0.7546,
+            "P_global_weight": 0.0203,
+            "P_sim_weight": 0.0282,
+            "P_blend_weight": 0.0282
+          },
+          {
+            "model": "Random Forest",
+            "churn_score": 0.5631,
+            "banknote_score": 0.6966,
+            "sonar_score": 1.0,
+            "P_global_weight": 0.2218,
+            "P_sim_weight": 0.1577,
+            "P_blend_weight": 0.1577
+          },
+          {
+            "model": "SVM (RBF)",
+            "churn_score": 0.0,
+            "banknote_score": 0.954,
+            "sonar_score": 0.8157,
+            "P_global_weight": 0.2674,
+            "P_sim_weight": 0.0363,
+            "P_blend_weight": 0.0363
+          },
+          {
+            "model": "XGBoost",
+            "churn_score": 0.3116,
+            "banknote_score": 0.6023,
+            "sonar_score": 0.7418,
+            "P_global_weight": 0.1938,
+            "P_sim_weight": 0.0643,
+            "P_blend_weight": 0.0643
+          }
+        ],
+        "model_explanations": {
+          "Logistic Regression": "Model 'Logistic Regression' ranked #1 under label_noise (prior weight = 0.3902). Global robustness probability = 0.1408; Similarity-weighted probability from neighbors (churn, banknote, sonar) = 0.3902.",
+          "KNN": "Model 'KNN' ranked #2 under label_noise (prior weight = 0.3233). Global robustness probability = 0.1559; Similarity-weighted probability from neighbors (churn, banknote, sonar) = 0.3233.",
+          "Decision Tree": "Model 'Decision Tree' ranked #6 under label_noise (prior weight = 0.0282). Global robustness probability = 0.0203; Similarity-weighted probability from neighbors (churn, banknote, sonar) = 0.0282.",
+          "Random Forest": "Model 'Random Forest' ranked #3 under label_noise (prior weight = 0.1577). Global robustness probability = 0.2218; Similarity-weighted probability from neighbors (churn, banknote, sonar) = 0.1577.",
+          "SVM (RBF)": "Model 'SVM (RBF)' ranked #5 under label_noise (prior weight = 0.0363). Global robustness probability = 0.2674; Similarity-weighted probability from neighbors (churn, banknote, sonar) = 0.0363.",
+          "XGBoost": "Model 'XGBoost' ranked #4 under label_noise (prior weight = 0.0643). Global robustness probability = 0.1938; Similarity-weighted probability from neighbors (churn, banknote, sonar) = 0.0643."
+        }
+      }
+    }
+  }
+}

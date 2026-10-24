@@ -403,7 +403,7 @@ def run_phase7_evaluation(quick: bool = False) -> dict[str, Any]:
         plan = yaml.safe_load(f)
 
     kb_datasets = KB_DATASETS[:2] if quick else KB_DATASETS
-    unseen_datasets = UNSEEN_DATASETS
+    unseen_datasets = ["letter", "adult"]
     run_seeds = DEFAULT_SEEDS[:2] if quick else DEFAULT_SEEDS
 
     # Outer LODO priors for KB datasets

@@ -62,17 +62,33 @@ algorithms:
   name: XGBoost
   needs_scaling: false
   rationale: State-of-the-art gradient boosting; expected robust via regularization.
+compatibility_note: 'Phase 3A perturbation specification: pollution_mode=train, noise_sigma=1.0,
+  outlier_k=5.0, exact cell counts, train-only label flips. Severity 0.0 results come
+  directly from Phase 2 benchmark.'
+experiment_content_identical_to_1_0_0: true
 feasibility:
   budget: 10000
-  formula: n_datasets × n_perturbations × n_severities × n_models × n_seeds
+  clean_baseline_runs: 240
+  clean_runs_note: Clean baseline (severity 0.0) results come directly from Phase
+    2 benchmark.
+  conditions_categorical_datasets: 7
+  conditions_numeric_datasets: 15
+  formula: 6 numeric datasets × 15 conditions × 30 runs + 2 categorical datasets ×
+    7 conditions × 30 runs = 3,120 runs
+  n_categorical_only_datasets: 2
   n_datasets: 8
   n_models: 6
+  n_numeric_datasets: 6
   n_perturbations: 4
   n_seeds: 5
-  n_severities: 5
+  n_severities_label_noise: 3
+  n_severities_main: 4
   over_budget: false
-  total_runs: 4800
-git_commit: null
+  runs_categorical_datasets: 420
+  runs_numeric_datasets: 2700
+  total_runs: 3120
+  total_with_baseline: 3360
+git_commit: 417b7ea
 knowledge_base_datasets:
 - wine-quality
 - mushroom
@@ -83,7 +99,7 @@ knowledge_base_datasets:
 - banknote
 - car-evaluation
 locked: true
-locked_at: '2026-10-23T08:51:21.759304+00:00'
+locked_at: '2026-10-23T09:50:23.525339+00:00'
 metrics:
 - description: Fraction of correctly classified instances.
   formula: accuracy = correct / total
@@ -135,14 +151,16 @@ metrics:
   is_primary: false
   name: Seed Variance
 perturbations:
-- applied_to: train_and_val
+- applied_to: train_only
   columns_affected: All feature columns (numeric and categorical), independent per
     cell
-  definition: Randomly set a fraction p of all feature values to NaN, completely at
-    random (MCAR). The missing mechanism is ignorable.
-  formula_pseudocode: mask = random(shape=X.shape) < severity; X[mask] = NaN
+  definition: 'MCAR: severity s = fraction of feature cells set to NaN. Applied to
+    TRAIN only; validation and test remain clean.'
+  formula_pseudocode: mask = random_sample(s fraction of train feature cells); X_train[mask]
+    = NaN
   name: Missing Values (MCAR)
   perturbation_type: missing_mcar
+  pollution_mode: train
   seed_handling: Unique seed per (dataset, perturbation, severity, repeat_seed) tuple
   what_is_logged:
   - severity_level
@@ -151,45 +169,57 @@ perturbations:
   - seed
   - dataset
   - split
-- applied_to: train_and_val
+  - indices_hash
+  - before_after_stats
+- applied_to: train_only
   columns_affected: Numeric feature columns only
-  definition: Add zero-mean Gaussian noise scaled by each numeric feature's training-set
-    standard deviation. noise ~ N(0, severity * std_j) for feature j.
-  formula_pseudocode: X[:, j] += N(0, severity * std_train[j]) for each numeric j
+  definition: 'Noise: s = fraction of NUMERIC cells given additive Gaussian noise
+    N(0,(noise_sigma*std_j)^2), noise_sigma = 1.0. Applied to TRAIN only.'
+  formula_pseudocode: idx = random_sample(s fraction of numeric train cells); X_train[idx,
+    j] += N(0, (noise_sigma * std_j)^2)
   name: Feature Noise (Gaussian)
+  noise_sigma: 1.0
   perturbation_type: feature_noise
+  pollution_mode: train
   seed_handling: Unique seed per (dataset, perturbation, severity, repeat_seed) tuple
   what_is_logged:
   - severity_level
-  - n_features_affected
-  - mean_noise_std
+  - n_cells_affected
+  - noise_sigma
   - seed
   - dataset
   - split
-- applied_to: train_and_val
+  - indices_hash
+  - before_after_stats
+- applied_to: train_only
   columns_affected: Numeric feature columns only
-  definition: 'Replace a fraction p of numeric feature values with extreme values:
-    μ ± k*σ where k is drawn from Uniform(5, 10). Simulates sensor faults or data-entry
-    errors.'
-  formula_pseudocode: idx = random_sample(p fraction); X[idx, j] = mean_j ± Uniform(5,10)*std_j
+  definition: 'Outliers: s = fraction of NUMERIC cells replaced by mean_j +/- outlier_k
+    * std_j with random sign, outlier_k = 5.0. Applied to TRAIN only.'
+  formula_pseudocode: idx = random_sample(s fraction of numeric train cells); X_train[idx,
+    j] = mean_j +/- (outlier_k * std_j)
   name: Outliers (Extreme Injection)
+  outlier_k: 5.0
   perturbation_type: outlier
+  pollution_mode: train
   seed_handling: Unique seed per (dataset, perturbation, severity, repeat_seed) tuple
   what_is_logged:
   - severity_level
   - n_outliers_injected
-  - k_range
+  - outlier_k
   - seed
   - dataset
   - split
+  - indices_hash
+  - before_after_stats
 - applied_to: train_only
   columns_affected: Target column (training split only)
-  definition: Flip a fraction p of TRAINING labels uniformly to another class. Validation
-    and test labels remain clean. Simulates annotation errors.
-  formula_pseudocode: idx = random_sample(p fraction of train); y_train[idx] = random_choice(classes
+  definition: 'Label noise: s = fraction of TRAIN labels flipped to a different random
+    class. Validation and test stay clean.'
+  formula_pseudocode: idx = random_sample(s fraction of train); y_train[idx] = random_choice(classes
     - {y_true})
   name: Label Noise (Class Flip)
   perturbation_type: label_noise
+  pollution_mode: train
   seed_handling: Unique seed per (dataset, perturbation, severity, repeat_seed) tuple
   what_is_logged:
   - severity_level
@@ -197,7 +227,12 @@ perturbations:
   - flip_distribution
   - seed
   - dataset
+  - indices_hash
+  - before_after_stats
 protocol:
+  cross_validation_policy: If 10-fold cross-validation is used for model tuning or
+    calibration, it is performed strictly within the 60% Train partition and NEVER
+    touches the Test partition.
   n_seeds: 5
   preprocessing:
     encoding_categorical: one_hot
@@ -206,6 +241,8 @@ protocol:
     imputation_numeric: median
     note: Preprocessing fitted on TRAIN split only; applied to val/test
     scaling_scale_sensitive_models: standard
+  protocol_summary: Single stratified Train/Validation/Test split 60/20/20 repeated
+    over seeds [42, 123, 456, 789, 1001].
   seed_list:
   - 42
   - 123
@@ -214,11 +251,20 @@ protocol:
   - 1001
   test_ratio: 0.2
   test_set_rule: NEVER used for tuning or model selection. Inspected only in Phase
-    6.
+    6/7.
   train_ratio: 0.6
   val_ratio: 0.2
 run_budget: 10000
 severities:
+  active_label_noise_severities:
+  - 0.05
+  - 0.1
+  - 0.2
+  active_main_severities:
+  - 0.05
+  - 0.1
+  - 0.2
+  - 0.3
   heldout_note: RESERVED for Phase 7 generalization test. DO NOT USE when building
     knowledge base.
   heldout_severities:
@@ -235,8 +281,38 @@ severities:
   - 0.1
   - 0.2
   - 0.3
+phase6:
+  alpha_grid:
+  - 0.0
+  - 0.25
+  - 0.5
+  - 0.75
+  - 1.0
+  cv_folds: 3
+  low_spread_threshold: 0.01
+  models:
+  - Logistic Regression
+  - KNN
+  - Decision Tree
+  - Random Forest
+  - SVM (RBF)
+  - XGBoost
+  primary_formula: A_linear
+  primary_prior_mode: agnostic
+  primary_prior_source: P_global
+  protocol: Outer LODO adaptive hybrid ensemble validation study (TRAIN+VAL only)
+  sensitivities:
+  - B_geometric
+  - C_borda
+  - D_softmax_zscore
+  svm_calibration:
+    cv: 3
+    method: sigmoid
+  tau: 0.25
+supersedes: 1.1.0
 unseen_datasets:
 - adult
 - letter
-version: 1.0.0
-version_hash: d6af53c1f04e
+version: 1.2.0
+version_hash: acddc2117502
+

@@ -1,0 +1,346 @@
+{
+  "datasets": [
+    "wine-quality",
+    "mushroom",
+    "churn",
+    "glass",
+    "sonar",
+    "optdigits",
+    "banknote",
+    "car-evaluation"
+  ],
+  "meta_distance_matrix": [
+    [
+      0.0,
+      7.419,
+      3.7274,
+      2.7482,
+      4.2828,
+      5.3566,
+      5.1423,
+      5.1089
+    ],
+    [
+      7.419,
+      0.0,
+      4.7717,
+      6.5211,
+      6.2691,
+      5.0099,
+      5.4155,
+      4.5513
+    ],
+    [
+      3.7274,
+      4.7717,
+      0.0,
+      3.5272,
+      3.4621,
+      4.618,
+      4.101,
+      3.0501
+    ],
+    [
+      2.7482,
+      6.5211,
+      3.5272,
+      0.0,
+      2.5824,
+      4.612,
+      3.5881,
+      3.7872
+    ],
+    [
+      4.2828,
+      6.2691,
+      3.4621,
+      2.5824,
+      0.0,
+      4.443,
+      3.9957,
+      4.6653
+    ],
+    [
+      5.3566,
+      5.0099,
+      4.618,
+      4.612,
+      4.443,
+      0.0,
+      5.7774,
+      4.4292
+    ],
+    [
+      5.1423,
+      5.4155,
+      4.101,
+      3.5881,
+      3.9957,
+      5.7774,
+      0.0,
+      3.317
+    ],
+    [
+      5.1089,
+      4.5513,
+      3.0501,
+      3.7872,
+      4.6653,
+      4.4292,
+      3.317,
+      0.0
+    ]
+  ],
+  "behaviour_distance_matrix": [
+    [
+      0.0,
+      5.9171,
+      5.0793,
+      9.5099,
+      6.705,
+      6.5175,
+      5.9181,
+      6.5787
+    ],
+    [
+      5.9171,
+      0.0,
+      5.2757,
+      13.4175,
+      4.4495,
+      2.134,
+      3.1521,
+      8.6506
+    ],
+    [
+      5.0793,
+      5.2757,
+      0.0,
+      9.9725,
+      4.4863,
+      5.3343,
+      4.1681,
+      6.664
+    ],
+    [
+      9.5099,
+      13.4175,
+      9.9725,
+      0.0,
+      11.6714,
+      12.0933,
+      11.3859,
+      7.5477
+    ],
+    [
+      6.705,
+      4.4495,
+      4.4863,
+      11.6714,
+      0.0,
+      4.4156,
+      3.8513,
+      8.1203
+    ],
+    [
+      6.5175,
+      2.134,
+      5.3343,
+      12.0933,
+      4.4156,
+      0.0,
+      3.7085,
+      8.0496
+    ],
+    [
+      5.9181,
+      3.1521,
+      4.1681,
+      11.3859,
+      3.8513,
+      3.7085,
+      0.0,
+      6.6349
+    ],
+    [
+      6.5787,
+      8.6506,
+      6.664,
+      7.5477,
+      8.1203,
+      8.0496,
+      6.6349,
+      0.0
+    ]
+  ],
+  "pca_variance_ratio": [
+    0.4642,
+    0.2167
+  ],
+  "pca_total_variance_explained": 0.6809,
+  "pca_common_features_used": [
+    "n_samples",
+    "n_features",
+    "numeric_ratio",
+    "imbalance_ratio",
+    "missing_pct_overall",
+    "difficulty_proxy"
+  ],
+  "pca_dropped_features": [
+    "mean_abs_skewness",
+    "mean_kurtosis",
+    "mean_abs_pairwise_corr"
+  ],
+  "mantel_test": {
+    "r_statistic": -0.2117,
+    "p_value_two_tailed": 0.4239,
+    "definition": "two-tailed permutation p-value: fraction of permutations where |r_perm| >= |r_obs|",
+    "n_permutations": 10000,
+    "interpretation": "correlational: no evidence that similar datasets behave similarly (r = -0.2117, p = 0.4239 > 0.10). Datasets proximate in summary statistics show no evidence of exhibiting similar algorithm degradation profiles under perturbations."
+  },
+  "sensitivity_comparison": [
+    {
+      "method": "Old Behaviour Distance (unstandardized, unscaled)",
+      "mantel_r": -0.4034,
+      "mantel_p_two_tailed": 0.1564,
+      "conclusion": "No evidence that similar datasets behave similarly (p > 0.15)"
+    },
+    {
+      "method": "New Behaviour Distance (column z-score, rescaled sqrt(24/k))",
+      "mantel_r": -0.2117,
+      "mantel_p_two_tailed": 0.4239,
+      "conclusion": "No evidence that similar datasets behave similarly (p > 0.40)"
+    }
+  ],
+  "conclusion_changed": false,
+  "severity_trajectories": {
+    "missing_mcar": {
+      "sev_0.05": {
+        "Logistic Regression": 4.25,
+        "KNN": 3.38,
+        "Decision Tree": 3.5,
+        "Random Forest": 3.0,
+        "SVM (RBF)": 3.62,
+        "XGBoost": 3.25
+      },
+      "sev_0.10": {
+        "Logistic Regression": 3.12,
+        "KNN": 3.31,
+        "Decision Tree": 4.5,
+        "Random Forest": 3.31,
+        "SVM (RBF)": 3.44,
+        "XGBoost": 3.31
+      },
+      "sev_0.20": {
+        "Logistic Regression": 3.5,
+        "KNN": 3.12,
+        "Decision Tree": 4.12,
+        "Random Forest": 3.25,
+        "SVM (RBF)": 4.12,
+        "XGBoost": 2.88
+      },
+      "sev_0.30": {
+        "Logistic Regression": 3.12,
+        "KNN": 2.44,
+        "Decision Tree": 4.88,
+        "Random Forest": 3.44,
+        "SVM (RBF)": 3.75,
+        "XGBoost": 3.38
+      }
+    },
+    "feature_noise": {
+      "sev_0.05": {
+        "Logistic Regression": 3.17,
+        "KNN": 2.75,
+        "Decision Tree": 4.0,
+        "Random Forest": 3.33,
+        "SVM (RBF)": 4.08,
+        "XGBoost": 3.67
+      },
+      "sev_0.10": {
+        "Logistic Regression": 4.33,
+        "KNN": 4.08,
+        "Decision Tree": 3.67,
+        "Random Forest": 2.17,
+        "SVM (RBF)": 3.75,
+        "XGBoost": 3.0
+      },
+      "sev_0.20": {
+        "Logistic Regression": 4.0,
+        "KNN": 4.33,
+        "Decision Tree": 5.0,
+        "Random Forest": 2.17,
+        "SVM (RBF)": 3.33,
+        "XGBoost": 2.17
+      },
+      "sev_0.30": {
+        "Logistic Regression": 3.17,
+        "KNN": 3.67,
+        "Decision Tree": 4.33,
+        "Random Forest": 3.17,
+        "SVM (RBF)": 4.33,
+        "XGBoost": 2.33
+      }
+    },
+    "outlier": {
+      "sev_0.05": {
+        "Logistic Regression": 4.67,
+        "KNN": 4.17,
+        "Decision Tree": 2.17,
+        "Random Forest": 2.33,
+        "SVM (RBF)": 5.17,
+        "XGBoost": 2.5
+      },
+      "sev_0.10": {
+        "Logistic Regression": 4.5,
+        "KNN": 3.83,
+        "Decision Tree": 3.0,
+        "Random Forest": 2.5,
+        "SVM (RBF)": 5.17,
+        "XGBoost": 2.0
+      },
+      "sev_0.20": {
+        "Logistic Regression": 4.17,
+        "KNN": 4.67,
+        "Decision Tree": 2.67,
+        "Random Forest": 2.33,
+        "SVM (RBF)": 5.33,
+        "XGBoost": 1.83
+      },
+      "sev_0.30": {
+        "Logistic Regression": 3.83,
+        "KNN": 5.0,
+        "Decision Tree": 2.67,
+        "Random Forest": 2.67,
+        "SVM (RBF)": 5.0,
+        "XGBoost": 1.83
+      }
+    },
+    "label_noise": {
+      "sev_0.05": {
+        "Logistic Regression": 3.44,
+        "KNN": 3.75,
+        "Decision Tree": 5.38,
+        "Random Forest": 3.0,
+        "SVM (RBF)": 2.38,
+        "XGBoost": 3.06
+      },
+      "sev_0.10": {
+        "Logistic Regression": 3.38,
+        "KNN": 3.38,
+        "Decision Tree": 5.0,
+        "Random Forest": 3.0,
+        "SVM (RBF)": 3.0,
+        "XGBoost": 3.25
+      },
+      "sev_0.20": {
+        "Logistic Regression": 2.75,
+        "KNN": 3.38,
+        "Decision Tree": 5.38,
+        "Random Forest": 3.5,
+        "SVM (RBF)": 2.25,
+        "XGBoost": 3.75
+      }
+    }
+  }
+}

@@ -3,6 +3,9 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { Sidebar } from '@/components/layout/Sidebar'
 import { TopBar } from '@/components/layout/TopBar'
 import Phase1Page from '@/pages/Phase1Page'
+import Phase2Page from '@/pages/Phase2Page'
+import Phase3Page from '@/pages/Phase3Page'
+import Phase6Page from '@/pages/Phase6Page'
 import PhasePlaceholderPage from '@/pages/PhasePlaceholderPage'
 import { useAppStore } from '@/store'
 import { phase1Api, jobsApi } from '@/lib/api'
@@ -86,6 +89,9 @@ export default function App() {
             <Routes>
               <Route path="/" element={<Navigate to="/phase/1" replace />} />
               <Route path="/phase/1" element={<Phase1Page />} />
+              <Route path="/phase/2" element={<Phase2Page />} />
+              <Route path="/phase/3" element={<Phase3Page />} />
+              <Route path="/phase/6" element={<Phase6Page />} />
               <Route path="/phase/:id" element={<PhasePlaceholderPage />} />
               <Route path="*" element={<Navigate to="/phase/1" replace />} />
             </Routes>

@@ -17,33 +17,33 @@ _RESEARCH_DEF = {
     "research_questions": [
         {
             "id": "RQ1",
-            "question": "How do different data quality perturbations (missing values, noise, outliers, label noise) affect classification performance across diverse datasets and algorithms?",
-            "phases": ["Phase 2", "Phase 3"],
+            "question": "Do different algorithms show significantly different degradation under the same perturbation type and intensity?",
+            "phases": ["Phase 3", "Phase 4"],
         },
         {
             "id": "RQ2",
-            "question": "Which classification algorithms exhibit the greatest robustness to specific types of data quality issues, and are these patterns consistent across domains?",
+            "question": "Does a perturbation's impact vary with dataset structural/statistical characteristics?",
             "phases": ["Phase 3", "Phase 4"],
         },
         {
             "id": "RQ3",
-            "question": "Can dataset characteristics (size, imbalance, dimensionality, missingness) reliably predict which algorithms will degrade most/least under perturbation?",
-            "phases": ["Phase 4"],
+            "question": "Can dataset + perturbation characteristics predict which algorithms stay relatively robust?",
+            "phases": ["Phase 4", "Phase 5"],
         },
         {
             "id": "RQ4",
-            "question": "How does a meta-learning approach (knowledge base + condition predictor) compare to selecting a fixed 'best' algorithm or a fixed ensemble?",
+            "question": "Can historical robustness observations give useful model-selection information for an unseen dataset?",
             "phases": ["Phase 5", "Phase 6"],
         },
         {
             "id": "RQ5",
-            "question": "Does the adaptive ensemble generalize to unseen datasets and unseen severity levels not in the knowledge base?",
-            "phases": ["Phase 7"],
+            "question": "Does combining historical robustness with limited validation results beat individual models and static ensembles?",
+            "phases": ["Phase 6"],
         },
         {
             "id": "RQ6",
-            "question": "What is the minimum size and diversity of the benchmark knowledge base needed for reliable meta-learning predictions?",
-            "phases": ["Phase 4", "Phase 7"],
+            "question": "How well does the adaptive strategy generalize to an unseen dataset or an unseen degradation condition?",
+            "phases": ["Phase 7"],
         },
     ],
     "objectives": [

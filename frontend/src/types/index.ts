@@ -130,6 +130,95 @@ export const PHASES: Phase[] = [
   { id: 3, name: 'Robustness Profiling', description: 'Build performance knowledge base', status: 'locked', icon: '📊' },
   { id: 4, name: 'Meta-Learning', description: 'Condition predictor training', status: 'locked', icon: '🧠' },
   { id: 5, name: 'Adaptive Ensemble', description: 'Build the hybrid meta-learner', status: 'locked', icon: '🎯' },
-  { id: 6, name: 'Evaluation', description: 'Benchmark vs baselines', status: 'locked', icon: '📈' },
+  { id: 6, name: 'Adaptive Ensemble Studio', description: 'Benchmark vs baselines & interactive studio', status: 'available', icon: '📈' },
   { id: 7, name: 'Generalization', description: 'Unseen datasets & severities', status: 'locked', icon: '🌐' },
 ]
+
+export interface Phase6Dataset {
+  name: string
+  display_name: string
+  n_samples: number
+  n_features: number
+  numeric_ratio: number
+  imbalance_ratio: number
+  difficulty_proxy: number
+  is_categorical_only: boolean
+  applicable_perturbations: string[]
+}
+
+export interface Phase6Conditions {
+  datasets: string[]
+  perturbations: string[]
+  severities: number[]
+  formulas: { id: string; label: string; is_primary: boolean; tag?: string }[]
+  prior_sources: { id: string; label: string; is_default: boolean }[]
+  prior_modes: { id: string; label: string; is_default: boolean; warning?: string }[]
+  models: string[]
+  model_colors: Record<string, string>
+}
+
+export interface ModelWeightItem {
+  model: string
+  prior: number
+  cv_score: number
+  v_hat: number
+  weight: number
+  explanation: string
+}
+
+export interface WeightsResponse {
+  dataset: string
+  perturbation: string
+  severity: number
+  alpha: number
+  formula: string
+  prior_source: string
+  prior_mode: string
+  is_low_spread: boolean
+  models: ModelWeightItem[]
+  metrics: {
+    macro_f1: number
+    accuracy: number
+    log_loss: number
+  }
+  baselines: {
+    m1_best_cv: number
+    m2_equal: number
+    m3_cv_weighted: number
+    m4_historical: number
+    ref_oracle: number
+    ref_prior_only: number
+  }
+  compute_time_ms: number
+  meets_latency_sla: boolean
+}
+
+export interface Phase6Results {
+  status: string
+  n_datasets: number
+  n_conditions: number
+  runtime_seconds: number
+  svm_calibration_table: any[]
+  svm_overall: any
+  lodo_alpha_stars: Record<string, number>
+  lodo_informed_alpha_stars: Record<string, number>
+  validation_tuned_alphas: Record<string, number>
+  dataset_summary: any[]
+  paired_tests: any[]
+  pert_breakdown: any[]
+  sev_breakdown: any[]
+  fail_cases: any[]
+  verdict: string
+  verdict_statement: string
+  findings: Record<string, any>
+  leakage_panel: {
+    test_splits_locked: boolean
+    test_read_counter: number
+    test_leakage_detected: boolean
+    outer_dataset_excluded_per_fold: boolean
+    priors_sum_to_one: boolean
+    max_priors_sum_error: number
+    status: string
+  }
+}
+

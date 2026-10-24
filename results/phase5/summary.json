@@ -1,0 +1,38 @@
+{
+  "n_rows": 624,
+  "n_conditions": 104,
+  "n_datasets": 8,
+  "datasets": [
+    "banknote",
+    "car-evaluation",
+    "churn",
+    "glass",
+    "mushroom",
+    "optdigits",
+    "sonar",
+    "wine-quality"
+  ],
+  "severities": [
+    0.05,
+    0.1,
+    0.2,
+    0.3
+  ],
+  "models": [
+    "Logistic Regression",
+    "KNN",
+    "Decision Tree",
+    "Random Forest",
+    "SVM (RBF)",
+    "XGBoost"
+  ],
+  "perturbations": [
+    "missing_mcar",
+    "feature_noise",
+    "outlier",
+    "label_noise"
+  ],
+  "isolation_verified": true,
+  "heldout_severities_verified": true,
+  "source_p3": "C:\\DS_CP\\DS_CP\\results\\phase3\\robustness.parquet"
+}

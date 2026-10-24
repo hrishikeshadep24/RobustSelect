@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useAppStore } from '@/store'
+import { phase1Api } from '@/lib/api'
 import { cn } from '@/lib/utils'
 import { Moon, Sun, Monitor, Briefcase, Search, ChevronRight } from 'lucide-react'
 import type { Job } from '@/types'
@@ -17,9 +18,13 @@ const PHASE_NAMES = [
 
 export function TopBar({ jobs = [] }: { jobs?: Job[] }) {
   const location = useLocation()
-  const { theme, setTheme } = useAppStore()
+  const { theme, setTheme, phase1State, setPhase1State } = useAppStore()
   const [showThemeMenu, setShowThemeMenu] = useState(false)
   const [cmdOpen, setCmdOpen] = useState(false)
+
+  useEffect(() => {
+    phase1Api.getState().then(s => setPhase1State(s as any)).catch(() => {})
+  }, [setPhase1State])
 
   const activeJobs = jobs.filter(j => j.status === 'running' || j.status === 'pending')
 
@@ -78,6 +83,15 @@ export function TopBar({ jobs = [] }: { jobs?: Job[] }) {
           /
         </kbd>
       </button>
+
+      {/* Live config hash chip */}
+      {phase1State?.locked && phase1State?.config_version && (
+        <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary/80 border border-border text-[11px] font-mono text-muted-foreground">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+          <span>Config:</span>
+          <span className="font-bold text-foreground">{phase1State.config_version.slice(0, 8)}</span>
+        </div>
+      )}
 
       {/* Jobs indicator */}
       {activeJobs.length > 0 && (

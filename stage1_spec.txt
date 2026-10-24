@@ -1,0 +1,152 @@
+<USER_REQUEST>
+Read PROJECT_BRIEF.md and AGENTS.md. Two stages. After Stage 0, paste proof and
+STOP for my "continue".
+
+RULES: KB datasets only for experiments. Unseen datasets (adult, letter) are used
+ONLY to compute meta-features and priors in Phase 5; never train a model on them
+or compute any performance on them in this task. Never fabricate numbers. Never
+say "done" without pasting real output. If blocked, STOP and ask.
+
+=====================================================================
+STAGE 0: PHASE 4 PATCH 2
+=====================================================================
+a. Behaviour distance: standardize degradation per (perturbation, model) column
+   across datasets (z-score using available datasets), and for each dataset pair
+   rescale by sqrt(total_cells / available_cells). Recompute the Mantel test and
+   print a sensitivity table: old vs new (r, two-tailed p).
+b. Dataset-level Friedman: for each perturbation, one block per dataset (mean
+   degradation per model across seeds and severities). Report Q, p, n blocks, and
+   Kendall's W. Label the existing dataset x severity Friedman as "descriptive,
+   blocks not independent". F1 must cite the dataset-level result as the
+   inferential one.
+c. F2: write one statement per perturbation using the evidence rule
+   (Strong = p<0.01 and min LOO rho >= 0.8). Label noise (p=0.054) must not be
+   called transferable. Remove sentences that conflict with the rule.
+d. F3: print the leave-one-out table for ALL 8 dropped datasets, including
+   wine-quality. State plainly whether rho stays 1.0 when wine-quality is dropped.
+e. F4: change wording to "no evidence that similar datasets behave similarly"
+   (absence of evidence), not "do not behave similarly".
+f. Checklist: make every "Evidence:" string computed from actual values. Rerun the
+   'adult' injection test and show evidence text now matches FAIL states.
+g. Add a pytest that the findings' numbers equal the tables after these changes.
+PROOF: new sensitivity table, dataset-level Friedman table, F1-F4 text, LOO
+table, injection output, full pytest summary. Then STOP.
+
+=====================================================================
+STAGE 1: PHASE 5A (after "continue")
+=====================================================================
+GOAL: Robustness knowledge base, similarity retrieval, prior recommender, and an
+honest evaluation of whether similarity helps. No UI. Do NOT start Phase 6.
+
+DESIGN DECISIONS (follow exactly)
+- Prior = ROBUSTNESS ONLY (not clean accuracy). Phase 6 adds validation
+  performance.
+- Robustness score per (dataset, perturbation, model): take mean degradation
+  (relative drop; absolute drop if clean F1 < 0.05), min-max normalize
+  across the 6 models within that (dataset, perturbation) so 0 = most robust and
+  1 = least robust, then score = 1 - normalized. This prevents outlier cells
+  from dominating.
+- Applicable perturbations: use only perturbations that apply to the dataset
+  (a dataset with 0 numeric features has no noise/outlier). Renormalize
+  weights over applicable perturbations. Default weights: equal. Optional user
+  "expected data-quality profile" overrides weights.
+- Three priors, each a distribution over the 6 models (softmax of score / tau,
+  tau = 0.25 default):
+  P_global: average robustness score over ALL KB datasets (dataset-agnostic).
+  P_sim:   similarity-weighted average over the k=3 nearest KB datasets
+           (NaN-aware rescaled distance on log1p-transformed, KB-standardized
+           meta-features; weights = softmax of -distance).
+  P_blend: lambda * P_sim + (1 - lambda) * P_global, lambda in
+           {0, .25, .5, .75, 1} chosen by INNER leave-one-dataset-out on the
+           remaining datasets only (nested, so the outer held-out dataset never
+           influences lambda).
+- Confidence label (High/Medium/Low) must use: neighbor agreement, distance
+  vs typical, AND the LODO evidence below. If LODO shows P_sim does not beat
+  P_global, confidence for similarity-based output is capped at "Low".
+- OOD guard: if the nearest-neighbor distance exceeds the maximum
+  leave-one-out nearest-neighbor distance among KB datasets, flag
+  "Low similarity: historical knowledge may be misleading".
+
+STEP 1. Knowledge base (backend/app/knowledge)
+- Build results/phase5/knowledge_base.parquet from KB datasets only. One row
+  per (dataset, perturbation, severity, model), seed-aggregated: meta-features
+  (NaN preserved), clean F1 (Phase 2 validation), perturbed F1 mean, abs drop,
+  rel drop, std across seeds, n_seeds, robustness score. Only main-grid
+  severities (no held-out 15%/25%).
+- Hard guard: the builder takes the allow-list from config and RAISES if any
+  unseen dataset or held-out severity appears.
+- pytest: unseen absent, held-out severities absent, NaN preserved for
+  categorical-only datasets.
+PROOF: row count, columns, first 5 rows, test output.
+
+STEP 2. Nested LODO evaluation of the priors
+- For each KB dataset as OUTER hold-out: build all three priors from the other 7
+  (lambda chosen by inner LODO on those 7). Compare to the held-out dataset's
+  actual robustness ranking.
+- Metrics per fold and overall: Spearman and Kendall between prior and actual
+  ranking (per applicable perturbation and averaged), top-1 and top-2 hit
+  rate (is the most robust model in the prior's top 1/2?).
+- Baselines: random (exact expectation: Spearman 0, top-1 = 1/6, top-2 = 2/6),
+  P_global, P_sim, P_blend, and an oracle upper bound (actual ranking).
+- Paired comparison across the 8 folds: P_sim vs P_global, P_blend vs
+  P_global (Wilcoxon signed-rank, Holm-adjusted; also list per-fold wins).
+  State that n = 8 folds is low power.
+- Report per perturbation separately, because Phase 4 showed outlier robustness
+  transfers across datasets and missing-value robustness does not.
+- Verdict generated by rule: "similarity helps" only if P_sim or P_blend beats
+  P_global on mean Spearman AND wins >= 6 of 8 folds. Otherwise print "no evidence
+  that similarity improves on a global prior".
+PROOF: paste per-fold table, overall table, paired tests, verdict.
+
+STEP 3. Unseen datasets (adult, letter): priors only
+- Create stratified 60/20/20 splits for seeds [42,123,456,789,1001] and save to
+  results/phase5/unseen_splits/. Do NOT read test labels or test features for
+  any computation in this phase.
+- Meta-features for unseen datasets from TRAIN+VAL rows only (difficulty proxy by
+  CV on TRAIN only). Document the limitation that KB meta-features were computed
+  on full data in Phase 1.
+- For each: print meta-features, k=3 nearest KB datasets with distances and
+  weights, OOD flag, applicable perturbations (adult has numeric AND categorical
+  features; letter is all numeric), P_global, P_sim, P_blend with chosen
+  lambda (from KB-wide LODO), confidence label with reasons, and an evidence
+  table (which neighbor contributed which robustness numbers).
+- Programmatic explanations per model (numbers come from the KB, with a test
+  that quoted numbers match the KB).
+- Add `python main.py --recommend <csv> --target <column>` for a custom
+  dataset using the same function (train+val only; make a split internally,
+  never touch the test part).
+PROOF: paste the printed priors for adult and letter.
+
+STEP 4. main.py and checks
+- `python main.py --phase 5` prints: KB stats (rows, datasets, perturbations,
+  severities used), nested LODO tables, verdict, unseen priors, and findings
+  with evidence strength by the same rule as Phase 4. Include in default run.
+- Add computed checklist items: KB built from allow-list only; no held-out
+  severity in KB; nested LODO excludes the outer dataset (assert the outer
+  dataset is absent from the KB used for its prior); priors sum to 1;
+  no model trained or evaluated on adult/letter; test splits untouched.
+- Negative test: inject 'adult' or a held-out severity into the KB build, show
+  the FAIL and non-zero exit, then remove.
+PROOF: paste `python main.py --phase 5` output, injection output, full `make test`.
+
+FINAL CHECKLIST (yes/no with evidence)
+[ ] Stage 0 fixes applied, Mantel sensitivity shown
+[ ] KB from allow-list only; guard test passes
+[ ] Nested LODO with inner lambda selection; outer dataset provably excluded
+[ ] Global-prior baseline compared with similarity-based prior
+[ ] Verdict generated by rule, with the honest negative wording if applicable
+[ ] adult and letter: priors only, no models trained, test split untouched
+[ ] Checklist computed; injection test fails correctly
+Then STOP.
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-10-23T22:48:53+05:30.
+
+The user's current state is as follows:
+Active Document: c:\DS_CP\DS_CP\PROJECT_BRIEF.md (LANGUAGE_MARKDOWN)
+Cursor is on line: 91
+Other open documents:
+- c:\DS_CP\DS_CP\PROJECT_BRIEF.md (LANGUAGE_MARKDOWN)
+- c:\DS_CP\.kilocode\rules\project.md (LANGUAGE_MARKDOWN)
+- c:\DS_CP\GEMINI.md\AGENTS.md (LANGUAGE_MARKDOWN)
+</ADDITIONAL_METADATA>

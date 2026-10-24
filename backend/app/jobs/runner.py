@@ -35,10 +35,11 @@ class Job:
     events: list[dict] = field(default_factory=list)
 
     def to_dict(self) -> dict:
+        status_val = self.status.value if hasattr(self.status, "value") else str(self.status)
         return {
             "id": self.id,
             "name": self.name,
-            "status": self.status.value,
+            "status": status_val,
             "progress": self.progress,
             "message": self.message,
             "error": self.error,
@@ -138,8 +139,15 @@ class JobProgressReporter:
         self.job_id = job_id
         self._runner = runner
 
-    async def update(self, progress: float, message: str = ""):
-        await self._runner.update_job(self.job_id, progress=progress, message=message)
+    @property
+    def job(self) -> Job | None:
+        return self._runner.get_job(self.job_id)
+
+    async def update(self, progress: float, message: str = "", extra: dict | None = None):
+        kwargs: dict[str, Any] = {"progress": progress, "message": message}
+        if extra:
+            kwargs.update(extra)
+        await self._runner.update_job(self.job_id, **kwargs)
 
     async def log(self, message: str):
         await self._runner.update_job(self.job_id, message=message)

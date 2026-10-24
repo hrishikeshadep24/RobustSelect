@@ -18,6 +18,7 @@ class Settings(BaseSettings):
     data_dir: Path = ROOT_DIR / "data"
     config_dir: Path = ROOT_DIR / "config"
     docs_dir: Path = ROOT_DIR / "docs"
+    results_dir: Path = ROOT_DIR / "results"
 
     # Database
     database_url: str = f"sqlite:///{ROOT_DIR}/data/datasense.db"
@@ -49,7 +50,7 @@ class Settings(BaseSettings):
 
     def ensure_dirs(self):
         for d in [self.raw_data_dir, self.processed_data_dir,
-                  self.literature_data_dir, self.config_dir]:
+                  self.literature_data_dir, self.config_dir, self.results_dir]:
             d.mkdir(parents=True, exist_ok=True)
 
 

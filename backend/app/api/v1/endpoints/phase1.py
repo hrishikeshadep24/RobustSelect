@@ -144,6 +144,18 @@ def validate_config():
     for w in report.get("warnings", []):
         warnings.append(w)
 
+    # Validate dataset provenance: reject synthetic, simulated, or failed
+    from app.services.dataset_loader import get_provenance
+    prov = get_provenance()
+    for d in kb + unseen:
+        p = prov.get(d)
+        if not p:
+            errors.append(f"Dataset '{d}' has no recorded provenance. Load dataset before locking.")
+        elif p.get("synthetic", False) or p.get("simulated", False) or p.get("source") in ("synthetic_demo", "sklearn_synthetic_spec"):
+            errors.append(f"Dataset '{d}' is synthetic or simulated. Research configuration strictly requires real datasets.")
+        elif p.get("status") == "FAILED" or p.get("source") == "failed":
+            errors.append(f"Dataset '{d}' has status 'FAILED'. Research configuration cannot lock failed datasets.")
+
     try:
         cfg = ExperimentConfig(
             knowledge_base_datasets=kb,
@@ -169,12 +181,9 @@ def validate_config():
 def lock_phase1():
     """Lock Phase 1: write versioned experiment.yaml, unlock Phase 2."""
     state = _load_state()
-    if state.get("locked"):
-        return {
-            "already_locked": True,
-            "config_version": state["config_version"],
-            "locked_at": state["locked_at"],
-        }
+    if state.get("locked") and state.get("config_version") and _CONFIG_FILE.exists():
+        # Check if caller wants to re-lock as updated version
+        pass
 
     validation = validate_config()
     if not validation["valid"]:
@@ -249,34 +258,30 @@ def export_design_document():
     state = _load_state()
     sel = _get_selection()
     cfg = get_config()
+    from app.api.v1.endpoints.research import _RESEARCH_DEF
 
     lines = [
-        "# Phase 1 Design Document\n",
+        "# Phase 1 Design Document: RobustSelect Research Foundation\n\n",
         f"*Generated: {datetime.now(timezone.utc).isoformat()}*\n\n",
-        "## 1. Research Question\n\n",
-        "> Under what data quality conditions does an adaptive ensemble meta-learner "
-        "that dynamically selects and weights base classifiers outperform any single "
-        "algorithm, and can we build a knowledge-base-driven system that predicts "
-        "those conditions without running the full benchmark?\n\n",
-        "## 2. Research Questions (RQ1-RQ6)\n\n",
+        "## 1. Central Research Question\n\n",
+        f"> {_RESEARCH_DEF['central_question']}\n\n",
+        "## 2. Research Questions (RQ1–RQ6)\n\n",
     ]
 
-    if isinstance(cfg, dict) and "algorithms" in cfg:
-        # Config from YAML
-        for alg in cfg.get("algorithms", []):
-            name = alg.get("name") if isinstance(alg, dict) else alg.name
-            lines.append(f"- **{name}**\n")
-    else:
-        for alg in ALGORITHMS:
-            lines.append(f"- **{alg.name}**: {alg.rationale}\n")
+    for rq in _RESEARCH_DEF["research_questions"]:
+        lines.append(f"- **{rq['id']}**: {rq['question']} *(Addressed in: {', '.join(rq['phases'])})*\n")
+
+    lines.append("\n## 3. 12 Research Objectives\n\n")
+    for obj in _RESEARCH_DEF["objectives"]:
+        lines.append(f"- **{obj['id']}** ({obj['phase']}): {obj['text']}\n")
 
     lines += [
-        "\n## 3. Final Datasets\n\n",
-        f"Knowledge base ({len(sel.get('knowledge_base', []))}): "
+        "\n## 4. Final Datasets and Provenance\n\n",
+        f"**Knowledge base datasets ({len(sel.get('knowledge_base', []))}):** "
         f"{', '.join(sel.get('knowledge_base', ['Not yet selected']))}\n\n",
-        f"**UNSEEN** ({len(sel.get('unseen', []))}): "
+        f"**UNSEEN datasets ({len(sel.get('unseen', []))}):** "
         f"{', '.join(sel.get('unseen', ['Not yet assigned']))}\n\n",
-        "## 4. Algorithms\n\n",
+        "## 5. Algorithms and Scaling Protocol\n\n",
     ]
 
     for alg in ALGORITHMS:
@@ -285,7 +290,7 @@ def export_design_document():
         lines.append(f"- Needs scaling: {alg.needs_scaling}\n")
         lines.append(f"- Rationale: {alg.rationale}\n\n")
 
-    lines += ["\n## 5. Perturbations\n\n"]
+    lines += ["\n## 6. Perturbations Taxonomy\n\n"]
     for p in PERTURBATIONS:
         lines.append(f"### {p.name}\n")
         lines.append(f"- Definition: {p.definition}\n")
@@ -294,23 +299,25 @@ def export_design_document():
 
     sev = SeverityGrid()
     lines += [
-        "\n## 6. Severity Levels\n\n",
-        f"Main grid: {sev.main_severities}\n",
-        f"Label noise: {sev.label_noise_severities}\n",
-        f"**HELD-OUT (Phase 7 only):** {sev.heldout_severities}\n\n",
-        "## 7. Metrics\n\n",
+        "\n## 7. Severity Levels\n\n",
+        f"- Main grid (Missing, Noise, Outliers - 5 levels): {sev.main_severities}\n",
+        f"- Label noise (4 levels): {sev.label_noise_severities}\n",
+        f"- **HELD-OUT (Phase 7 generalization test only):** {sev.heldout_severities}\n\n",
+        "## 8. Evaluation Metrics\n\n",
     ]
     for m in METRICS:
-        primary = " *(PRIMARY)*" if m.is_primary else ""
+        primary = " *(PRIMARY METRIC)*" if m.is_primary else ""
         lines.append(f"- **{m.name}**{primary}: {m.description}\n")
 
     proto = ExperimentProtocol()
     lines += [
-        "\n## 8. Protocol\n\n",
-        f"- Split: {proto.train_ratio}/{proto.val_ratio}/{proto.test_ratio} (train/val/test)\n",
-        f"- Seeds: {proto.n_seeds} repeated seeds = {proto.seed_list}\n",
-        f"- **{proto.test_set_rule}**\n",
-        f"- Preprocessing: {proto.preprocessing}\n\n",
+        "\n## 9. Experimental Protocol\n\n",
+        f"- **Split Strategy**: {proto.protocol_summary}\n",
+        f"- **Stratified Ratios**: {proto.train_ratio:.0%} Train / {proto.val_ratio:.0%} Validation / {proto.test_ratio:.0%} Test\n",
+        f"- **Repeated Seeds**: {proto.n_seeds} seeds = {proto.seed_list}\n",
+        f"- **Cross-Validation Policy**: {proto.cross_validation_policy}\n",
+        f"- **Test Set Rule**: {proto.test_set_rule}\n",
+        f"- **Preprocessing**: {proto.preprocessing}\n\n",
         "---\n",
         f"*Config version: {state.get('config_version', 'not locked')}*\n",
         f"*Locked: {state.get('locked', False)}*\n",

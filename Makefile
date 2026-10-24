@@ -14,13 +14,13 @@ dev-frontend:
 	cd frontend && npm run dev
 
 dev:
-	powershell -Command "Start-Process python -ArgumentList '-m uvicorn app.main:app --reload --port 8000' -WorkingDirectory 'backend'; Set-Location frontend; npm run dev"
+	@bash -c "trap 'kill 0' EXIT; (cd backend && python -m uvicorn app.main:app --reload --port 8000) & (cd frontend && npm run dev) & wait"
 
 test:
-	cd backend && python -m pytest tests/test_phase1.py -v
+	cd backend && python -m pytest tests/ -v
 
 test-backend:
-	cd backend && python -m pytest tests/test_phase1.py -v
+	cd backend && python -m pytest tests/ -v
 
 lint:
 	cd backend && python -m ruff check app/ || echo "Ruff check complete"

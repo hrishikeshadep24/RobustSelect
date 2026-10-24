@@ -85,6 +85,55 @@ export const phase1Api = {
     get(`/phase1/feasibility${n_datasets ? `?n_datasets=${n_datasets}` : ''}`),
 }
 
+// ── Phase 2 ───────────────────────────────────────────────────────────────────
+export const phase2Api = {
+  getStatus: () => get<any>('/phase2/status'),
+  getResults: () => get<any>('/phase2/results'),
+  getAggregated: () => get<any>('/phase2/aggregated'),
+  exportCsv: () => fetch(`${BASE}/phase2/export/csv`).then(r => r.text()),
+  run: (quickMode: boolean = false) => post<any>(`/phase2/run?quick_mode=${quickMode}`),
+  reset: () => post<any>('/phase2/reset'),
+}
+
+// ── Phase 3 ───────────────────────────────────────────────────────────────────
+export const phase3Api = {
+  getStatus: () => get<any>('/phase3/status'),
+  getResults: () => get<any>('/phase3/results'),
+  getAggregated: () => get<any>('/phase3/aggregated'),
+  exportCsv: () => fetch(`${BASE}/phase3/export/csv`).then(r => r.text()),
+  run: (quick: boolean = false) => post<any>(`/phase3/run?quick=${quick}`),
+  cancel: () => post<any>('/phase3/cancel'),
+}
+
+// ── Phase 6 ───────────────────────────────────────────────────────────────────
+export const phase6Api = {
+  getDatasets: () => get<{ datasets: any[] }>('/phase6/datasets'),
+  getConditions: () => get<any>('/phase6/conditions'),
+  recomputeWeights: (params: {
+    dataset: string
+    perturbation: string
+    severity: number
+    alpha: number
+    formula?: string
+    prior_source?: string
+    prior_mode?: string
+  }) => post<any>('/phase6/weights', params),
+  getResults: () => get<any>('/phase6/results'),
+  uploadCustom: async (formData: FormData) => {
+    const res = await fetch(`${BASE}/phase6/custom`, {
+      method: 'POST',
+      body: formData,
+    })
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ detail: res.statusText }))
+      throw new Error(err.detail || `Upload failed: ${res.status}`)
+    }
+    return res.json()
+  },
+  getJob: (jobId: string) => get<any>(`/phase6/jobs/${jobId}`),
+  cancelJob: (jobId: string) => post<any>(`/phase6/jobs/${jobId}/cancel`),
+}
+
 // ── Jobs ──────────────────────────────────────────────────────────────────────
 export const jobsApi = {
   list: () => get('/jobs'),
@@ -96,3 +145,4 @@ export const jobsApi = {
 export const healthApi = {
   check: () => get('/health' as string),
 }
+

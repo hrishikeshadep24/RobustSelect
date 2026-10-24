@@ -1,0 +1,4448 @@
+{
+  "summary_records": [
+    {
+      "dataset": "banknote",
+      "perturbation": "feature_noise",
+      "model": "Decision Tree",
+      "clean_f1_mean": 0.9823,
+      "mean_perturbed_f1": 0.9682,
+      "mean_abs_drop": 0.0141,
+      "std_abs_drop_seeds": 0.0135,
+      "auc_deg": 0.0131,
+      "stability_std_drop": 0.0077,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0037,
+        0.0178,
+        0.0133,
+        0.0215
+      ]
+    },
+    {
+      "dataset": "banknote",
+      "perturbation": "feature_noise",
+      "model": "KNN",
+      "clean_f1_mean": 1.0,
+      "mean_perturbed_f1": 0.9945,
+      "mean_abs_drop": 0.0055,
+      "std_abs_drop_seeds": 0.0069,
+      "auc_deg": 0.0049,
+      "stability_std_drop": 0.0039,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0022,
+        0.0037,
+        0.0052,
+        0.0111
+      ]
+    },
+    {
+      "dataset": "banknote",
+      "perturbation": "feature_noise",
+      "model": "Logistic Regression",
+      "clean_f1_mean": 0.9779,
+      "mean_perturbed_f1": 0.9641,
+      "mean_abs_drop": 0.0138,
+      "std_abs_drop_seeds": 0.013,
+      "auc_deg": 0.0132,
+      "stability_std_drop": 0.0106,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0007,
+        0.0103,
+        0.0191,
+        0.0251
+      ]
+    },
+    {
+      "dataset": "banknote",
+      "perturbation": "feature_noise",
+      "model": "Random Forest",
+      "clean_f1_mean": 0.9897,
+      "mean_perturbed_f1": 0.9886,
+      "mean_abs_drop": 0.0011,
+      "std_abs_drop_seeds": 0.0045,
+      "auc_deg": 0.001,
+      "stability_std_drop": 0.0008,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0015,
+        -0.0,
+        0.0015,
+        0.0015
+      ]
+    },
+    {
+      "dataset": "banknote",
+      "perturbation": "feature_noise",
+      "model": "SVM (RBF)",
+      "clean_f1_mean": 0.9985,
+      "mean_perturbed_f1": 0.9921,
+      "mean_abs_drop": 0.0064,
+      "std_abs_drop_seeds": 0.0066,
+      "auc_deg": 0.0062,
+      "stability_std_drop": 0.0041,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0022,
+        0.0037,
+        0.0096,
+        0.0103
+      ]
+    },
+    {
+      "dataset": "banknote",
+      "perturbation": "feature_noise",
+      "model": "XGBoost",
+      "clean_f1_mean": 0.997,
+      "mean_perturbed_f1": 0.9913,
+      "mean_abs_drop": 0.0057,
+      "std_abs_drop_seeds": 0.0041,
+      "auc_deg": 0.0053,
+      "stability_std_drop": 0.0021,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.003,
+        0.0059,
+        0.0059,
+        0.0081
+      ]
+    },
+    {
+      "dataset": "banknote",
+      "perturbation": "label_noise",
+      "model": "Decision Tree",
+      "clean_f1_mean": 0.9823,
+      "mean_perturbed_f1": 0.9009,
+      "mean_abs_drop": 0.0814,
+      "std_abs_drop_seeds": 0.0546,
+      "auc_deg": 0.0684,
+      "stability_std_drop": 0.0522,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2
+      ],
+      "drop_by_severity": [
+        0.0445,
+        0.0586,
+        0.1411
+      ]
+    },
+    {
+      "dataset": "banknote",
+      "perturbation": "label_noise",
+      "model": "KNN",
+      "clean_f1_mean": 1.0,
+      "mean_perturbed_f1": 0.9768,
+      "mean_abs_drop": 0.0232,
+      "std_abs_drop_seeds": 0.0292,
+      "auc_deg": 0.0183,
+      "stability_std_drop": 0.0293,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2
+      ],
+      "drop_by_severity": [
+        0.0052,
+        0.0074,
+        0.057
+      ]
+    },
+    {
+      "dataset": "banknote",
+      "perturbation": "label_noise",
+      "model": "Logistic Regression",
+      "clean_f1_mean": 0.9779,
+      "mean_perturbed_f1": 0.9748,
+      "mean_abs_drop": 0.0031,
+      "std_abs_drop_seeds": 0.0052,
+      "auc_deg": 0.0029,
+      "stability_std_drop": 0.0015,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2
+      ],
+      "drop_by_severity": [
+        0.0014,
+        0.0044,
+        0.0036
+      ]
+    },
+    {
+      "dataset": "banknote",
+      "perturbation": "label_noise",
+      "model": "Random Forest",
+      "clean_f1_mean": 0.9897,
+      "mean_perturbed_f1": 0.9626,
+      "mean_abs_drop": 0.0271,
+      "std_abs_drop_seeds": 0.0262,
+      "auc_deg": 0.022,
+      "stability_std_drop": 0.0293,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2
+      ],
+      "drop_by_severity": [
+        0.0066,
+        0.014,
+        0.0606
+      ]
+    },
+    {
+      "dataset": "banknote",
+      "perturbation": "label_noise",
+      "model": "SVM (RBF)",
+      "clean_f1_mean": 0.9985,
+      "mean_perturbed_f1": 0.9916,
+      "mean_abs_drop": 0.0069,
+      "std_abs_drop_seeds": 0.0089,
+      "auc_deg": 0.0057,
+      "stability_std_drop": 0.003,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2
+      ],
+      "drop_by_severity": [
+        0.0103,
+        0.0044,
+        0.0059
+      ]
+    },
+    {
+      "dataset": "banknote",
+      "perturbation": "label_noise",
+      "model": "XGBoost",
+      "clean_f1_mean": 0.997,
+      "mean_perturbed_f1": 0.9623,
+      "mean_abs_drop": 0.0347,
+      "std_abs_drop_seeds": 0.0314,
+      "auc_deg": 0.0279,
+      "stability_std_drop": 0.0346,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2
+      ],
+      "drop_by_severity": [
+        0.0147,
+        0.0148,
+        0.0747
+      ]
+    },
+    {
+      "dataset": "banknote",
+      "perturbation": "missing_mcar",
+      "model": "Decision Tree",
+      "clean_f1_mean": 0.9823,
+      "mean_perturbed_f1": 0.9635,
+      "mean_abs_drop": 0.0188,
+      "std_abs_drop_seeds": 0.0212,
+      "auc_deg": 0.0163,
+      "stability_std_drop": 0.0173,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0037,
+        0.0111,
+        0.0169,
+        0.0434
+      ]
+    },
+    {
+      "dataset": "banknote",
+      "perturbation": "missing_mcar",
+      "model": "KNN",
+      "clean_f1_mean": 1.0,
+      "mean_perturbed_f1": 0.993,
+      "mean_abs_drop": 0.007,
+      "std_abs_drop_seeds": 0.0092,
+      "auc_deg": 0.0062,
+      "stability_std_drop": 0.0081,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0007,
+        0.0007,
+        0.0089,
+        0.0177
+      ]
+    },
+    {
+      "dataset": "banknote",
+      "perturbation": "missing_mcar",
+      "model": "Logistic Regression",
+      "clean_f1_mean": 0.9779,
+      "mean_perturbed_f1": 0.9513,
+      "mean_abs_drop": 0.0266,
+      "std_abs_drop_seeds": 0.0206,
+      "auc_deg": 0.0252,
+      "stability_std_drop": 0.0204,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0066,
+        0.0124,
+        0.0382,
+        0.0493
+      ]
+    },
+    {
+      "dataset": "banknote",
+      "perturbation": "missing_mcar",
+      "model": "Random Forest",
+      "clean_f1_mean": 0.9897,
+      "mean_perturbed_f1": 0.984,
+      "mean_abs_drop": 0.0057,
+      "std_abs_drop_seeds": 0.0077,
+      "auc_deg": 0.0054,
+      "stability_std_drop": 0.0047,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0007,
+        0.0029,
+        0.0081,
+        0.011
+      ]
+    },
+    {
+      "dataset": "banknote",
+      "perturbation": "missing_mcar",
+      "model": "SVM (RBF)",
+      "clean_f1_mean": 0.9985,
+      "mean_perturbed_f1": 0.9882,
+      "mean_abs_drop": 0.0103,
+      "std_abs_drop_seeds": 0.0085,
+      "auc_deg": 0.0096,
+      "stability_std_drop": 0.0065,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0044,
+        0.0052,
+        0.014,
+        0.0177
+      ]
+    },
+    {
+      "dataset": "banknote",
+      "perturbation": "missing_mcar",
+      "model": "XGBoost",
+      "clean_f1_mean": 0.997,
+      "mean_perturbed_f1": 0.9856,
+      "mean_abs_drop": 0.0114,
+      "std_abs_drop_seeds": 0.0074,
+      "auc_deg": 0.0101,
+      "stability_std_drop": 0.0054,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0066,
+        0.0096,
+        0.0103,
+        0.0191
+      ]
+    },
+    {
+      "dataset": "banknote",
+      "perturbation": "outlier",
+      "model": "Decision Tree",
+      "clean_f1_mean": 0.9823,
+      "mean_perturbed_f1": 0.9666,
+      "mean_abs_drop": 0.0156,
+      "std_abs_drop_seeds": 0.0167,
+      "auc_deg": 0.0146,
+      "stability_std_drop": 0.009,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0066,
+        0.0096,
+        0.0205,
+        0.0258
+      ]
+    },
+    {
+      "dataset": "banknote",
+      "perturbation": "outlier",
+      "model": "KNN",
+      "clean_f1_mean": 1.0,
+      "mean_perturbed_f1": 0.9932,
+      "mean_abs_drop": 0.0068,
+      "std_abs_drop_seeds": 0.0091,
+      "auc_deg": 0.0062,
+      "stability_std_drop": 0.0073,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0,
+        0.0022,
+        0.0089,
+        0.0162
+      ]
+    },
+    {
+      "dataset": "banknote",
+      "perturbation": "outlier",
+      "model": "Logistic Regression",
+      "clean_f1_mean": 0.9779,
+      "mean_perturbed_f1": 0.7745,
+      "mean_abs_drop": 0.2035,
+      "std_abs_drop_seeds": 0.1256,
+      "auc_deg": 0.1853,
+      "stability_std_drop": 0.1349,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0724,
+        0.1285,
+        0.2339,
+        0.3791
+      ]
+    },
+    {
+      "dataset": "banknote",
+      "perturbation": "outlier",
+      "model": "Random Forest",
+      "clean_f1_mean": 0.9897,
+      "mean_perturbed_f1": 0.982,
+      "mean_abs_drop": 0.0077,
+      "std_abs_drop_seeds": 0.0082,
+      "auc_deg": 0.0068,
+      "stability_std_drop": 0.0066,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0022,
+        0.0037,
+        0.0081,
+        0.0169
+      ]
+    },
+    {
+      "dataset": "banknote",
+      "perturbation": "outlier",
+      "model": "SVM (RBF)",
+      "clean_f1_mean": 0.9985,
+      "mean_perturbed_f1": 0.9753,
+      "mean_abs_drop": 0.0232,
+      "std_abs_drop_seeds": 0.018,
+      "auc_deg": 0.0207,
+      "stability_std_drop": 0.0159,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0081,
+        0.0162,
+        0.0235,
+        0.045
+      ]
+    },
+    {
+      "dataset": "banknote",
+      "perturbation": "outlier",
+      "model": "XGBoost",
+      "clean_f1_mean": 0.997,
+      "mean_perturbed_f1": 0.9832,
+      "mean_abs_drop": 0.0138,
+      "std_abs_drop_seeds": 0.0078,
+      "auc_deg": 0.0124,
+      "stability_std_drop": 0.0065,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0074,
+        0.0118,
+        0.0133,
+        0.0229
+      ]
+    },
+    {
+      "dataset": "car-evaluation",
+      "perturbation": "label_noise",
+      "model": "Decision Tree",
+      "clean_f1_mean": 0.9698,
+      "mean_perturbed_f1": 0.8457,
+      "mean_abs_drop": 0.1241,
+      "std_abs_drop_seeds": 0.0827,
+      "auc_deg": 0.1066,
+      "stability_std_drop": 0.094,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2
+      ],
+      "drop_by_severity": [
+        0.0394,
+        0.1078,
+        0.2252
+      ]
+    },
+    {
+      "dataset": "car-evaluation",
+      "perturbation": "label_noise",
+      "model": "KNN",
+      "clean_f1_mean": 0.8916,
+      "mean_perturbed_f1": 0.8278,
+      "mean_abs_drop": 0.0638,
+      "std_abs_drop_seeds": 0.0475,
+      "auc_deg": 0.0529,
+      "stability_std_drop": 0.053,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2
+      ],
+      "drop_by_severity": [
+        0.0268,
+        0.0401,
+        0.1246
+      ]
+    },
+    {
+      "dataset": "car-evaluation",
+      "perturbation": "label_noise",
+      "model": "Logistic Regression",
+      "clean_f1_mean": 0.9427,
+      "mean_perturbed_f1": 0.9254,
+      "mean_abs_drop": 0.0173,
+      "std_abs_drop_seeds": 0.0186,
+      "auc_deg": 0.0142,
+      "stability_std_drop": 0.0179,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2
+      ],
+      "drop_by_severity": [
+        0.0044,
+        0.0097,
+        0.0377
+      ]
+    },
+    {
+      "dataset": "car-evaluation",
+      "perturbation": "label_noise",
+      "model": "Random Forest",
+      "clean_f1_mean": 0.9756,
+      "mean_perturbed_f1": 0.9377,
+      "mean_abs_drop": 0.0379,
+      "std_abs_drop_seeds": 0.0375,
+      "auc_deg": 0.0309,
+      "stability_std_drop": 0.043,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2
+      ],
+      "drop_by_severity": [
+        0.0067,
+        0.0201,
+        0.087
+      ]
+    },
+    {
+      "dataset": "car-evaluation",
+      "perturbation": "label_noise",
+      "model": "SVM (RBF)",
+      "clean_f1_mean": 0.971,
+      "mean_perturbed_f1": 0.9572,
+      "mean_abs_drop": 0.0137,
+      "std_abs_drop_seeds": 0.0224,
+      "auc_deg": 0.0111,
+      "stability_std_drop": 0.0215,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2
+      ],
+      "drop_by_severity": [
+        -0.0034,
+        0.0068,
+        0.0378
+      ]
+    },
+    {
+      "dataset": "car-evaluation",
+      "perturbation": "label_noise",
+      "model": "XGBoost",
+      "clean_f1_mean": 0.985,
+      "mean_perturbed_f1": 0.9294,
+      "mean_abs_drop": 0.0556,
+      "std_abs_drop_seeds": 0.0513,
+      "auc_deg": 0.0462,
+      "stability_std_drop": 0.0587,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2
+      ],
+      "drop_by_severity": [
+        0.0089,
+        0.0363,
+        0.1215
+      ]
+    },
+    {
+      "dataset": "car-evaluation",
+      "perturbation": "missing_mcar",
+      "model": "Decision Tree",
+      "clean_f1_mean": 0.9698,
+      "mean_perturbed_f1": 0.8823,
+      "mean_abs_drop": 0.0875,
+      "std_abs_drop_seeds": 0.0566,
+      "auc_deg": 0.0826,
+      "stability_std_drop": 0.0564,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.028,
+        0.0537,
+        0.1187,
+        0.1497
+      ]
+    },
+    {
+      "dataset": "car-evaluation",
+      "perturbation": "missing_mcar",
+      "model": "KNN",
+      "clean_f1_mean": 0.8916,
+      "mean_perturbed_f1": 0.8245,
+      "mean_abs_drop": 0.0672,
+      "std_abs_drop_seeds": 0.055,
+      "auc_deg": 0.0629,
+      "stability_std_drop": 0.056,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0174,
+        0.0231,
+        0.0971,
+        0.1311
+      ]
+    },
+    {
+      "dataset": "car-evaluation",
+      "perturbation": "missing_mcar",
+      "model": "Logistic Regression",
+      "clean_f1_mean": 0.9427,
+      "mean_perturbed_f1": 0.9212,
+      "mean_abs_drop": 0.0215,
+      "std_abs_drop_seeds": 0.0214,
+      "auc_deg": 0.0201,
+      "stability_std_drop": 0.0194,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0023,
+        0.0093,
+        0.03,
+        0.0446
+      ]
+    },
+    {
+      "dataset": "car-evaluation",
+      "perturbation": "missing_mcar",
+      "model": "Random Forest",
+      "clean_f1_mean": 0.9756,
+      "mean_perturbed_f1": 0.9032,
+      "mean_abs_drop": 0.0724,
+      "std_abs_drop_seeds": 0.0481,
+      "auc_deg": 0.0671,
+      "stability_std_drop": 0.0465,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0247,
+        0.0457,
+        0.0903,
+        0.1288
+      ]
+    },
+    {
+      "dataset": "car-evaluation",
+      "perturbation": "missing_mcar",
+      "model": "SVM (RBF)",
+      "clean_f1_mean": 0.971,
+      "mean_perturbed_f1": 0.9479,
+      "mean_abs_drop": 0.0231,
+      "std_abs_drop_seeds": 0.0297,
+      "auc_deg": 0.0199,
+      "stability_std_drop": 0.0307,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        -0.0013,
+        0.0021,
+        0.0262,
+        0.0652
+      ]
+    },
+    {
+      "dataset": "car-evaluation",
+      "perturbation": "missing_mcar",
+      "model": "XGBoost",
+      "clean_f1_mean": 0.985,
+      "mean_perturbed_f1": 0.926,
+      "mean_abs_drop": 0.059,
+      "std_abs_drop_seeds": 0.0468,
+      "auc_deg": 0.0553,
+      "stability_std_drop": 0.0494,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0129,
+        0.0227,
+        0.0846,
+        0.1158
+      ]
+    },
+    {
+      "dataset": "churn",
+      "perturbation": "feature_noise",
+      "model": "Decision Tree",
+      "clean_f1_mean": 0.8675,
+      "mean_perturbed_f1": 0.8541,
+      "mean_abs_drop": 0.0134,
+      "std_abs_drop_seeds": 0.0169,
+      "auc_deg": 0.0134,
+      "stability_std_drop": 0.0085,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0008,
+        0.0151,
+        0.0195,
+        0.018
+      ]
+    },
+    {
+      "dataset": "churn",
+      "perturbation": "feature_noise",
+      "model": "KNN",
+      "clean_f1_mean": 0.6228,
+      "mean_perturbed_f1": 0.6036,
+      "mean_abs_drop": 0.0191,
+      "std_abs_drop_seeds": 0.0282,
+      "auc_deg": 0.0182,
+      "stability_std_drop": 0.0235,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        -0.0019,
+        0.0006,
+        0.0322,
+        0.0457
+      ]
+    },
+    {
+      "dataset": "churn",
+      "perturbation": "feature_noise",
+      "model": "Logistic Regression",
+      "clean_f1_mean": 0.5915,
+      "mean_perturbed_f1": 0.5854,
+      "mean_abs_drop": 0.0061,
+      "std_abs_drop_seeds": 0.0114,
+      "auc_deg": 0.0053,
+      "stability_std_drop": 0.0037,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0033,
+        0.0039,
+        0.0056,
+        0.0115
+      ]
+    },
+    {
+      "dataset": "churn",
+      "perturbation": "feature_noise",
+      "model": "Random Forest",
+      "clean_f1_mean": 0.8746,
+      "mean_perturbed_f1": 0.8642,
+      "mean_abs_drop": 0.0104,
+      "std_abs_drop_seeds": 0.0156,
+      "auc_deg": 0.009,
+      "stability_std_drop": 0.0146,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        -0.0037,
+        0.0044,
+        0.0103,
+        0.0306
+      ]
+    },
+    {
+      "dataset": "churn",
+      "perturbation": "feature_noise",
+      "model": "SVM (RBF)",
+      "clean_f1_mean": 0.7212,
+      "mean_perturbed_f1": 0.6893,
+      "mean_abs_drop": 0.0319,
+      "std_abs_drop_seeds": 0.024,
+      "auc_deg": 0.0301,
+      "stability_std_drop": 0.024,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0079,
+        0.016,
+        0.0451,
+        0.0587
+      ]
+    },
+    {
+      "dataset": "churn",
+      "perturbation": "feature_noise",
+      "model": "XGBoost",
+      "clean_f1_mean": 0.8941,
+      "mean_perturbed_f1": 0.8809,
+      "mean_abs_drop": 0.0132,
+      "std_abs_drop_seeds": 0.014,
+      "auc_deg": 0.012,
+      "stability_std_drop": 0.0061,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0063,
+        0.0127,
+        0.0128,
+        0.0211
+      ]
+    },
+    {
+      "dataset": "churn",
+      "perturbation": "label_noise",
+      "model": "Decision Tree",
+      "clean_f1_mean": 0.8675,
+      "mean_perturbed_f1": 0.8054,
+      "mean_abs_drop": 0.062,
+      "std_abs_drop_seeds": 0.0401,
+      "auc_deg": 0.0538,
+      "stability_std_drop": 0.0379,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2
+      ],
+      "drop_by_severity": [
+        0.026,
+        0.0585,
+        0.1017
+      ]
+    },
+    {
+      "dataset": "churn",
+      "perturbation": "label_noise",
+      "model": "KNN",
+      "clean_f1_mean": 0.6228,
+      "mean_perturbed_f1": 0.6107,
+      "mean_abs_drop": 0.012,
+      "std_abs_drop_seeds": 0.024,
+      "auc_deg": 0.0089,
+      "stability_std_drop": 0.0203,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2
+      ],
+      "drop_by_severity": [
+        0.0011,
+        -0.0005,
+        0.0355
+      ]
+    },
+    {
+      "dataset": "churn",
+      "perturbation": "label_noise",
+      "model": "Logistic Regression",
+      "clean_f1_mean": 0.5915,
+      "mean_perturbed_f1": 0.5859,
+      "mean_abs_drop": 0.0055,
+      "std_abs_drop_seeds": 0.0108,
+      "auc_deg": 0.0042,
+      "stability_std_drop": 0.0049,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2
+      ],
+      "drop_by_severity": [
+        0.0061,
+        0.0004,
+        0.0101
+      ]
+    },
+    {
+      "dataset": "churn",
+      "perturbation": "label_noise",
+      "model": "Random Forest",
+      "clean_f1_mean": 0.8746,
+      "mean_perturbed_f1": 0.8382,
+      "mean_abs_drop": 0.0364,
+      "std_abs_drop_seeds": 0.0297,
+      "auc_deg": 0.0306,
+      "stability_std_drop": 0.0301,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2
+      ],
+      "drop_by_severity": [
+        0.0129,
+        0.0261,
+        0.0703
+      ]
+    },
+    {
+      "dataset": "churn",
+      "perturbation": "label_noise",
+      "model": "SVM (RBF)",
+      "clean_f1_mean": 0.7212,
+      "mean_perturbed_f1": 0.6612,
+      "mean_abs_drop": 0.06,
+      "std_abs_drop_seeds": 0.0359,
+      "auc_deg": 0.0528,
+      "stability_std_drop": 0.0333,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2
+      ],
+      "drop_by_severity": [
+        0.0257,
+        0.0621,
+        0.0923
+      ]
+    },
+    {
+      "dataset": "churn",
+      "perturbation": "label_noise",
+      "model": "XGBoost",
+      "clean_f1_mean": 0.8941,
+      "mean_perturbed_f1": 0.84,
+      "mean_abs_drop": 0.0541,
+      "std_abs_drop_seeds": 0.0353,
+      "auc_deg": 0.0468,
+      "stability_std_drop": 0.0381,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2
+      ],
+      "drop_by_severity": [
+        0.0181,
+        0.0502,
+        0.094
+      ]
+    },
+    {
+      "dataset": "churn",
+      "perturbation": "missing_mcar",
+      "model": "Decision Tree",
+      "clean_f1_mean": 0.8675,
+      "mean_perturbed_f1": 0.8475,
+      "mean_abs_drop": 0.02,
+      "std_abs_drop_seeds": 0.0194,
+      "auc_deg": 0.0181,
+      "stability_std_drop": 0.0134,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0084,
+        0.0107,
+        0.0232,
+        0.0376
+      ]
+    },
+    {
+      "dataset": "churn",
+      "perturbation": "missing_mcar",
+      "model": "KNN",
+      "clean_f1_mean": 0.6228,
+      "mean_perturbed_f1": 0.6145,
+      "mean_abs_drop": 0.0082,
+      "std_abs_drop_seeds": 0.0231,
+      "auc_deg": 0.0077,
+      "stability_std_drop": 0.0091,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        -0.003,
+        0.007,
+        0.01,
+        0.019
+      ]
+    },
+    {
+      "dataset": "churn",
+      "perturbation": "missing_mcar",
+      "model": "Logistic Regression",
+      "clean_f1_mean": 0.5915,
+      "mean_perturbed_f1": 0.5949,
+      "mean_abs_drop": -0.0034,
+      "std_abs_drop_seeds": 0.0154,
+      "auc_deg": -0.002,
+      "stability_std_drop": 0.0088,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0006,
+        0.0017,
+        0.0007,
+        -0.0166
+      ]
+    },
+    {
+      "dataset": "churn",
+      "perturbation": "missing_mcar",
+      "model": "Random Forest",
+      "clean_f1_mean": 0.8746,
+      "mean_perturbed_f1": 0.866,
+      "mean_abs_drop": 0.0086,
+      "std_abs_drop_seeds": 0.0139,
+      "auc_deg": 0.0076,
+      "stability_std_drop": 0.0118,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        -0.0002,
+        -0.0012,
+        0.0119,
+        0.0239
+      ]
+    },
+    {
+      "dataset": "churn",
+      "perturbation": "missing_mcar",
+      "model": "SVM (RBF)",
+      "clean_f1_mean": 0.7212,
+      "mean_perturbed_f1": 0.6905,
+      "mean_abs_drop": 0.0307,
+      "std_abs_drop_seeds": 0.0273,
+      "auc_deg": 0.0275,
+      "stability_std_drop": 0.0272,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0041,
+        0.0182,
+        0.0329,
+        0.0676
+      ]
+    },
+    {
+      "dataset": "churn",
+      "perturbation": "missing_mcar",
+      "model": "XGBoost",
+      "clean_f1_mean": 0.8941,
+      "mean_perturbed_f1": 0.8723,
+      "mean_abs_drop": 0.0218,
+      "std_abs_drop_seeds": 0.0209,
+      "auc_deg": 0.0193,
+      "stability_std_drop": 0.0149,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0101,
+        0.0121,
+        0.0225,
+        0.0426
+      ]
+    },
+    {
+      "dataset": "churn",
+      "perturbation": "outlier",
+      "model": "Decision Tree",
+      "clean_f1_mean": 0.8675,
+      "mean_perturbed_f1": 0.8559,
+      "mean_abs_drop": 0.0115,
+      "std_abs_drop_seeds": 0.0225,
+      "auc_deg": 0.0101,
+      "stability_std_drop": 0.0146,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        -0.0041,
+        0.0091,
+        0.01,
+        0.0311
+      ]
+    },
+    {
+      "dataset": "churn",
+      "perturbation": "outlier",
+      "model": "KNN",
+      "clean_f1_mean": 0.6228,
+      "mean_perturbed_f1": 0.5351,
+      "mean_abs_drop": 0.0877,
+      "std_abs_drop_seeds": 0.0545,
+      "auc_deg": 0.0815,
+      "stability_std_drop": 0.0483,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.038,
+        0.059,
+        0.109,
+        0.1447
+      ]
+    },
+    {
+      "dataset": "churn",
+      "perturbation": "outlier",
+      "model": "Logistic Regression",
+      "clean_f1_mean": 0.5915,
+      "mean_perturbed_f1": 0.5874,
+      "mean_abs_drop": 0.0041,
+      "std_abs_drop_seeds": 0.03,
+      "auc_deg": 0.0023,
+      "stability_std_drop": 0.0096,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0038,
+        -0.0046,
+        -0.0003,
+        0.0174
+      ]
+    },
+    {
+      "dataset": "churn",
+      "perturbation": "outlier",
+      "model": "Random Forest",
+      "clean_f1_mean": 0.8746,
+      "mean_perturbed_f1": 0.8275,
+      "mean_abs_drop": 0.0471,
+      "std_abs_drop_seeds": 0.0482,
+      "auc_deg": 0.0415,
+      "stability_std_drop": 0.0473,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0063,
+        0.0194,
+        0.0504,
+        0.1125
+      ]
+    },
+    {
+      "dataset": "churn",
+      "perturbation": "outlier",
+      "model": "SVM (RBF)",
+      "clean_f1_mean": 0.7212,
+      "mean_perturbed_f1": 0.5118,
+      "mean_abs_drop": 0.2094,
+      "std_abs_drop_seeds": 0.0544,
+      "auc_deg": 0.1971,
+      "stability_std_drop": 0.0512,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.1347,
+        0.2189,
+        0.2358,
+        0.2482
+      ]
+    },
+    {
+      "dataset": "churn",
+      "perturbation": "outlier",
+      "model": "XGBoost",
+      "clean_f1_mean": 0.8941,
+      "mean_perturbed_f1": 0.879,
+      "mean_abs_drop": 0.0151,
+      "std_abs_drop_seeds": 0.0159,
+      "auc_deg": 0.0126,
+      "stability_std_drop": 0.012,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0084,
+        0.0072,
+        0.0118,
+        0.0328
+      ]
+    },
+    {
+      "dataset": "glass",
+      "perturbation": "feature_noise",
+      "model": "Decision Tree",
+      "clean_f1_mean": 0.5947,
+      "mean_perturbed_f1": 0.5308,
+      "mean_abs_drop": 0.0639,
+      "std_abs_drop_seeds": 0.1152,
+      "auc_deg": 0.0644,
+      "stability_std_drop": 0.0522,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        -0.0054,
+        0.0529,
+        0.1043,
+        0.1039
+      ]
+    },
+    {
+      "dataset": "glass",
+      "perturbation": "feature_noise",
+      "model": "KNN",
+      "clean_f1_mean": 0.5308,
+      "mean_perturbed_f1": 0.4555,
+      "mean_abs_drop": 0.0753,
+      "std_abs_drop_seeds": 0.1027,
+      "auc_deg": 0.0741,
+      "stability_std_drop": 0.0269,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0379,
+        0.083,
+        0.1016,
+        0.0789
+      ]
+    },
+    {
+      "dataset": "glass",
+      "perturbation": "feature_noise",
+      "model": "Logistic Regression",
+      "clean_f1_mean": 0.5269,
+      "mean_perturbed_f1": 0.4764,
+      "mean_abs_drop": 0.0505,
+      "std_abs_drop_seeds": 0.062,
+      "auc_deg": 0.0439,
+      "stability_std_drop": 0.0133,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0482,
+        0.045,
+        0.0392,
+        0.0697
+      ]
+    },
+    {
+      "dataset": "glass",
+      "perturbation": "feature_noise",
+      "model": "Random Forest",
+      "clean_f1_mean": 0.6468,
+      "mean_perturbed_f1": 0.6134,
+      "mean_abs_drop": 0.0333,
+      "std_abs_drop_seeds": 0.0872,
+      "auc_deg": 0.037,
+      "stability_std_drop": 0.0708,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        -0.0359,
+        -0.0194,
+        0.0984,
+        0.0902
+      ]
+    },
+    {
+      "dataset": "glass",
+      "perturbation": "feature_noise",
+      "model": "SVM (RBF)",
+      "clean_f1_mean": 0.581,
+      "mean_perturbed_f1": 0.5203,
+      "mean_abs_drop": 0.0607,
+      "std_abs_drop_seeds": 0.0748,
+      "auc_deg": 0.0505,
+      "stability_std_drop": 0.0426,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0461,
+        0.0266,
+        0.0471,
+        0.123
+      ]
+    },
+    {
+      "dataset": "glass",
+      "perturbation": "feature_noise",
+      "model": "XGBoost",
+      "clean_f1_mean": 0.6467,
+      "mean_perturbed_f1": 0.6386,
+      "mean_abs_drop": 0.0081,
+      "std_abs_drop_seeds": 0.0427,
+      "auc_deg": 0.0061,
+      "stability_std_drop": 0.0209,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        -0.0091,
+        -0.0012,
+        0.0044,
+        0.0384
+      ]
+    },
+    {
+      "dataset": "glass",
+      "perturbation": "label_noise",
+      "model": "Decision Tree",
+      "clean_f1_mean": 0.5947,
+      "mean_perturbed_f1": 0.4787,
+      "mean_abs_drop": 0.116,
+      "std_abs_drop_seeds": 0.1281,
+      "auc_deg": 0.1025,
+      "stability_std_drop": 0.0962,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2
+      ],
+      "drop_by_severity": [
+        0.0161,
+        0.1238,
+        0.2081
+      ]
+    },
+    {
+      "dataset": "glass",
+      "perturbation": "label_noise",
+      "model": "KNN",
+      "clean_f1_mean": 0.5308,
+      "mean_perturbed_f1": 0.486,
+      "mean_abs_drop": 0.0448,
+      "std_abs_drop_seeds": 0.0936,
+      "auc_deg": 0.0419,
+      "stability_std_drop": 0.0347,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2
+      ],
+      "drop_by_severity": [
+        0.0047,
+        0.0659,
+        0.0639
+      ]
+    },
+    {
+      "dataset": "glass",
+      "perturbation": "label_noise",
+      "model": "Logistic Regression",
+      "clean_f1_mean": 0.5269,
+      "mean_perturbed_f1": 0.4574,
+      "mean_abs_drop": 0.0695,
+      "std_abs_drop_seeds": 0.1002,
+      "auc_deg": 0.0601,
+      "stability_std_drop": 0.0205,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2
+      ],
+      "drop_by_severity": [
+        0.0525,
+        0.0637,
+        0.0922
+      ]
+    },
+    {
+      "dataset": "glass",
+      "perturbation": "label_noise",
+      "model": "Random Forest",
+      "clean_f1_mean": 0.6468,
+      "mean_perturbed_f1": 0.6079,
+      "mean_abs_drop": 0.0388,
+      "std_abs_drop_seeds": 0.1101,
+      "auc_deg": 0.0329,
+      "stability_std_drop": 0.0881,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2
+      ],
+      "drop_by_severity": [
+        -0.0446,
+        0.0301,
+        0.131
+      ]
+    },
+    {
+      "dataset": "glass",
+      "perturbation": "label_noise",
+      "model": "SVM (RBF)",
+      "clean_f1_mean": 0.581,
+      "mean_perturbed_f1": 0.5036,
+      "mean_abs_drop": 0.0774,
+      "std_abs_drop_seeds": 0.093,
+      "auc_deg": 0.0742,
+      "stability_std_drop": 0.0688,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2
+      ],
+      "drop_by_severity": [
+        -0.0006,
+        0.1294,
+        0.1033
+      ]
+    },
+    {
+      "dataset": "glass",
+      "perturbation": "label_noise",
+      "model": "XGBoost",
+      "clean_f1_mean": 0.6467,
+      "mean_perturbed_f1": 0.5918,
+      "mean_abs_drop": 0.0549,
+      "std_abs_drop_seeds": 0.0878,
+      "auc_deg": 0.0477,
+      "stability_std_drop": 0.0763,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2
+      ],
+      "drop_by_severity": [
+        -0.0198,
+        0.0519,
+        0.1327
+      ]
+    },
+    {
+      "dataset": "glass",
+      "perturbation": "missing_mcar",
+      "model": "Decision Tree",
+      "clean_f1_mean": 0.5947,
+      "mean_perturbed_f1": 0.5444,
+      "mean_abs_drop": 0.0504,
+      "std_abs_drop_seeds": 0.0893,
+      "auc_deg": 0.0484,
+      "stability_std_drop": 0.0477,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        -0.005,
+        0.0293,
+        0.0746,
+        0.1026
+      ]
+    },
+    {
+      "dataset": "glass",
+      "perturbation": "missing_mcar",
+      "model": "KNN",
+      "clean_f1_mean": 0.5308,
+      "mean_perturbed_f1": 0.4748,
+      "mean_abs_drop": 0.056,
+      "std_abs_drop_seeds": 0.078,
+      "auc_deg": 0.0523,
+      "stability_std_drop": 0.017,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0352,
+        0.076,
+        0.0521,
+        0.0606
+      ]
+    },
+    {
+      "dataset": "glass",
+      "perturbation": "missing_mcar",
+      "model": "Logistic Regression",
+      "clean_f1_mean": 0.5269,
+      "mean_perturbed_f1": 0.4761,
+      "mean_abs_drop": 0.0508,
+      "std_abs_drop_seeds": 0.0675,
+      "auc_deg": 0.0498,
+      "stability_std_drop": 0.0257,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0256,
+        0.0329,
+        0.0794,
+        0.065
+      ]
+    },
+    {
+      "dataset": "glass",
+      "perturbation": "missing_mcar",
+      "model": "Random Forest",
+      "clean_f1_mean": 0.6468,
+      "mean_perturbed_f1": 0.605,
+      "mean_abs_drop": 0.0417,
+      "std_abs_drop_seeds": 0.0818,
+      "auc_deg": 0.0371,
+      "stability_std_drop": 0.0432,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0108,
+        0.005,
+        0.0532,
+        0.0979
+      ]
+    },
+    {
+      "dataset": "glass",
+      "perturbation": "missing_mcar",
+      "model": "SVM (RBF)",
+      "clean_f1_mean": 0.581,
+      "mean_perturbed_f1": 0.4802,
+      "mean_abs_drop": 0.1008,
+      "std_abs_drop_seeds": 0.0965,
+      "auc_deg": 0.0963,
+      "stability_std_drop": 0.0645,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.017,
+        0.0883,
+        0.1306,
+        0.1673
+      ]
+    },
+    {
+      "dataset": "glass",
+      "perturbation": "missing_mcar",
+      "model": "XGBoost",
+      "clean_f1_mean": 0.6467,
+      "mean_perturbed_f1": 0.594,
+      "mean_abs_drop": 0.0527,
+      "std_abs_drop_seeds": 0.0826,
+      "auc_deg": 0.0566,
+      "stability_std_drop": 0.048,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0162,
+        0.0193,
+        0.1195,
+        0.0556
+      ]
+    },
+    {
+      "dataset": "glass",
+      "perturbation": "outlier",
+      "model": "Decision Tree",
+      "clean_f1_mean": 0.5947,
+      "mean_perturbed_f1": 0.5136,
+      "mean_abs_drop": 0.0812,
+      "std_abs_drop_seeds": 0.1173,
+      "auc_deg": 0.0817,
+      "stability_std_drop": 0.0458,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0187,
+        0.1248,
+        0.103,
+        0.0781
+      ]
+    },
+    {
+      "dataset": "glass",
+      "perturbation": "outlier",
+      "model": "KNN",
+      "clean_f1_mean": 0.5308,
+      "mean_perturbed_f1": 0.288,
+      "mean_abs_drop": 0.2428,
+      "std_abs_drop_seeds": 0.174,
+      "auc_deg": 0.2242,
+      "stability_std_drop": 0.1603,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.1116,
+        0.1076,
+        0.3205,
+        0.4314
+      ]
+    },
+    {
+      "dataset": "glass",
+      "perturbation": "outlier",
+      "model": "Logistic Regression",
+      "clean_f1_mean": 0.5269,
+      "mean_perturbed_f1": 0.2994,
+      "mean_abs_drop": 0.2274,
+      "std_abs_drop_seeds": 0.1146,
+      "auc_deg": 0.2038,
+      "stability_std_drop": 0.0926,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.1433,
+        0.1905,
+        0.2175,
+        0.3585
+      ]
+    },
+    {
+      "dataset": "glass",
+      "perturbation": "outlier",
+      "model": "Random Forest",
+      "clean_f1_mean": 0.6468,
+      "mean_perturbed_f1": 0.5793,
+      "mean_abs_drop": 0.0674,
+      "std_abs_drop_seeds": 0.1454,
+      "auc_deg": 0.0595,
+      "stability_std_drop": 0.0837,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        -0.014,
+        0.03,
+        0.0724,
+        0.1814
+      ]
+    },
+    {
+      "dataset": "glass",
+      "perturbation": "outlier",
+      "model": "SVM (RBF)",
+      "clean_f1_mean": 0.581,
+      "mean_perturbed_f1": 0.2838,
+      "mean_abs_drop": 0.2972,
+      "std_abs_drop_seeds": 0.1008,
+      "auc_deg": 0.2791,
+      "stability_std_drop": 0.0848,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.1969,
+        0.2579,
+        0.3568,
+        0.3773
+      ]
+    },
+    {
+      "dataset": "glass",
+      "perturbation": "outlier",
+      "model": "XGBoost",
+      "clean_f1_mean": 0.6467,
+      "mean_perturbed_f1": 0.5805,
+      "mean_abs_drop": 0.0662,
+      "std_abs_drop_seeds": 0.0735,
+      "auc_deg": 0.0591,
+      "stability_std_drop": 0.0456,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0174,
+        0.06,
+        0.0599,
+        0.1276
+      ]
+    },
+    {
+      "dataset": "mushroom",
+      "perturbation": "label_noise",
+      "model": "Decision Tree",
+      "clean_f1_mean": 0.9998,
+      "mean_perturbed_f1": 0.9771,
+      "mean_abs_drop": 0.0227,
+      "std_abs_drop_seeds": 0.0178,
+      "auc_deg": 0.0195,
+      "stability_std_drop": 0.0171,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2
+      ],
+      "drop_by_severity": [
+        0.007,
+        0.02,
+        0.041
+      ]
+    },
+    {
+      "dataset": "mushroom",
+      "perturbation": "label_noise",
+      "model": "KNN",
+      "clean_f1_mean": 1.0,
+      "mean_perturbed_f1": 0.9776,
+      "mean_abs_drop": 0.0224,
+      "std_abs_drop_seeds": 0.0263,
+      "auc_deg": 0.0178,
+      "stability_std_drop": 0.0306,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2
+      ],
+      "drop_by_severity": [
+        0.0021,
+        0.0076,
+        0.0576
+      ]
+    },
+    {
+      "dataset": "mushroom",
+      "perturbation": "label_noise",
+      "model": "Logistic Regression",
+      "clean_f1_mean": 0.9993,
+      "mean_perturbed_f1": 0.999,
+      "mean_abs_drop": 0.0002,
+      "std_abs_drop_seeds": 0.0009,
+      "auc_deg": 0.0002,
+      "stability_std_drop": 0.0004,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2
+      ],
+      "drop_by_severity": [
+        0.0,
+        0.0,
+        0.0007
+      ]
+    },
+    {
+      "dataset": "mushroom",
+      "perturbation": "label_noise",
+      "model": "Random Forest",
+      "clean_f1_mean": 1.0,
+      "mean_perturbed_f1": 0.9911,
+      "mean_abs_drop": 0.0089,
+      "std_abs_drop_seeds": 0.0114,
+      "auc_deg": 0.007,
+      "stability_std_drop": 0.0132,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2
+      ],
+      "drop_by_severity": [
+        0.0006,
+        0.0021,
+        0.0242
+      ]
+    },
+    {
+      "dataset": "mushroom",
+      "perturbation": "label_noise",
+      "model": "SVM (RBF)",
+      "clean_f1_mean": 0.9999,
+      "mean_perturbed_f1": 0.9995,
+      "mean_abs_drop": 0.0004,
+      "std_abs_drop_seeds": 0.0012,
+      "auc_deg": 0.0003,
+      "stability_std_drop": 0.0006,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2
+      ],
+      "drop_by_severity": [
+        -0.0001,
+        0.0004,
+        0.001
+      ]
+    },
+    {
+      "dataset": "mushroom",
+      "perturbation": "label_noise",
+      "model": "XGBoost",
+      "clean_f1_mean": 1.0,
+      "mean_perturbed_f1": 0.9968,
+      "mean_abs_drop": 0.0032,
+      "std_abs_drop_seeds": 0.0044,
+      "auc_deg": 0.0025,
+      "stability_std_drop": 0.0046,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2
+      ],
+      "drop_by_severity": [
+        0.0,
+        0.001,
+        0.0085
+      ]
+    },
+    {
+      "dataset": "mushroom",
+      "perturbation": "missing_mcar",
+      "model": "Decision Tree",
+      "clean_f1_mean": 0.9998,
+      "mean_perturbed_f1": 0.9995,
+      "mean_abs_drop": 0.0002,
+      "std_abs_drop_seeds": 0.0012,
+      "auc_deg": 0.0002,
+      "stability_std_drop": 0.0005,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        -0.0002,
+        0.0001,
+        0.0002,
+        0.0009
+      ]
+    },
+    {
+      "dataset": "mushroom",
+      "perturbation": "missing_mcar",
+      "model": "KNN",
+      "clean_f1_mean": 1.0,
+      "mean_perturbed_f1": 1.0,
+      "mean_abs_drop": 0.0,
+      "std_abs_drop_seeds": 0.0,
+      "auc_deg": 0.0,
+      "stability_std_drop": 0.0,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "dataset": "mushroom",
+      "perturbation": "missing_mcar",
+      "model": "Logistic Regression",
+      "clean_f1_mean": 0.9993,
+      "mean_perturbed_f1": 0.9984,
+      "mean_abs_drop": 0.0009,
+      "std_abs_drop_seeds": 0.001,
+      "auc_deg": 0.0008,
+      "stability_std_drop": 0.0009,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0001,
+        0.0004,
+        0.0009,
+        0.0021
+      ]
+    },
+    {
+      "dataset": "mushroom",
+      "perturbation": "missing_mcar",
+      "model": "Random Forest",
+      "clean_f1_mean": 1.0,
+      "mean_perturbed_f1": 1.0,
+      "mean_abs_drop": 0.0,
+      "std_abs_drop_seeds": 0.0,
+      "auc_deg": 0.0,
+      "stability_std_drop": 0.0,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "dataset": "mushroom",
+      "perturbation": "missing_mcar",
+      "model": "SVM (RBF)",
+      "clean_f1_mean": 0.9999,
+      "mean_perturbed_f1": 0.9996,
+      "mean_abs_drop": 0.0003,
+      "std_abs_drop_seeds": 0.0005,
+      "auc_deg": 0.0003,
+      "stability_std_drop": 0.0002,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0002,
+        0.0,
+        0.0004,
+        0.0006
+      ]
+    },
+    {
+      "dataset": "mushroom",
+      "perturbation": "missing_mcar",
+      "model": "XGBoost",
+      "clean_f1_mean": 1.0,
+      "mean_perturbed_f1": 0.9999,
+      "mean_abs_drop": 0.0001,
+      "std_abs_drop_seeds": 0.0004,
+      "auc_deg": 0.0001,
+      "stability_std_drop": 0.0002,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0004
+      ]
+    },
+    {
+      "dataset": "optdigits",
+      "perturbation": "feature_noise",
+      "model": "Decision Tree",
+      "clean_f1_mean": 0.8854,
+      "mean_perturbed_f1": 0.8749,
+      "mean_abs_drop": 0.0105,
+      "std_abs_drop_seeds": 0.0099,
+      "auc_deg": 0.0102,
+      "stability_std_drop": 0.0062,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0061,
+        0.0045,
+        0.0173,
+        0.014
+      ]
+    },
+    {
+      "dataset": "optdigits",
+      "perturbation": "feature_noise",
+      "model": "KNN",
+      "clean_f1_mean": 0.9771,
+      "mean_perturbed_f1": 0.9699,
+      "mean_abs_drop": 0.0072,
+      "std_abs_drop_seeds": 0.0046,
+      "auc_deg": 0.0071,
+      "stability_std_drop": 0.0048,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.001,
+        0.006,
+        0.0106,
+        0.0114
+      ]
+    },
+    {
+      "dataset": "optdigits",
+      "perturbation": "feature_noise",
+      "model": "Logistic Regression",
+      "clean_f1_mean": 0.9665,
+      "mean_perturbed_f1": 0.9615,
+      "mean_abs_drop": 0.0051,
+      "std_abs_drop_seeds": 0.0056,
+      "auc_deg": 0.0051,
+      "stability_std_drop": 0.0037,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0009,
+        0.003,
+        0.009,
+        0.0073
+      ]
+    },
+    {
+      "dataset": "optdigits",
+      "perturbation": "feature_noise",
+      "model": "Random Forest",
+      "clean_f1_mean": 0.981,
+      "mean_perturbed_f1": 0.9758,
+      "mean_abs_drop": 0.0052,
+      "std_abs_drop_seeds": 0.0046,
+      "auc_deg": 0.0046,
+      "stability_std_drop": 0.0043,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0016,
+        0.0028,
+        0.0052,
+        0.0112
+      ]
+    },
+    {
+      "dataset": "optdigits",
+      "perturbation": "feature_noise",
+      "model": "SVM (RBF)",
+      "clean_f1_mean": 0.9819,
+      "mean_perturbed_f1": 0.9799,
+      "mean_abs_drop": 0.002,
+      "std_abs_drop_seeds": 0.0026,
+      "auc_deg": 0.0018,
+      "stability_std_drop": 0.0023,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        -0.0005,
+        0.0009,
+        0.0027,
+        0.0048
+      ]
+    },
+    {
+      "dataset": "optdigits",
+      "perturbation": "feature_noise",
+      "model": "XGBoost",
+      "clean_f1_mean": 0.9739,
+      "mean_perturbed_f1": 0.9744,
+      "mean_abs_drop": -0.0005,
+      "std_abs_drop_seeds": 0.003,
+      "auc_deg": -0.0003,
+      "stability_std_drop": 0.0011,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        -0.0022,
+        -0.0004,
+        0.0003,
+        0.0001
+      ]
+    },
+    {
+      "dataset": "optdigits",
+      "perturbation": "label_noise",
+      "model": "Decision Tree",
+      "clean_f1_mean": 0.8854,
+      "mean_perturbed_f1": 0.8475,
+      "mean_abs_drop": 0.0378,
+      "std_abs_drop_seeds": 0.0243,
+      "auc_deg": 0.0324,
+      "stability_std_drop": 0.0239,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2
+      ],
+      "drop_by_severity": [
+        0.0171,
+        0.0324,
+        0.064
+      ]
+    },
+    {
+      "dataset": "optdigits",
+      "perturbation": "label_noise",
+      "model": "KNN",
+      "clean_f1_mean": 0.9771,
+      "mean_perturbed_f1": 0.968,
+      "mean_abs_drop": 0.0091,
+      "std_abs_drop_seeds": 0.0095,
+      "auc_deg": 0.0076,
+      "stability_std_drop": 0.0098,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2
+      ],
+      "drop_by_severity": [
+        0.0013,
+        0.006,
+        0.0201
+      ]
+    },
+    {
+      "dataset": "optdigits",
+      "perturbation": "label_noise",
+      "model": "Logistic Regression",
+      "clean_f1_mean": 0.9665,
+      "mean_perturbed_f1": 0.9434,
+      "mean_abs_drop": 0.0231,
+      "std_abs_drop_seeds": 0.0071,
+      "auc_deg": 0.0201,
+      "stability_std_drop": 0.0075,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2
+      ],
+      "drop_by_severity": [
+        0.0158,
+        0.0227,
+        0.0307
+      ]
+    },
+    {
+      "dataset": "optdigits",
+      "perturbation": "label_noise",
+      "model": "Random Forest",
+      "clean_f1_mean": 0.981,
+      "mean_perturbed_f1": 0.977,
+      "mean_abs_drop": 0.004,
+      "std_abs_drop_seeds": 0.0034,
+      "auc_deg": 0.0033,
+      "stability_std_drop": 0.0028,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2
+      ],
+      "drop_by_severity": [
+        0.0024,
+        0.0023,
+        0.0072
+      ]
+    },
+    {
+      "dataset": "optdigits",
+      "perturbation": "label_noise",
+      "model": "SVM (RBF)",
+      "clean_f1_mean": 0.9819,
+      "mean_perturbed_f1": 0.9804,
+      "mean_abs_drop": 0.0015,
+      "std_abs_drop_seeds": 0.0032,
+      "auc_deg": 0.0013,
+      "stability_std_drop": 0.0024,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2
+      ],
+      "drop_by_severity": [
+        -0.0007,
+        0.0012,
+        0.0041
+      ]
+    },
+    {
+      "dataset": "optdigits",
+      "perturbation": "label_noise",
+      "model": "XGBoost",
+      "clean_f1_mean": 0.9739,
+      "mean_perturbed_f1": 0.9728,
+      "mean_abs_drop": 0.0011,
+      "std_abs_drop_seeds": 0.0055,
+      "auc_deg": 0.0006,
+      "stability_std_drop": 0.0045,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2
+      ],
+      "drop_by_severity": [
+        -0.0016,
+        -0.0014,
+        0.0062
+      ]
+    },
+    {
+      "dataset": "optdigits",
+      "perturbation": "missing_mcar",
+      "model": "Decision Tree",
+      "clean_f1_mean": 0.8854,
+      "mean_perturbed_f1": 0.8493,
+      "mean_abs_drop": 0.036,
+      "std_abs_drop_seeds": 0.0273,
+      "auc_deg": 0.0333,
+      "stability_std_drop": 0.0263,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0095,
+        0.021,
+        0.045,
+        0.0686
+      ]
+    },
+    {
+      "dataset": "optdigits",
+      "perturbation": "missing_mcar",
+      "model": "KNN",
+      "clean_f1_mean": 0.9771,
+      "mean_perturbed_f1": 0.9698,
+      "mean_abs_drop": 0.0073,
+      "std_abs_drop_seeds": 0.007,
+      "auc_deg": 0.0066,
+      "stability_std_drop": 0.0069,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0004,
+        0.004,
+        0.0084,
+        0.0165
+      ]
+    },
+    {
+      "dataset": "optdigits",
+      "perturbation": "missing_mcar",
+      "model": "Logistic Regression",
+      "clean_f1_mean": 0.9665,
+      "mean_perturbed_f1": 0.9588,
+      "mean_abs_drop": 0.0077,
+      "std_abs_drop_seeds": 0.0071,
+      "auc_deg": 0.0066,
+      "stability_std_drop": 0.007,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0027,
+        0.0036,
+        0.0067,
+        0.0178
+      ]
+    },
+    {
+      "dataset": "optdigits",
+      "perturbation": "missing_mcar",
+      "model": "Random Forest",
+      "clean_f1_mean": 0.981,
+      "mean_perturbed_f1": 0.97,
+      "mean_abs_drop": 0.011,
+      "std_abs_drop_seeds": 0.0063,
+      "auc_deg": 0.01,
+      "stability_std_drop": 0.0062,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0043,
+        0.0088,
+        0.0117,
+        0.0191
+      ]
+    },
+    {
+      "dataset": "optdigits",
+      "perturbation": "missing_mcar",
+      "model": "SVM (RBF)",
+      "clean_f1_mean": 0.9819,
+      "mean_perturbed_f1": 0.9747,
+      "mean_abs_drop": 0.0072,
+      "std_abs_drop_seeds": 0.0055,
+      "auc_deg": 0.0064,
+      "stability_std_drop": 0.0059,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0018,
+        0.0042,
+        0.0076,
+        0.0153
+      ]
+    },
+    {
+      "dataset": "optdigits",
+      "perturbation": "missing_mcar",
+      "model": "XGBoost",
+      "clean_f1_mean": 0.9739,
+      "mean_perturbed_f1": 0.9745,
+      "mean_abs_drop": -0.0006,
+      "std_abs_drop_seeds": 0.0045,
+      "auc_deg": -0.0005,
+      "stability_std_drop": 0.0018,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        -0.002,
+        -0.0024,
+        0.0006,
+        0.0013
+      ]
+    },
+    {
+      "dataset": "optdigits",
+      "perturbation": "outlier",
+      "model": "Decision Tree",
+      "clean_f1_mean": 0.8854,
+      "mean_perturbed_f1": 0.8486,
+      "mean_abs_drop": 0.0368,
+      "std_abs_drop_seeds": 0.0329,
+      "auc_deg": 0.0334,
+      "stability_std_drop": 0.0354,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0014,
+        0.0187,
+        0.0439,
+        0.0831
+      ]
+    },
+    {
+      "dataset": "optdigits",
+      "perturbation": "outlier",
+      "model": "KNN",
+      "clean_f1_mean": 0.9771,
+      "mean_perturbed_f1": 0.6498,
+      "mean_abs_drop": 0.3273,
+      "std_abs_drop_seeds": 0.192,
+      "auc_deg": 0.3095,
+      "stability_std_drop": 0.2082,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0818,
+        0.2436,
+        0.4262,
+        0.5574
+      ]
+    },
+    {
+      "dataset": "optdigits",
+      "perturbation": "outlier",
+      "model": "Logistic Regression",
+      "clean_f1_mean": 0.9665,
+      "mean_perturbed_f1": 0.9196,
+      "mean_abs_drop": 0.0469,
+      "std_abs_drop_seeds": 0.0205,
+      "auc_deg": 0.0433,
+      "stability_std_drop": 0.0221,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0242,
+        0.0346,
+        0.055,
+        0.074
+      ]
+    },
+    {
+      "dataset": "optdigits",
+      "perturbation": "outlier",
+      "model": "Random Forest",
+      "clean_f1_mean": 0.981,
+      "mean_perturbed_f1": 0.9633,
+      "mean_abs_drop": 0.0177,
+      "std_abs_drop_seeds": 0.0117,
+      "auc_deg": 0.0161,
+      "stability_std_drop": 0.0125,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0061,
+        0.0094,
+        0.0215,
+        0.0336
+      ]
+    },
+    {
+      "dataset": "optdigits",
+      "perturbation": "outlier",
+      "model": "SVM (RBF)",
+      "clean_f1_mean": 0.9819,
+      "mean_perturbed_f1": 0.913,
+      "mean_abs_drop": 0.0689,
+      "std_abs_drop_seeds": 0.0492,
+      "auc_deg": 0.0627,
+      "stability_std_drop": 0.0511,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0186,
+        0.0415,
+        0.08,
+        0.1355
+      ]
+    },
+    {
+      "dataset": "optdigits",
+      "perturbation": "outlier",
+      "model": "XGBoost",
+      "clean_f1_mean": 0.9739,
+      "mean_perturbed_f1": 0.9676,
+      "mean_abs_drop": 0.0062,
+      "std_abs_drop_seeds": 0.0074,
+      "auc_deg": 0.0054,
+      "stability_std_drop": 0.0069,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0002,
+        0.0025,
+        0.0064,
+        0.0158
+      ]
+    },
+    {
+      "dataset": "sonar",
+      "perturbation": "feature_noise",
+      "model": "Decision Tree",
+      "clean_f1_mean": 0.6938,
+      "mean_perturbed_f1": 0.7121,
+      "mean_abs_drop": -0.0183,
+      "std_abs_drop_seeds": 0.0426,
+      "auc_deg": -0.0156,
+      "stability_std_drop": 0.0127,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        -0.0248,
+        -0.0323,
+        -0.0042,
+        -0.0117
+      ]
+    },
+    {
+      "dataset": "sonar",
+      "perturbation": "feature_noise",
+      "model": "KNN",
+      "clean_f1_mean": 0.7549,
+      "mean_perturbed_f1": 0.766,
+      "mean_abs_drop": -0.0111,
+      "std_abs_drop_seeds": 0.0462,
+      "auc_deg": -0.0077,
+      "stability_std_drop": 0.0107,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        -0.0158,
+        -0.0108,
+        0.0035,
+        -0.0215
+      ]
+    },
+    {
+      "dataset": "sonar",
+      "perturbation": "feature_noise",
+      "model": "Logistic Regression",
+      "clean_f1_mean": 0.7665,
+      "mean_perturbed_f1": 0.7556,
+      "mean_abs_drop": 0.0108,
+      "std_abs_drop_seeds": 0.0608,
+      "auc_deg": 0.0159,
+      "stability_std_drop": 0.0257,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        -0.0153,
+        0.0256,
+        0.039,
+        -0.006
+      ]
+    },
+    {
+      "dataset": "sonar",
+      "perturbation": "feature_noise",
+      "model": "Random Forest",
+      "clean_f1_mean": 0.7994,
+      "mean_perturbed_f1": 0.8096,
+      "mean_abs_drop": -0.0102,
+      "std_abs_drop_seeds": 0.034,
+      "auc_deg": -0.011,
+      "stability_std_drop": 0.013,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.008,
+        -0.0228,
+        -0.0138,
+        -0.0123
+      ]
+    },
+    {
+      "dataset": "sonar",
+      "perturbation": "feature_noise",
+      "model": "SVM (RBF)",
+      "clean_f1_mean": 0.8181,
+      "mean_perturbed_f1": 0.8138,
+      "mean_abs_drop": 0.0043,
+      "std_abs_drop_seeds": 0.0307,
+      "auc_deg": 0.0017,
+      "stability_std_drop": 0.0207,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        -0.0107,
+        -0.0005,
+        -0.0065,
+        0.0348
+      ]
+    },
+    {
+      "dataset": "sonar",
+      "perturbation": "feature_noise",
+      "model": "XGBoost",
+      "clean_f1_mean": 0.8139,
+      "mean_perturbed_f1": 0.8064,
+      "mean_abs_drop": 0.0075,
+      "std_abs_drop_seeds": 0.0406,
+      "auc_deg": 0.0049,
+      "stability_std_drop": 0.0116,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0058,
+        0.0005,
+        -0.0007,
+        0.0244
+      ]
+    },
+    {
+      "dataset": "sonar",
+      "perturbation": "label_noise",
+      "model": "Decision Tree",
+      "clean_f1_mean": 0.6938,
+      "mean_perturbed_f1": 0.6644,
+      "mean_abs_drop": 0.0294,
+      "std_abs_drop_seeds": 0.0649,
+      "auc_deg": 0.0218,
+      "stability_std_drop": 0.0371,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2
+      ],
+      "drop_by_severity": [
+        0.0198,
+        -0.0019,
+        0.0705
+      ]
+    },
+    {
+      "dataset": "sonar",
+      "perturbation": "label_noise",
+      "model": "KNN",
+      "clean_f1_mean": 0.7549,
+      "mean_perturbed_f1": 0.7179,
+      "mean_abs_drop": 0.037,
+      "std_abs_drop_seeds": 0.0718,
+      "auc_deg": 0.0302,
+      "stability_std_drop": 0.0412,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2
+      ],
+      "drop_by_severity": [
+        0.0072,
+        0.0197,
+        0.084
+      ]
+    },
+    {
+      "dataset": "sonar",
+      "perturbation": "label_noise",
+      "model": "Logistic Regression",
+      "clean_f1_mean": 0.7665,
+      "mean_perturbed_f1": 0.6941,
+      "mean_abs_drop": 0.0724,
+      "std_abs_drop_seeds": 0.0864,
+      "auc_deg": 0.0628,
+      "stability_std_drop": 0.0756,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2
+      ],
+      "drop_by_severity": [
+        -0.0012,
+        0.0685,
+        0.1499
+      ]
+    },
+    {
+      "dataset": "sonar",
+      "perturbation": "label_noise",
+      "model": "Random Forest",
+      "clean_f1_mean": 0.7994,
+      "mean_perturbed_f1": 0.7785,
+      "mean_abs_drop": 0.0209,
+      "std_abs_drop_seeds": 0.0688,
+      "auc_deg": 0.0148,
+      "stability_std_drop": 0.0498,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2
+      ],
+      "drop_by_severity": [
+        -0.0083,
+        -0.0074,
+        0.0785
+      ]
+    },
+    {
+      "dataset": "sonar",
+      "perturbation": "label_noise",
+      "model": "SVM (RBF)",
+      "clean_f1_mean": 0.8181,
+      "mean_perturbed_f1": 0.7845,
+      "mean_abs_drop": 0.0336,
+      "std_abs_drop_seeds": 0.0736,
+      "auc_deg": 0.0314,
+      "stability_std_drop": 0.0362,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2
+      ],
+      "drop_by_severity": [
+        -0.008,
+        0.0502,
+        0.0585
+      ]
+    },
+    {
+      "dataset": "sonar",
+      "perturbation": "label_noise",
+      "model": "XGBoost",
+      "clean_f1_mean": 0.8139,
+      "mean_perturbed_f1": 0.7764,
+      "mean_abs_drop": 0.0374,
+      "std_abs_drop_seeds": 0.0891,
+      "auc_deg": 0.0305,
+      "stability_std_drop": 0.0489,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2
+      ],
+      "drop_by_severity": [
+        -0.0002,
+        0.0197,
+        0.0928
+      ]
+    },
+    {
+      "dataset": "sonar",
+      "perturbation": "missing_mcar",
+      "model": "Decision Tree",
+      "clean_f1_mean": 0.6938,
+      "mean_perturbed_f1": 0.7097,
+      "mean_abs_drop": -0.0159,
+      "std_abs_drop_seeds": 0.0726,
+      "auc_deg": -0.0167,
+      "stability_std_drop": 0.0248,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        -0.024,
+        -0.0417,
+        -0.0155,
+        0.0175
+      ]
+    },
+    {
+      "dataset": "sonar",
+      "perturbation": "missing_mcar",
+      "model": "KNN",
+      "clean_f1_mean": 0.7549,
+      "mean_perturbed_f1": 0.7621,
+      "mean_abs_drop": -0.0072,
+      "std_abs_drop_seeds": 0.0448,
+      "auc_deg": -0.0084,
+      "stability_std_drop": 0.0176,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0155,
+        -0.002,
+        -0.0207,
+        -0.0217
+      ]
+    },
+    {
+      "dataset": "sonar",
+      "perturbation": "missing_mcar",
+      "model": "Logistic Regression",
+      "clean_f1_mean": 0.7665,
+      "mean_perturbed_f1": 0.7709,
+      "mean_abs_drop": -0.0044,
+      "std_abs_drop_seeds": 0.0534,
+      "auc_deg": -0.0005,
+      "stability_std_drop": 0.0287,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        -0.0103,
+        -0.0366,
+        0.0329,
+        -0.0036
+      ]
+    },
+    {
+      "dataset": "sonar",
+      "perturbation": "missing_mcar",
+      "model": "Random Forest",
+      "clean_f1_mean": 0.7994,
+      "mean_perturbed_f1": 0.7962,
+      "mean_abs_drop": 0.0032,
+      "std_abs_drop_seeds": 0.0391,
+      "auc_deg": 0.003,
+      "stability_std_drop": 0.0153,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        -0.0164,
+        0.005,
+        0.0031,
+        0.021
+      ]
+    },
+    {
+      "dataset": "sonar",
+      "perturbation": "missing_mcar",
+      "model": "SVM (RBF)",
+      "clean_f1_mean": 0.8181,
+      "mean_perturbed_f1": 0.8074,
+      "mean_abs_drop": 0.0107,
+      "std_abs_drop_seeds": 0.0326,
+      "auc_deg": 0.0072,
+      "stability_std_drop": 0.0147,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0145,
+        -0.004,
+        0.0027,
+        0.0295
+      ]
+    },
+    {
+      "dataset": "sonar",
+      "perturbation": "missing_mcar",
+      "model": "XGBoost",
+      "clean_f1_mean": 0.8139,
+      "mean_perturbed_f1": 0.8004,
+      "mean_abs_drop": 0.0135,
+      "std_abs_drop_seeds": 0.0569,
+      "auc_deg": 0.0116,
+      "stability_std_drop": 0.0181,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        -0.0065,
+        0.0245,
+        0.0035,
+        0.0324
+      ]
+    },
+    {
+      "dataset": "sonar",
+      "perturbation": "outlier",
+      "model": "Decision Tree",
+      "clean_f1_mean": 0.6938,
+      "mean_perturbed_f1": 0.7123,
+      "mean_abs_drop": -0.0185,
+      "std_abs_drop_seeds": 0.0681,
+      "auc_deg": -0.0203,
+      "stability_std_drop": 0.0417,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        -0.058,
+        -0.0104,
+        -0.0423,
+        0.0365
+      ]
+    },
+    {
+      "dataset": "sonar",
+      "perturbation": "outlier",
+      "model": "KNN",
+      "clean_f1_mean": 0.7549,
+      "mean_perturbed_f1": 0.5803,
+      "mean_abs_drop": 0.1746,
+      "std_abs_drop_seeds": 0.0989,
+      "auc_deg": 0.1633,
+      "stability_std_drop": 0.0568,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.1277,
+        0.1232,
+        0.2201,
+        0.2274
+      ]
+    },
+    {
+      "dataset": "sonar",
+      "perturbation": "outlier",
+      "model": "Logistic Regression",
+      "clean_f1_mean": 0.7665,
+      "mean_perturbed_f1": 0.6527,
+      "mean_abs_drop": 0.1138,
+      "std_abs_drop_seeds": 0.0827,
+      "auc_deg": 0.108,
+      "stability_std_drop": 0.0503,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0462,
+        0.1074,
+        0.1395,
+        0.1621
+      ]
+    },
+    {
+      "dataset": "sonar",
+      "perturbation": "outlier",
+      "model": "Random Forest",
+      "clean_f1_mean": 0.7994,
+      "mean_perturbed_f1": 0.7856,
+      "mean_abs_drop": 0.0138,
+      "std_abs_drop_seeds": 0.0276,
+      "auc_deg": 0.0127,
+      "stability_std_drop": 0.0083,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0035,
+        0.0136,
+        0.0144,
+        0.0237
+      ]
+    },
+    {
+      "dataset": "sonar",
+      "perturbation": "outlier",
+      "model": "SVM (RBF)",
+      "clean_f1_mean": 0.8181,
+      "mean_perturbed_f1": 0.6811,
+      "mean_abs_drop": 0.1369,
+      "std_abs_drop_seeds": 0.1045,
+      "auc_deg": 0.13,
+      "stability_std_drop": 0.0694,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0564,
+        0.1035,
+        0.1805,
+        0.2072
+      ]
+    },
+    {
+      "dataset": "sonar",
+      "perturbation": "outlier",
+      "model": "XGBoost",
+      "clean_f1_mean": 0.8139,
+      "mean_perturbed_f1": 0.806,
+      "mean_abs_drop": 0.0078,
+      "std_abs_drop_seeds": 0.0463,
+      "auc_deg": 0.0069,
+      "stability_std_drop": 0.0124,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        -0.007,
+        0.0105,
+        0.0049,
+        0.0228
+      ]
+    },
+    {
+      "dataset": "wine-quality",
+      "perturbation": "feature_noise",
+      "model": "Decision Tree",
+      "clean_f1_mean": 0.3048,
+      "mean_perturbed_f1": 0.2798,
+      "mean_abs_drop": 0.025,
+      "std_abs_drop_seeds": 0.0416,
+      "auc_deg": 0.022,
+      "stability_std_drop": 0.02,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0282,
+        -0.0038,
+        0.0337,
+        0.0419
+      ]
+    },
+    {
+      "dataset": "wine-quality",
+      "perturbation": "feature_noise",
+      "model": "KNN",
+      "clean_f1_mean": 0.2767,
+      "mean_perturbed_f1": 0.263,
+      "mean_abs_drop": 0.0138,
+      "std_abs_drop_seeds": 0.0161,
+      "auc_deg": 0.0131,
+      "stability_std_drop": 0.0107,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        -0.0003,
+        0.0131,
+        0.0167,
+        0.0255
+      ]
+    },
+    {
+      "dataset": "wine-quality",
+      "perturbation": "feature_noise",
+      "model": "Logistic Regression",
+      "clean_f1_mean": 0.2842,
+      "mean_perturbed_f1": 0.2741,
+      "mean_abs_drop": 0.0101,
+      "std_abs_drop_seeds": 0.0471,
+      "auc_deg": 0.0126,
+      "stability_std_drop": 0.0158,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0006,
+        0.0033,
+        0.0338,
+        0.0028
+      ]
+    },
+    {
+      "dataset": "wine-quality",
+      "perturbation": "feature_noise",
+      "model": "Random Forest",
+      "clean_f1_mean": 0.3178,
+      "mean_perturbed_f1": 0.3,
+      "mean_abs_drop": 0.0178,
+      "std_abs_drop_seeds": 0.0208,
+      "auc_deg": 0.0155,
+      "stability_std_drop": 0.0078,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.015,
+        0.0116,
+        0.0156,
+        0.0292
+      ]
+    },
+    {
+      "dataset": "wine-quality",
+      "perturbation": "feature_noise",
+      "model": "SVM (RBF)",
+      "clean_f1_mean": 0.2701,
+      "mean_perturbed_f1": 0.2613,
+      "mean_abs_drop": 0.0088,
+      "std_abs_drop_seeds": 0.0101,
+      "auc_deg": 0.0089,
+      "stability_std_drop": 0.0042,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0031,
+        0.0095,
+        0.0133,
+        0.0093
+      ]
+    },
+    {
+      "dataset": "wine-quality",
+      "perturbation": "feature_noise",
+      "model": "XGBoost",
+      "clean_f1_mean": 0.307,
+      "mean_perturbed_f1": 0.3018,
+      "mean_abs_drop": 0.0052,
+      "std_abs_drop_seeds": 0.0132,
+      "auc_deg": 0.0051,
+      "stability_std_drop": 0.0051,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0024,
+        -0.0006,
+        0.0102,
+        0.0087
+      ]
+    },
+    {
+      "dataset": "wine-quality",
+      "perturbation": "label_noise",
+      "model": "Decision Tree",
+      "clean_f1_mean": 0.3048,
+      "mean_perturbed_f1": 0.2835,
+      "mean_abs_drop": 0.0213,
+      "std_abs_drop_seeds": 0.0318,
+      "auc_deg": 0.0181,
+      "stability_std_drop": 0.0158,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2
+      ],
+      "drop_by_severity": [
+        0.0083,
+        0.0169,
+        0.0389
+      ]
+    },
+    {
+      "dataset": "wine-quality",
+      "perturbation": "label_noise",
+      "model": "KNN",
+      "clean_f1_mean": 0.2767,
+      "mean_perturbed_f1": 0.2711,
+      "mean_abs_drop": 0.0056,
+      "std_abs_drop_seeds": 0.015,
+      "auc_deg": 0.0044,
+      "stability_std_drop": 0.0051,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2
+      ],
+      "drop_by_severity": [
+        0.0114,
+        0.0016,
+        0.0037
+      ]
+    },
+    {
+      "dataset": "wine-quality",
+      "perturbation": "label_noise",
+      "model": "Logistic Regression",
+      "clean_f1_mean": 0.2842,
+      "mean_perturbed_f1": 0.2574,
+      "mean_abs_drop": 0.0268,
+      "std_abs_drop_seeds": 0.0512,
+      "auc_deg": 0.0242,
+      "stability_std_drop": 0.0052,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2
+      ],
+      "drop_by_severity": [
+        0.0223,
+        0.0325,
+        0.0255
+      ]
+    },
+    {
+      "dataset": "wine-quality",
+      "perturbation": "label_noise",
+      "model": "Random Forest",
+      "clean_f1_mean": 0.3178,
+      "mean_perturbed_f1": 0.2989,
+      "mean_abs_drop": 0.0189,
+      "std_abs_drop_seeds": 0.0234,
+      "auc_deg": 0.0167,
+      "stability_std_drop": 0.009,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2
+      ],
+      "drop_by_severity": [
+        0.0093,
+        0.0204,
+        0.0271
+      ]
+    },
+    {
+      "dataset": "wine-quality",
+      "perturbation": "label_noise",
+      "model": "SVM (RBF)",
+      "clean_f1_mean": 0.2701,
+      "mean_perturbed_f1": 0.2722,
+      "mean_abs_drop": -0.0021,
+      "std_abs_drop_seeds": 0.0088,
+      "auc_deg": -0.0022,
+      "stability_std_drop": 0.0054,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2
+      ],
+      "drop_by_severity": [
+        -0.0053,
+        -0.0051,
+        0.0041
+      ]
+    },
+    {
+      "dataset": "wine-quality",
+      "perturbation": "label_noise",
+      "model": "XGBoost",
+      "clean_f1_mean": 0.307,
+      "mean_perturbed_f1": 0.2995,
+      "mean_abs_drop": 0.0075,
+      "std_abs_drop_seeds": 0.0174,
+      "auc_deg": 0.0066,
+      "stability_std_drop": 0.0097,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2
+      ],
+      "drop_by_severity": [
+        -0.0024,
+        0.0078,
+        0.017
+      ]
+    },
+    {
+      "dataset": "wine-quality",
+      "perturbation": "missing_mcar",
+      "model": "Decision Tree",
+      "clean_f1_mean": 0.3048,
+      "mean_perturbed_f1": 0.2881,
+      "mean_abs_drop": 0.0167,
+      "std_abs_drop_seeds": 0.0429,
+      "auc_deg": 0.0124,
+      "stability_std_drop": 0.0131,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0209,
+        0.0137,
+        0.0005,
+        0.0318
+      ]
+    },
+    {
+      "dataset": "wine-quality",
+      "perturbation": "missing_mcar",
+      "model": "KNN",
+      "clean_f1_mean": 0.2767,
+      "mean_perturbed_f1": 0.2714,
+      "mean_abs_drop": 0.0053,
+      "std_abs_drop_seeds": 0.0227,
+      "auc_deg": 0.0073,
+      "stability_std_drop": 0.0102,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        -0.0008,
+        0.0066,
+        0.0191,
+        -0.0036
+      ]
+    },
+    {
+      "dataset": "wine-quality",
+      "perturbation": "missing_mcar",
+      "model": "Logistic Regression",
+      "clean_f1_mean": 0.2842,
+      "mean_perturbed_f1": 0.2888,
+      "mean_abs_drop": -0.0046,
+      "std_abs_drop_seeds": 0.0527,
+      "auc_deg": -0.0114,
+      "stability_std_drop": 0.0328,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0253,
+        0.0026,
+        -0.0514,
+        0.005
+      ]
+    },
+    {
+      "dataset": "wine-quality",
+      "perturbation": "missing_mcar",
+      "model": "Random Forest",
+      "clean_f1_mean": 0.3178,
+      "mean_perturbed_f1": 0.3002,
+      "mean_abs_drop": 0.0176,
+      "std_abs_drop_seeds": 0.0205,
+      "auc_deg": 0.0164,
+      "stability_std_drop": 0.0134,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0045,
+        0.0089,
+        0.0236,
+        0.0335
+      ]
+    },
+    {
+      "dataset": "wine-quality",
+      "perturbation": "missing_mcar",
+      "model": "SVM (RBF)",
+      "clean_f1_mean": 0.2701,
+      "mean_perturbed_f1": 0.2663,
+      "mean_abs_drop": 0.0037,
+      "std_abs_drop_seeds": 0.0102,
+      "auc_deg": 0.0042,
+      "stability_std_drop": 0.0048,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        -0.0032,
+        0.0049,
+        0.0081,
+        0.0052
+      ]
+    },
+    {
+      "dataset": "wine-quality",
+      "perturbation": "missing_mcar",
+      "model": "XGBoost",
+      "clean_f1_mean": 0.307,
+      "mean_perturbed_f1": 0.3072,
+      "mean_abs_drop": -0.0002,
+      "std_abs_drop_seeds": 0.0288,
+      "auc_deg": -0.0004,
+      "stability_std_drop": 0.0174,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        -0.0216,
+        0.0054,
+        -0.0044,
+        0.0197
+      ]
+    },
+    {
+      "dataset": "wine-quality",
+      "perturbation": "outlier",
+      "model": "Decision Tree",
+      "clean_f1_mean": 0.3048,
+      "mean_perturbed_f1": 0.2739,
+      "mean_abs_drop": 0.0309,
+      "std_abs_drop_seeds": 0.0331,
+      "auc_deg": 0.0287,
+      "stability_std_drop": 0.0118,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0244,
+        0.0177,
+        0.0395,
+        0.0422
+      ]
+    },
+    {
+      "dataset": "wine-quality",
+      "perturbation": "outlier",
+      "model": "KNN",
+      "clean_f1_mean": 0.2767,
+      "mean_perturbed_f1": 0.2339,
+      "mean_abs_drop": 0.0429,
+      "std_abs_drop_seeds": 0.0447,
+      "auc_deg": 0.036,
+      "stability_std_drop": 0.04,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0177,
+        0.016,
+        0.0366,
+        0.1012
+      ]
+    },
+    {
+      "dataset": "wine-quality",
+      "perturbation": "outlier",
+      "model": "Logistic Regression",
+      "clean_f1_mean": 0.2842,
+      "mean_perturbed_f1": 0.2067,
+      "mean_abs_drop": 0.0775,
+      "std_abs_drop_seeds": 0.0476,
+      "auc_deg": 0.0714,
+      "stability_std_drop": 0.0097,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0669,
+        0.0725,
+        0.0823,
+        0.0884
+      ]
+    },
+    {
+      "dataset": "wine-quality",
+      "perturbation": "outlier",
+      "model": "Random Forest",
+      "clean_f1_mean": 0.3178,
+      "mean_perturbed_f1": 0.286,
+      "mean_abs_drop": 0.0318,
+      "std_abs_drop_seeds": 0.0266,
+      "auc_deg": 0.0295,
+      "stability_std_drop": 0.0196,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0119,
+        0.0203,
+        0.0396,
+        0.0555
+      ]
+    },
+    {
+      "dataset": "wine-quality",
+      "perturbation": "outlier",
+      "model": "SVM (RBF)",
+      "clean_f1_mean": 0.2701,
+      "mean_perturbed_f1": 0.2085,
+      "mean_abs_drop": 0.0616,
+      "std_abs_drop_seeds": 0.0276,
+      "auc_deg": 0.0559,
+      "stability_std_drop": 0.0247,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        0.0381,
+        0.049,
+        0.0643,
+        0.095
+      ]
+    },
+    {
+      "dataset": "wine-quality",
+      "perturbation": "outlier",
+      "model": "XGBoost",
+      "clean_f1_mean": 0.307,
+      "mean_perturbed_f1": 0.2993,
+      "mean_abs_drop": 0.0077,
+      "std_abs_drop_seeds": 0.0189,
+      "auc_deg": 0.0067,
+      "stability_std_drop": 0.0114,
+      "rel_drop_flagged": false,
+      "severities_evaluated": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "drop_by_severity": [
+        -0.0055,
+        0.0129,
+        0.0029,
+        0.0206
+      ]
+    }
+  ],
+  "friedman_by_perturbation": {
+    "feature_noise": {
+      "statistic": 53.9273,
+      "p_value": 2.1691880757234966e-10,
+      "degrees_of_freedom": 5,
+      "n_blocks": 24,
+      "n_models": 6,
+      "significant": true,
+      "mean_ranks": {
+        "Decision Tree": 4.46,
+        "KNN": 4.15,
+        "Logistic Regression": 5.08,
+        "Random Forest": 2.33,
+        "SVM (RBF)": 3.04,
+        "XGBoost": 1.94
+      },
+      "best_model": "XGBoost",
+      "worst_model": "Logistic Regression",
+      "interpretation": "Statistically significant model performance difference under feature_noise (Q=53.93, p=2.1692e-10, N=24 blocks, K=6 models). Best overall algorithm is XGBoost (mean rank 1.94); most fragile algorithm is Logistic Regression (mean rank 5.08).",
+      "pairwise_post_hoc": [
+        {
+          "model_1": "Decision Tree",
+          "model_2": "KNN",
+          "p_value_raw": 0.74693,
+          "p_value_holm": 0.74693,
+          "significant": false
+        },
+        {
+          "model_1": "Decision Tree",
+          "model_2": "Logistic Regression",
+          "p_value_raw": 0.62309,
+          "p_value_holm": 1.0,
+          "significant": false
+        },
+        {
+          "model_1": "Decision Tree",
+          "model_2": "Random Forest",
+          "p_value_raw": 0.0,
+          "p_value_holm": 1e-05,
+          "significant": true
+        },
+        {
+          "model_1": "Decision Tree",
+          "model_2": "SVM (RBF)",
+          "p_value_raw": 0.56459,
+          "p_value_holm": 1.0,
+          "significant": false
+        },
+        {
+          "model_1": "Decision Tree",
+          "model_2": "XGBoost",
+          "p_value_raw": 0.0,
+          "p_value_holm": 0.0,
+          "significant": true
+        },
+        {
+          "model_1": "KNN",
+          "model_2": "Logistic Regression",
+          "p_value_raw": 0.12803,
+          "p_value_holm": 0.64014,
+          "significant": false
+        },
+        {
+          "model_1": "KNN",
+          "model_2": "Random Forest",
+          "p_value_raw": 3e-05,
+          "p_value_holm": 0.00033,
+          "significant": true
+        },
+        {
+          "model_1": "KNN",
+          "model_2": "SVM (RBF)",
+          "p_value_raw": 0.00037,
+          "p_value_holm": 0.00298,
+          "significant": true
+        },
+        {
+          "model_1": "KNN",
+          "model_2": "XGBoost",
+          "p_value_raw": 0.00014,
+          "p_value_holm": 0.00129,
+          "significant": true
+        },
+        {
+          "model_1": "Logistic Regression",
+          "model_2": "Random Forest",
+          "p_value_raw": 0.0,
+          "p_value_holm": 0.0,
+          "significant": true
+        },
+        {
+          "model_1": "Logistic Regression",
+          "model_2": "SVM (RBF)",
+          "p_value_raw": 8e-05,
+          "p_value_holm": 0.00076,
+          "significant": true
+        },
+        {
+          "model_1": "Logistic Regression",
+          "model_2": "XGBoost",
+          "p_value_raw": 0.0,
+          "p_value_holm": 0.0,
+          "significant": true
+        },
+        {
+          "model_1": "Random Forest",
+          "model_2": "SVM (RBF)",
+          "p_value_raw": 0.0126,
+          "p_value_holm": 0.08823,
+          "significant": false
+        },
+        {
+          "model_1": "Random Forest",
+          "model_2": "XGBoost",
+          "p_value_raw": 0.22919,
+          "p_value_holm": 0.91676,
+          "significant": false
+        },
+        {
+          "model_1": "SVM (RBF)",
+          "model_2": "XGBoost",
+          "p_value_raw": 0.01641,
+          "p_value_holm": 0.09844,
+          "significant": false
+        }
+      ]
+    },
+    "label_noise": {
+      "statistic": 56.1681,
+      "p_value": 7.504078966784067e-11,
+      "degrees_of_freedom": 5,
+      "n_blocks": 24,
+      "n_models": 6,
+      "significant": true,
+      "mean_ranks": {
+        "Decision Tree": 4.96,
+        "KNN": 4.33,
+        "Logistic Regression": 4.67,
+        "Random Forest": 2.29,
+        "SVM (RBF)": 2.31,
+        "XGBoost": 2.44
+      },
+      "best_model": "Random Forest",
+      "worst_model": "Decision Tree",
+      "interpretation": "Statistically significant model performance difference under label_noise (Q=56.17, p=7.5041e-11, N=24 blocks, K=6 models). Best overall algorithm is Random Forest (mean rank 2.29); most fragile algorithm is Decision Tree (mean rank 4.96).",
+      "pairwise_post_hoc": [
+        {
+          "model_1": "Decision Tree",
+          "model_2": "KNN",
+          "p_value_raw": 0.45587,
+          "p_value_holm": 0.45587,
+          "significant": false
+        },
+        {
+          "model_1": "Decision Tree",
+          "model_2": "Logistic Regression",
+          "p_value_raw": 0.35963,
+          "p_value_holm": 1.0,
+          "significant": false
+        },
+        {
+          "model_1": "Decision Tree",
+          "model_2": "Random Forest",
+          "p_value_raw": 0.0,
+          "p_value_holm": 0.0,
+          "significant": true
+        },
+        {
+          "model_1": "Decision Tree",
+          "model_2": "SVM (RBF)",
+          "p_value_raw": 0.02693,
+          "p_value_holm": 0.18849,
+          "significant": false
+        },
+        {
+          "model_1": "Decision Tree",
+          "model_2": "XGBoost",
+          "p_value_raw": 0.0,
+          "p_value_holm": 0.0,
+          "significant": true
+        },
+        {
+          "model_1": "KNN",
+          "model_2": "Logistic Regression",
+          "p_value_raw": 0.39025,
+          "p_value_holm": 1.0,
+          "significant": false
+        },
+        {
+          "model_1": "KNN",
+          "model_2": "Random Forest",
+          "p_value_raw": 4e-05,
+          "p_value_holm": 0.00044,
+          "significant": true
+        },
+        {
+          "model_1": "KNN",
+          "model_2": "SVM (RBF)",
+          "p_value_raw": 5e-05,
+          "p_value_holm": 0.00059,
+          "significant": true
+        },
+        {
+          "model_1": "KNN",
+          "model_2": "XGBoost",
+          "p_value_raw": 6e-05,
+          "p_value_holm": 0.00064,
+          "significant": true
+        },
+        {
+          "model_1": "Logistic Regression",
+          "model_2": "Random Forest",
+          "p_value_raw": 0.00018,
+          "p_value_holm": 0.00158,
+          "significant": true
+        },
+        {
+          "model_1": "Logistic Regression",
+          "model_2": "SVM (RBF)",
+          "p_value_raw": 0.0,
+          "p_value_holm": 2e-05,
+          "significant": true
+        },
+        {
+          "model_1": "Logistic Regression",
+          "model_2": "XGBoost",
+          "p_value_raw": 0.00037,
+          "p_value_holm": 0.00298,
+          "significant": true
+        },
+        {
+          "model_1": "Random Forest",
+          "model_2": "SVM (RBF)",
+          "p_value_raw": 0.39134,
+          "p_value_holm": 0.78268,
+          "significant": false
+        },
+        {
+          "model_1": "Random Forest",
+          "model_2": "XGBoost",
+          "p_value_raw": 0.26434,
+          "p_value_holm": 1.0,
+          "significant": false
+        },
+        {
+          "model_1": "SVM (RBF)",
+          "model_2": "XGBoost",
+          "p_value_raw": 0.30109,
+          "p_value_holm": 1.0,
+          "significant": false
+        }
+      ]
+    },
+    "missing_mcar": {
+      "statistic": 53.3682,
+      "p_value": 2.8259586071938905e-10,
+      "degrees_of_freedom": 5,
+      "n_blocks": 32,
+      "n_models": 6,
+      "significant": true,
+      "mean_ranks": {
+        "Decision Tree": 4.44,
+        "KNN": 3.94,
+        "Logistic Regression": 4.81,
+        "Random Forest": 2.62,
+        "SVM (RBF)": 3.11,
+        "XGBoost": 2.08
+      },
+      "best_model": "XGBoost",
+      "worst_model": "Logistic Regression",
+      "interpretation": "Statistically significant model performance difference under missing_mcar (Q=53.37, p=2.8260e-10, N=32 blocks, K=6 models). Best overall algorithm is XGBoost (mean rank 2.08); most fragile algorithm is Logistic Regression (mean rank 4.81).",
+      "pairwise_post_hoc": [
+        {
+          "model_1": "Decision Tree",
+          "model_2": "KNN",
+          "p_value_raw": 0.45647,
+          "p_value_holm": 1.0,
+          "significant": false
+        },
+        {
+          "model_1": "Decision Tree",
+          "model_2": "Logistic Regression",
+          "p_value_raw": 0.80337,
+          "p_value_holm": 0.80337,
+          "significant": false
+        },
+        {
+          "model_1": "Decision Tree",
+          "model_2": "Random Forest",
+          "p_value_raw": 0.0,
+          "p_value_holm": 3e-05,
+          "significant": true
+        },
+        {
+          "model_1": "Decision Tree",
+          "model_2": "SVM (RBF)",
+          "p_value_raw": 0.44471,
+          "p_value_holm": 1.0,
+          "significant": false
+        },
+        {
+          "model_1": "Decision Tree",
+          "model_2": "XGBoost",
+          "p_value_raw": 0.0,
+          "p_value_holm": 2e-05,
+          "significant": true
+        },
+        {
+          "model_1": "KNN",
+          "model_2": "Logistic Regression",
+          "p_value_raw": 0.73288,
+          "p_value_holm": 1.0,
+          "significant": false
+        },
+        {
+          "model_1": "KNN",
+          "model_2": "Random Forest",
+          "p_value_raw": 0.00016,
+          "p_value_holm": 0.00157,
+          "significant": true
+        },
+        {
+          "model_1": "KNN",
+          "model_2": "SVM (RBF)",
+          "p_value_raw": 0.00991,
+          "p_value_holm": 0.07928,
+          "significant": false
+        },
+        {
+          "model_1": "KNN",
+          "model_2": "XGBoost",
+          "p_value_raw": 6e-05,
+          "p_value_holm": 0.00066,
+          "significant": true
+        },
+        {
+          "model_1": "Logistic Regression",
+          "model_2": "Random Forest",
+          "p_value_raw": 0.00013,
+          "p_value_holm": 0.00147,
+          "significant": true
+        },
+        {
+          "model_1": "Logistic Regression",
+          "model_2": "SVM (RBF)",
+          "p_value_raw": 0.00026,
+          "p_value_holm": 0.00231,
+          "significant": true
+        },
+        {
+          "model_1": "Logistic Regression",
+          "model_2": "XGBoost",
+          "p_value_raw": 2e-05,
+          "p_value_holm": 0.00026,
+          "significant": true
+        },
+        {
+          "model_1": "Random Forest",
+          "model_2": "SVM (RBF)",
+          "p_value_raw": 0.22398,
+          "p_value_holm": 1.0,
+          "significant": false
+        },
+        {
+          "model_1": "Random Forest",
+          "model_2": "XGBoost",
+          "p_value_raw": 0.01251,
+          "p_value_holm": 0.08756,
+          "significant": false
+        },
+        {
+          "model_1": "SVM (RBF)",
+          "model_2": "XGBoost",
+          "p_value_raw": 0.05894,
+          "p_value_holm": 0.35365,
+          "significant": false
+        }
+      ]
+    },
+    "outlier": {
+      "statistic": 65.9524,
+      "p_value": 7.11030129730058e-13,
+      "degrees_of_freedom": 5,
+      "n_blocks": 24,
+      "n_models": 6,
+      "significant": true,
+      "mean_ranks": {
+        "Decision Tree": 3.5,
+        "KNN": 4.54,
+        "Logistic Regression": 4.83,
+        "Random Forest": 2.21,
+        "SVM (RBF)": 4.46,
+        "XGBoost": 1.46
+      },
+      "best_model": "XGBoost",
+      "worst_model": "Logistic Regression",
+      "interpretation": "Statistically significant model performance difference under outlier (Q=65.95, p=7.1103e-13, N=24 blocks, K=6 models). Best overall algorithm is XGBoost (mean rank 1.46); most fragile algorithm is Logistic Regression (mean rank 4.83).",
+      "pairwise_post_hoc": [
+        {
+          "model_1": "Decision Tree",
+          "model_2": "KNN",
+          "p_value_raw": 8e-05,
+          "p_value_holm": 0.00061,
+          "significant": true
+        },
+        {
+          "model_1": "Decision Tree",
+          "model_2": "Logistic Regression",
+          "p_value_raw": 0.00032,
+          "p_value_holm": 0.00226,
+          "significant": true
+        },
+        {
+          "model_1": "Decision Tree",
+          "model_2": "Random Forest",
+          "p_value_raw": 0.002,
+          "p_value_holm": 0.01201,
+          "significant": true
+        },
+        {
+          "model_1": "Decision Tree",
+          "model_2": "SVM (RBF)",
+          "p_value_raw": 0.01378,
+          "p_value_holm": 0.05512,
+          "significant": false
+        },
+        {
+          "model_1": "Decision Tree",
+          "model_2": "XGBoost",
+          "p_value_raw": 0.0,
+          "p_value_holm": 0.0,
+          "significant": true
+        },
+        {
+          "model_1": "KNN",
+          "model_2": "Logistic Regression",
+          "p_value_raw": 0.39025,
+          "p_value_holm": 0.78049,
+          "significant": false
+        },
+        {
+          "model_1": "KNN",
+          "model_2": "Random Forest",
+          "p_value_raw": 1e-05,
+          "p_value_holm": 5e-05,
+          "significant": true
+        },
+        {
+          "model_1": "KNN",
+          "model_2": "SVM (RBF)",
+          "p_value_raw": 0.34488,
+          "p_value_holm": 1.0,
+          "significant": false
+        },
+        {
+          "model_1": "KNN",
+          "model_2": "XGBoost",
+          "p_value_raw": 1e-05,
+          "p_value_holm": 5e-05,
+          "significant": true
+        },
+        {
+          "model_1": "Logistic Regression",
+          "model_2": "Random Forest",
+          "p_value_raw": 0.0,
+          "p_value_holm": 0.0,
+          "significant": true
+        },
+        {
+          "model_1": "Logistic Regression",
+          "model_2": "SVM (RBF)",
+          "p_value_raw": 0.43893,
+          "p_value_holm": 0.43893,
+          "significant": false
+        },
+        {
+          "model_1": "Logistic Regression",
+          "model_2": "XGBoost",
+          "p_value_raw": 0.0,
+          "p_value_holm": 0.0,
+          "significant": true
+        },
+        {
+          "model_1": "Random Forest",
+          "model_2": "SVM (RBF)",
+          "p_value_raw": 0.0,
+          "p_value_holm": 0.0,
+          "significant": true
+        },
+        {
+          "model_1": "Random Forest",
+          "model_2": "XGBoost",
+          "p_value_raw": 0.0039,
+          "p_value_holm": 0.0195,
+          "significant": true
+        },
+        {
+          "model_1": "SVM (RBF)",
+          "model_2": "XGBoost",
+          "p_value_raw": 0.0,
+          "p_value_holm": 0.0,
+          "significant": true
+        }
+      ]
+    }
+  },
+  "total_runs": 3120,
+  "updated_at": "2026-10-24T11:45:42.162906+00:00"
+}

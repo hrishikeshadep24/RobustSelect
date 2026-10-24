@@ -28,7 +28,7 @@ export function Sidebar({ phase1Locked }: SidebarProps) {
 
   const getPhaseStatus = (phase: Phase): Phase['status'] => {
     if (phase.id === 1) return phase1Locked ? 'done' : 'active'
-    if (phase.id === 2 && phase1Locked) return 'available'
+    if ((phase.id === 2 || phase.id === 3 || phase.id === 6) && phase1Locked) return 'available'
     return 'locked'
   }
 

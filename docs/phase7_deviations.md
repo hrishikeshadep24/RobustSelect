@@ -28,6 +28,7 @@ No test split performance metrics, scores, predictions, or evaluations from any 
 #### (d) SVM Cross-Validation Parameter Alignment
 - **Deviation**: In `evaluate_condition_on_test`, the 3-fold out-of-fold CV estimating $v_i$ for model weighting was initially called using `build_model_pipeline(m_name, ..., {})` which defaulted to `probability=True` for SVM, triggering internal Platt calibration (5-fold CV) within each outer fold of the 3-fold CV.
 - **Remediation / Verification**: Phase 6 code in `backend/app/services/phase6_ensemble.py` (line 349) established the protocol: `hp_cv = {"probability": False} if m_name == "SVM (RBF)" else {}`. Phase 7 was aligned with Phase 6 by passing `f_hp = {"probability": False}` for the discrete prediction fold. Empirical verification on 3 KB conditions (`wine-quality`, `glass`, `sonar`) confirmed that `probability=False` and `probability=True` yield 100% identical predictions and Macro-F1 scores ($0.2729$, $0.4509$, $0.6522$) while eliminating cubic training overhead.
+- **Dated Note (2026-10-24)**: `probability=True` and `probability=False` give identical discrete predictions (governed strictly by the decision-function sign), so the CV edit had no effect on methods or ensemble weighting outcomes.
 
 #### (e) Batching & Checkpoint Persistence
 - **Deviation**: Initial implementation called `Parallel(n_jobs=4)` across all 950 conditions in a single monolithic batch, persisting results to `test_runs.parquet` only after full completion. Any interruption caused complete loss of intermediate computation.
@@ -36,3 +37,32 @@ No test split performance metrics, scores, predictions, or evaluations from any 
 #### (f) `unseen_dataset_rows` Reporting Dictionary Key
 - **Deviation**: `format_phase7_report` omitted the key `"unseen_dataset_rows"` from its returned `evidence_summary` dictionary, causing checklist gate 31 (`len(ev7.get("unseen_dataset_rows", [])) == 2`) in `main.py` to evaluate to False despite unseen dataset evaluations having completed.
 - **Remediation**: Added `"unseen_dataset_rows": res.get("unseen_dataset_rows", [])` to `evidence_summary` in `format_phase7_report`.
+
+---
+
+### Methodological Limitations & Known Fragilities
+
+#### (g) SVM Probability Calibration Degradation (2026-10-24)
+- **Limitation**: In the Phase 6 validation probability calibration audit, SVM probability calibration via `CalibratedClassifierCV(SVC, method='sigmoid', cv=3)` exhibited severe performance degradation where calibrated Macro-F1 fell below 50% of the uncalibrated hard prediction Macro-F1 (`calibrated_f1 < 0.5 * hard_f1`) in 24 of 520 conditions across the 8 KB datasets (4.6% of conditions).
+- **Per-Dataset Breakdown**:
+  - `banknote`: 0 / 75 conditions (0.0%)
+  - `car-evaluation`: 1 / 35 conditions (2.9%)
+  - `churn`: 0 / 75 conditions (0.0%)
+  - `glass`: 1 / 75 conditions (1.3%)
+  - `mushroom`: 0 / 35 conditions (0.0%)
+  - `optdigits`: 0 / 75 conditions (0.0%)
+  - `sonar`: 21 / 75 conditions (28.0%)
+  - `wine-quality`: 1 / 75 conditions (1.3%)
+  - **Total**: 24 / 520 conditions (4.6%)
+- **Impact & Context**: The degradation is heavily concentrated in `sonar` (accounting for 21 of the 24 cases), a small-sample, high-dimensional dataset ($N=208$, $d=60$), where 3-fold sigmoid Platt scaling suffers from severe parameter estimation variance on small validation folds. The ensemble soft-voting mechanism in Method 2 and Method 5 is consequently dampened when combining SVM probabilities on `sonar` under high corruption.
+
+#### (h) Unauthorized Test Evaluation Run & Quarantine 2 (2026-10-24)
+- **Deviation**: An unauthorized test evaluation process (PID 7988, background task `c7715cef-b6c9-45a1-b90b-9aaaf57f7b11/task-600`) was launched at 2026-10-24T10:28:55Z (local 15:58:55) with command `python main.py --phase 7` following a user request to run Phase 7, and was subsequently cancelled/killed at 2026-10-24T11:19:55Z (local 16:49:55) upon user audit directives.
+- **Scope & Conditions Evaluated**: The run partially completed 820 of 950 conditions (520 / 520 KB main grid, 280 / 280 held-out severities, 20 / 75 letter conditions; adult was queued but 0 / 75 evaluated). A total of 50 partition reads were logged in `read_log.jsonl` by PID 7988 (10 datasets × 5 seeds: 42, 123, 456, 789, 1001), plus 2 test harness entries by PID 17900, totaling 52 entries.
+- **Metric Inspection Audit**: Verified across all session transcripts, background task logs, and scratch scripts that ZERO test metrics (F1 scores, accuracy, log loss, model predictions, or probabilities) were ever printed, viewed, or analyzed. Previous inspection commands were strictly restricted to checking row counts, dataset value counts, and condition metadata.
+- **Quarantine Action**: In accordance with the freeze recovery protocol, both files were moved (never deleted) to `results/phase7/quarantine_run2/` with SHA256 verification:
+  - `test_runs.parquet`: `8062b71e946a27c517809ea58fbffcb6d1ff9e2bec8320db58b01eb28b9276c7` (44,701 bytes, 820 rows)
+  - `read_log.jsonl`: `7e2781651427265fbbf1ed9cc3b69fbc40d17df171a9bf9843d0c28f8da84a20` (7,513 bytes, 52 lines)
+  - Confirmed `results/phase7/` contains zero test result or log files.
+
+

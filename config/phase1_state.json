@@ -1,8 +1,8 @@
 {
   "locked": true,
-  "config_version": "d6af53c1f04e",
-  "locked_at": "2026-10-23T08:51:21.828308+00:00",
-  "git_commit": null,
+  "config_version": "75ec55e233ee",
+  "locked_at": "2026-10-23T09:50:23.589912+00:00",
+  "git_commit": "417b7ea",
   "checklist": {
     "research_question_finalized": true,
     "literature_reviewed": true,
@@ -12,5 +12,7 @@
     "severities_metrics_defined": true,
     "protocol_defined": true,
     "config_locked": true
-  }
+  },
+  "unlock_reason": "Commit hash sync",
+  "unlock_at": "2026-10-23T08:53:00.386019+00:00"
 }

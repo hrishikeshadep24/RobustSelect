@@ -1,0 +1,558 @@
+{
+  "missing_mcar": {
+    "n_datasets": 8,
+    "datasets_used": [
+      "banknote",
+      "car-evaluation",
+      "churn",
+      "glass",
+      "mushroom",
+      "optdigits",
+      "sonar",
+      "wine-quality"
+    ],
+    "kendalls_w": 0.0701,
+    "kendalls_w_p_value": 0.7302,
+    "mean_pairwise_spearman": -0.0622,
+    "min_loo_rho": 0.8286,
+    "top2_fraction": {
+      "Logistic Regression": 0.375,
+      "KNN": 0.375,
+      "Decision Tree": 0.125,
+      "Random Forest": 0.5,
+      "SVM (RBF)": 0.25,
+      "XGBoost": 0.375
+    },
+    "full_profile_ranking": [
+      "Logistic Regression",
+      "XGBoost",
+      "KNN",
+      "Random Forest",
+      "Decision Tree",
+      "SVM (RBF)"
+    ],
+    "leave_one_out": [
+      {
+        "dropped_dataset": "banknote",
+        "ranking_order": [
+          "Logistic Regression",
+          "XGBoost",
+          "KNN",
+          "Random Forest",
+          "Decision Tree",
+          "SVM (RBF)"
+        ],
+        "spearman_rho_with_full": 1.0,
+        "ranking_changed": false
+      },
+      {
+        "dropped_dataset": "car-evaluation",
+        "ranking_order": [
+          "Logistic Regression",
+          "XGBoost",
+          "KNN",
+          "Random Forest",
+          "Decision Tree",
+          "SVM (RBF)"
+        ],
+        "spearman_rho_with_full": 1.0,
+        "ranking_changed": false
+      },
+      {
+        "dropped_dataset": "churn",
+        "ranking_order": [
+          "Logistic Regression",
+          "XGBoost",
+          "KNN",
+          "Random Forest",
+          "SVM (RBF)",
+          "Decision Tree"
+        ],
+        "spearman_rho_with_full": 0.9429,
+        "ranking_changed": true
+      },
+      {
+        "dropped_dataset": "glass",
+        "ranking_order": [
+          "Logistic Regression",
+          "XGBoost",
+          "KNN",
+          "SVM (RBF)",
+          "Random Forest",
+          "Decision Tree"
+        ],
+        "spearman_rho_with_full": 0.8286,
+        "ranking_changed": true
+      },
+      {
+        "dropped_dataset": "mushroom",
+        "ranking_order": [
+          "Logistic Regression",
+          "XGBoost",
+          "KNN",
+          "Random Forest",
+          "Decision Tree",
+          "SVM (RBF)"
+        ],
+        "spearman_rho_with_full": 1.0,
+        "ranking_changed": false
+      },
+      {
+        "dropped_dataset": "optdigits",
+        "ranking_order": [
+          "Logistic Regression",
+          "XGBoost",
+          "KNN",
+          "Random Forest",
+          "Decision Tree",
+          "SVM (RBF)"
+        ],
+        "spearman_rho_with_full": 1.0,
+        "ranking_changed": false
+      },
+      {
+        "dropped_dataset": "sonar",
+        "ranking_order": [
+          "Logistic Regression",
+          "XGBoost",
+          "KNN",
+          "Random Forest",
+          "SVM (RBF)",
+          "Decision Tree"
+        ],
+        "spearman_rho_with_full": 0.9429,
+        "ranking_changed": true
+      },
+      {
+        "dropped_dataset": "wine-quality",
+        "ranking_order": [
+          "Logistic Regression",
+          "Random Forest",
+          "XGBoost",
+          "KNN",
+          "Decision Tree",
+          "SVM (RBF)"
+        ],
+        "spearman_rho_with_full": 0.8286,
+        "ranking_changed": true
+      }
+    ],
+    "dataset_friedman": {
+      "n_blocks": 8,
+      "n_models": 6,
+      "degrees_of_freedom": 5,
+      "statistic": 2.8036,
+      "p_value": 0.7302,
+      "kendalls_w": 0.0701,
+      "significant": false,
+      "interpretation": "inferential dataset-level result (one block per dataset, mean degradation across seeds and severities)",
+      "p_value_raw": 0.7302,
+      "p_value_holm": 0.7302,
+      "status_raw": "Inconclusive",
+      "status_holm": "Inconclusive"
+    }
+  },
+  "feature_noise": {
+    "n_datasets": 6,
+    "datasets_used": [
+      "banknote",
+      "churn",
+      "glass",
+      "optdigits",
+      "sonar",
+      "wine-quality"
+    ],
+    "kendalls_w": 0.1905,
+    "kendalls_w_p_value": 0.335,
+    "mean_pairwise_spearman": 0.0286,
+    "min_loo_rho": 0.8286,
+    "top2_fraction": {
+      "Logistic Regression": 0.3333,
+      "KNN": 0.3333,
+      "Decision Tree": 0.1667,
+      "Random Forest": 0.5,
+      "SVM (RBF)": 0.1667,
+      "XGBoost": 0.5
+    },
+    "full_profile_ranking": [
+      "XGBoost",
+      "Random Forest",
+      "Logistic Regression",
+      "Decision Tree",
+      "SVM (RBF)",
+      "KNN"
+    ],
+    "leave_one_out": [
+      {
+        "dropped_dataset": "banknote",
+        "ranking_order": [
+          "XGBoost",
+          "Random Forest",
+          "Logistic Regression",
+          "Decision Tree",
+          "SVM (RBF)",
+          "KNN"
+        ],
+        "spearman_rho_with_full": 1.0,
+        "ranking_changed": false
+      },
+      {
+        "dropped_dataset": "churn",
+        "ranking_order": [
+          "XGBoost",
+          "Random Forest",
+          "SVM (RBF)",
+          "Logistic Regression",
+          "Decision Tree",
+          "KNN"
+        ],
+        "spearman_rho_with_full": 0.8286,
+        "ranking_changed": true
+      },
+      {
+        "dropped_dataset": "glass",
+        "ranking_order": [
+          "XGBoost",
+          "Random Forest",
+          "Logistic Regression",
+          "KNN",
+          "Decision Tree",
+          "SVM (RBF)"
+        ],
+        "spearman_rho_with_full": 0.8286,
+        "ranking_changed": true
+      },
+      {
+        "dropped_dataset": "optdigits",
+        "ranking_order": [
+          "XGBoost",
+          "Random Forest",
+          "Logistic Regression",
+          "Decision Tree",
+          "SVM (RBF)",
+          "KNN"
+        ],
+        "spearman_rho_with_full": 1.0,
+        "ranking_changed": false
+      },
+      {
+        "dropped_dataset": "sonar",
+        "ranking_order": [
+          "XGBoost",
+          "Random Forest",
+          "Logistic Regression",
+          "SVM (RBF)",
+          "Decision Tree",
+          "KNN"
+        ],
+        "spearman_rho_with_full": 0.9429,
+        "ranking_changed": true
+      },
+      {
+        "dropped_dataset": "wine-quality",
+        "ranking_order": [
+          "XGBoost",
+          "Random Forest",
+          "Decision Tree",
+          "Logistic Regression",
+          "KNN",
+          "SVM (RBF)"
+        ],
+        "spearman_rho_with_full": 0.8857,
+        "ranking_changed": true
+      }
+    ],
+    "dataset_friedman": {
+      "n_blocks": 6,
+      "n_models": 6,
+      "degrees_of_freedom": 5,
+      "statistic": 5.7143,
+      "p_value": 0.335,
+      "kendalls_w": 0.1905,
+      "significant": false,
+      "interpretation": "inferential dataset-level result (one block per dataset, mean degradation across seeds and severities)",
+      "p_value_raw": 0.335,
+      "p_value_holm": 0.67,
+      "status_raw": "Inconclusive",
+      "status_holm": "Inconclusive"
+    }
+  },
+  "outlier": {
+    "n_datasets": 6,
+    "datasets_used": [
+      "banknote",
+      "churn",
+      "glass",
+      "optdigits",
+      "sonar",
+      "wine-quality"
+    ],
+    "kendalls_w": 0.5206,
+    "kendalls_w_p_value": 0.008,
+    "mean_pairwise_spearman": 0.4248,
+    "min_loo_rho": 0.8286,
+    "top2_fraction": {
+      "Logistic Regression": 0.1667,
+      "KNN": 0.1667,
+      "Decision Tree": 0.3333,
+      "Random Forest": 0.6667,
+      "SVM (RBF)": 0.0,
+      "XGBoost": 0.6667
+    },
+    "full_profile_ranking": [
+      "XGBoost",
+      "Decision Tree",
+      "Random Forest",
+      "Logistic Regression",
+      "SVM (RBF)",
+      "KNN"
+    ],
+    "leave_one_out": [
+      {
+        "dropped_dataset": "banknote",
+        "ranking_order": [
+          "XGBoost",
+          "Decision Tree",
+          "Random Forest",
+          "Logistic Regression",
+          "SVM (RBF)",
+          "KNN"
+        ],
+        "spearman_rho_with_full": 1.0,
+        "ranking_changed": false
+      },
+      {
+        "dropped_dataset": "churn",
+        "ranking_order": [
+          "XGBoost",
+          "Random Forest",
+          "Decision Tree",
+          "SVM (RBF)",
+          "Logistic Regression",
+          "KNN"
+        ],
+        "spearman_rho_with_full": 0.8857,
+        "ranking_changed": true
+      },
+      {
+        "dropped_dataset": "glass",
+        "ranking_order": [
+          "XGBoost",
+          "Decision Tree",
+          "Random Forest",
+          "Logistic Regression",
+          "SVM (RBF)",
+          "KNN"
+        ],
+        "spearman_rho_with_full": 1.0,
+        "ranking_changed": false
+      },
+      {
+        "dropped_dataset": "optdigits",
+        "ranking_order": [
+          "XGBoost",
+          "Decision Tree",
+          "Random Forest",
+          "KNN",
+          "Logistic Regression",
+          "SVM (RBF)"
+        ],
+        "spearman_rho_with_full": 0.8286,
+        "ranking_changed": true
+      },
+      {
+        "dropped_dataset": "sonar",
+        "ranking_order": [
+          "XGBoost",
+          "Random Forest",
+          "Decision Tree",
+          "Logistic Regression",
+          "KNN",
+          "SVM (RBF)"
+        ],
+        "spearman_rho_with_full": 0.8857,
+        "ranking_changed": true
+      },
+      {
+        "dropped_dataset": "wine-quality",
+        "ranking_order": [
+          "XGBoost",
+          "Decision Tree",
+          "Random Forest",
+          "Logistic Regression",
+          "SVM (RBF)",
+          "KNN"
+        ],
+        "spearman_rho_with_full": 1.0,
+        "ranking_changed": false
+      }
+    ],
+    "dataset_friedman": {
+      "n_blocks": 6,
+      "n_models": 6,
+      "degrees_of_freedom": 5,
+      "statistic": 15.619,
+      "p_value": 0.008,
+      "kendalls_w": 0.5206,
+      "significant": true,
+      "interpretation": "inferential dataset-level result (one block per dataset, mean degradation across seeds and severities)",
+      "p_value_raw": 0.008,
+      "p_value_holm": 0.032,
+      "status_raw": "Strong",
+      "status_holm": "Weak"
+    }
+  },
+  "label_noise": {
+    "n_datasets": 8,
+    "datasets_used": [
+      "banknote",
+      "car-evaluation",
+      "churn",
+      "glass",
+      "mushroom",
+      "optdigits",
+      "sonar",
+      "wine-quality"
+    ],
+    "kendalls_w": 0.2714,
+    "kendalls_w_p_value": 0.0543,
+    "mean_pairwise_spearman": 0.1673,
+    "min_loo_rho": 0.7143,
+    "top2_fraction": {
+      "Logistic Regression": 0.5,
+      "KNN": 0.375,
+      "Decision Tree": 0.0,
+      "Random Forest": 0.25,
+      "SVM (RBF)": 0.75,
+      "XGBoost": 0.125
+    },
+    "full_profile_ranking": [
+      "Random Forest",
+      "SVM (RBF)",
+      "KNN",
+      "XGBoost",
+      "Logistic Regression",
+      "Decision Tree"
+    ],
+    "leave_one_out": [
+      {
+        "dropped_dataset": "banknote",
+        "ranking_order": [
+          "Random Forest",
+          "SVM (RBF)",
+          "KNN",
+          "XGBoost",
+          "Logistic Regression",
+          "Decision Tree"
+        ],
+        "spearman_rho_with_full": 1.0,
+        "ranking_changed": false
+      },
+      {
+        "dropped_dataset": "car-evaluation",
+        "ranking_order": [
+          "Random Forest",
+          "KNN",
+          "XGBoost",
+          "SVM (RBF)",
+          "Logistic Regression",
+          "Decision Tree"
+        ],
+        "spearman_rho_with_full": 0.8286,
+        "ranking_changed": true
+      },
+      {
+        "dropped_dataset": "churn",
+        "ranking_order": [
+          "SVM (RBF)",
+          "Random Forest",
+          "XGBoost",
+          "KNN",
+          "Logistic Regression",
+          "Decision Tree"
+        ],
+        "spearman_rho_with_full": 0.8857,
+        "ranking_changed": true
+      },
+      {
+        "dropped_dataset": "glass",
+        "ranking_order": [
+          "SVM (RBF)",
+          "Random Forest",
+          "KNN",
+          "XGBoost",
+          "Logistic Regression",
+          "Decision Tree"
+        ],
+        "spearman_rho_with_full": 0.9429,
+        "ranking_changed": true
+      },
+      {
+        "dropped_dataset": "mushroom",
+        "ranking_order": [
+          "Random Forest",
+          "KNN",
+          "SVM (RBF)",
+          "XGBoost",
+          "Logistic Regression",
+          "Decision Tree"
+        ],
+        "spearman_rho_with_full": 0.9429,
+        "ranking_changed": true
+      },
+      {
+        "dropped_dataset": "optdigits",
+        "ranking_order": [
+          "Random Forest",
+          "SVM (RBF)",
+          "KNN",
+          "XGBoost",
+          "Logistic Regression",
+          "Decision Tree"
+        ],
+        "spearman_rho_with_full": 1.0,
+        "ranking_changed": false
+      },
+      {
+        "dropped_dataset": "sonar",
+        "ranking_order": [
+          "SVM (RBF)",
+          "Random Forest",
+          "KNN",
+          "Logistic Regression",
+          "XGBoost",
+          "Decision Tree"
+        ],
+        "spearman_rho_with_full": 0.8857,
+        "ranking_changed": true
+      },
+      {
+        "dropped_dataset": "wine-quality",
+        "ranking_order": [
+          "Random Forest",
+          "KNN",
+          "Logistic Regression",
+          "SVM (RBF)",
+          "XGBoost",
+          "Decision Tree"
+        ],
+        "spearman_rho_with_full": 0.7143,
+        "ranking_changed": true
+      }
+    ],
+    "dataset_friedman": {
+      "n_blocks": 8,
+      "n_models": 6,
+      "degrees_of_freedom": 5,
+      "statistic": 10.8571,
+      "p_value": 0.0543,
+      "kendalls_w": 0.2714,
+      "significant": false,
+      "interpretation": "inferential dataset-level result (one block per dataset, mean degradation across seeds and severities)",
+      "p_value_raw": 0.0543,
+      "p_value_holm": 0.1629,
+      "status_raw": "Inconclusive",
+      "status_holm": "Inconclusive"
+    }
+  }
+}

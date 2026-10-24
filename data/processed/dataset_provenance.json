@@ -17,7 +17,12 @@
       "mixed",
       "large",
       "natural_missing"
-    ]
+    ],
+    "dataset_id": "179",
+    "url": "https://www.openml.org/d/179",
+    "synthetic": false,
+    "simulated": false,
+    "status": "LOADED"
   },
   "credit-g": {
     "source": "openml",
@@ -134,7 +139,7 @@
     "source": "openml",
     "openml_name": "sonar",
     "dataset_id": "40",
-    "url": "https://www.openml.org/search?type=data&id=40",
+    "url": "https://www.openml.org/d/40",
     "name": "sonar",
     "target_col": "Class",
     "download_date": "2026-10-23T08:47:29.019660+00:00",
@@ -146,13 +151,18 @@
     "tags": [
       "binary",
       "numeric"
-    ]
+    ],
+    "openml_id": 40,
+    "openml_version": 1,
+    "synthetic": false,
+    "simulated": false,
+    "status": "LOADED"
   },
   "banknote": {
     "source": "openml",
     "openml_name": "banknote-authentication",
     "dataset_id": "1462",
-    "url": "https://www.openml.org/search?type=data&id=1462",
+    "url": "https://www.openml.org/d/1462",
     "name": "banknote",
     "target_col": "Class",
     "download_date": "2026-10-23T08:47:45.422278+00:00",
@@ -164,13 +174,18 @@
     "tags": [
       "binary",
       "numeric"
-    ]
+    ],
+    "openml_id": 1462,
+    "openml_version": 1,
+    "synthetic": false,
+    "simulated": false,
+    "status": "LOADED"
   },
   "wine-quality": {
     "source": "openml",
     "openml_name": "wine-quality-red",
     "dataset_id": "40691",
-    "url": "https://www.openml.org/search?type=data&id=40691",
+    "url": "https://www.openml.org/d/40691",
     "name": "wine-quality",
     "target_col": "class",
     "download_date": "2026-10-23T08:47:55.803060+00:00",
@@ -182,7 +197,12 @@
     "tags": [
       "multiclass",
       "numeric"
-    ]
+    ],
+    "openml_id": 40691,
+    "openml_version": 1,
+    "synthetic": false,
+    "simulated": false,
+    "status": "LOADED"
   },
   "bank-marketing": {
     "source": "openml",
@@ -208,7 +228,7 @@
     "source": "openml",
     "openml_name": "mushroom",
     "dataset_id": "24",
-    "url": "https://www.openml.org/search?type=data&id=24",
+    "url": "https://www.openml.org/d/24",
     "name": "mushroom",
     "target_col": "class",
     "download_date": "2026-10-23T08:48:21.364273+00:00",
@@ -220,13 +240,18 @@
     "tags": [
       "binary",
       "categorical"
-    ]
+    ],
+    "openml_id": 24,
+    "openml_version": 1,
+    "synthetic": false,
+    "simulated": false,
+    "status": "LOADED"
   },
   "car-evaluation": {
     "source": "openml",
     "openml_name": "car",
     "dataset_id": "991",
-    "url": "https://www.openml.org/search?type=data&id=991",
+    "url": "https://www.openml.org/d/991",
     "name": "car-evaluation",
     "target_col": "binaryClass",
     "download_date": "2026-10-23T08:48:28.538126+00:00",
@@ -238,13 +263,18 @@
     "tags": [
       "multiclass",
       "categorical"
-    ]
+    ],
+    "openml_id": 991,
+    "openml_version": 1,
+    "synthetic": false,
+    "simulated": false,
+    "status": "LOADED"
   },
   "optdigits": {
     "source": "openml",
     "openml_name": "optdigits",
     "dataset_id": "28",
-    "url": "https://www.openml.org/search?type=data&id=28",
+    "url": "https://www.openml.org/d/28",
     "name": "optdigits",
     "target_col": "class",
     "download_date": "2026-10-23T08:48:40.055248+00:00",
@@ -256,13 +286,18 @@
     "tags": [
       "multiclass",
       "numeric"
-    ]
+    ],
+    "openml_id": 28,
+    "openml_version": 1,
+    "synthetic": false,
+    "simulated": false,
+    "status": "LOADED"
   },
   "letter": {
     "source": "openml",
     "openml_name": "letter",
     "dataset_id": "6",
-    "url": "https://www.openml.org/search?type=data&id=6",
+    "url": "https://www.openml.org/d/6",
     "name": "letter",
     "target_col": "class",
     "download_date": "2026-10-23T08:48:59.724617+00:00",
@@ -275,7 +310,12 @@
       "multiclass",
       "numeric",
       "large"
-    ]
+    ],
+    "openml_id": 6,
+    "openml_version": 1,
+    "synthetic": false,
+    "simulated": false,
+    "status": "LOADED"
   },
   "satimage": {
     "source": "openml",
@@ -317,7 +357,7 @@
     "source": "openml",
     "openml_name": "glass",
     "dataset_id": "41",
-    "url": "https://www.openml.org/search?type=data&id=41",
+    "url": "https://www.openml.org/d/41",
     "name": "glass",
     "target_col": "Type",
     "download_date": "2026-10-23T08:49:42.304797+00:00",
@@ -331,7 +371,12 @@
       "numeric",
       "small",
       "imbalanced"
-    ]
+    ],
+    "openml_id": 41,
+    "openml_version": 1,
+    "synthetic": false,
+    "simulated": false,
+    "status": "LOADED"
   },
   "phoneme": {
     "source": "openml",
@@ -356,7 +401,7 @@
     "source": "openml",
     "openml_name": "churn",
     "dataset_id": "40701",
-    "url": "https://www.openml.org/search?type=data&id=40701",
+    "url": "https://www.openml.org/d/40701",
     "name": "churn",
     "target_col": "class",
     "download_date": "2026-10-23T08:50:02.204065+00:00",
@@ -369,6 +414,11 @@
       "binary",
       "mixed",
       "imbalanced"
-    ]
+    ],
+    "openml_id": 40701,
+    "openml_version": 1,
+    "synthetic": false,
+    "simulated": false,
+    "status": "LOADED"
   }
 }

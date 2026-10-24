@@ -1,0 +1,211 @@
+{
+  "raw_table": [
+    {
+      "dataset": "wine-quality",
+      "n_samples": 1599,
+      "n_features": 11,
+      "numeric_ratio": 1.0,
+      "imbalance_ratio": 68.1,
+      "missing_pct_overall": 0.0,
+      "mean_abs_skewness": 1.6815,
+      "mean_kurtosis": 8.2791,
+      "mean_abs_pairwise_corr": 0.1998,
+      "difficulty_proxy": 0.2671
+    },
+    {
+      "dataset": "mushroom",
+      "n_samples": 8124,
+      "n_features": 22,
+      "numeric_ratio": 0.0,
+      "imbalance_ratio": 1.0746,
+      "missing_pct_overall": 0.0139,
+      "mean_abs_skewness": null,
+      "mean_kurtosis": null,
+      "mean_abs_pairwise_corr": null,
+      "difficulty_proxy": 0.9605
+    },
+    {
+      "dataset": "churn",
+      "n_samples": 5000,
+      "n_features": 20,
+      "numeric_ratio": 0.8,
+      "imbalance_ratio": 6.0721,
+      "missing_pct_overall": 0.0,
+      "mean_abs_skewness": 0.2181,
+      "mean_kurtosis": 0.1834,
+      "mean_abs_pairwise_corr": 0.0418,
+      "difficulty_proxy": 0.7289
+    },
+    {
+      "dataset": "glass",
+      "n_samples": 214,
+      "n_features": 9,
+      "numeric_ratio": 1.0,
+      "imbalance_ratio": 8.4444,
+      "missing_pct_overall": 0.0,
+      "mean_abs_skewness": 2.0565,
+      "mean_kurtosis": 9.6506,
+      "mean_abs_pairwise_corr": 0.2277,
+      "difficulty_proxy": 0.5724
+    },
+    {
+      "dataset": "sonar",
+      "n_samples": 208,
+      "n_features": 60,
+      "numeric_ratio": 1.0,
+      "imbalance_ratio": 1.1443,
+      "missing_pct_overall": 0.0,
+      "mean_abs_skewness": 1.1354,
+      "mean_kurtosis": 2.1937,
+      "mean_abs_pairwise_corr": 0.2294,
+      "difficulty_proxy": 0.6262
+    },
+    {
+      "dataset": "optdigits",
+      "n_samples": 5620,
+      "n_features": 64,
+      "numeric_ratio": 1.0,
+      "imbalance_ratio": 1.0325,
+      "missing_pct_overall": 0.0,
+      "mean_abs_skewness": 5.8227,
+      "mean_kurtosis": 168.4029,
+      "mean_abs_pairwise_corr": 0.1206,
+      "difficulty_proxy": 0.8015
+    },
+    {
+      "dataset": "banknote",
+      "n_samples": 1372,
+      "n_features": 4,
+      "numeric_ratio": 1.0,
+      "imbalance_ratio": 1.2492,
+      "missing_pct_overall": 0.0,
+      "mean_abs_skewness": 0.6628,
+      "mean_kurtosis": 0.1399,
+      "mean_abs_pairwise_corr": 0.4256,
+      "difficulty_proxy": 0.9767
+    },
+    {
+      "dataset": "car-evaluation",
+      "n_samples": 1728,
+      "n_features": 6,
+      "numeric_ratio": 0.0,
+      "imbalance_ratio": 2.3359,
+      "missing_pct_overall": 0.0,
+      "mean_abs_skewness": null,
+      "mean_kurtosis": null,
+      "mean_abs_pairwise_corr": null,
+      "difficulty_proxy": 0.7182
+    }
+  ],
+  "standardized_fixed_table": [
+    {
+      "dataset": "wine-quality",
+      "n_samples": 0.009252689660729192,
+      "n_features": -0.41412211201110843,
+      "numeric_ratio": 0.6493094697110509,
+      "imbalance_ratio": 2.3144233610110216,
+      "missing_pct_overall": -0.37796447300922725,
+      "mean_abs_skewness": -0.13450132477221963,
+      "mean_kurtosis": 0.21316377016079469,
+      "mean_abs_pairwise_corr": -0.06512131653676818,
+      "difficulty_proxy": -2.0576940102972205
+    },
+    {
+      "dataset": "mushroom",
+      "n_samples": 1.2501661463064215,
+      "n_features": 0.32178822243546445,
+      "numeric_ratio": -1.7118158746927703,
+      "imbalance_ratio": -0.7430692206088428,
+      "missing_pct_overall": 2.6457513110645907,
+      "mean_abs_skewness": null,
+      "mean_kurtosis": null,
+      "mean_abs_pairwise_corr": null,
+      "difficulty_proxy": 1.1899345821632288
+    },
+    {
+      "dataset": "churn",
+      "n_samples": 0.8795529260473683,
+      "n_features": 0.21888574595307325,
+      "numeric_ratio": 0.17708440083028676,
+      "imbalance_ratio": 0.3264983992391737,
+      "missing_pct_overall": -0.37796447300922725,
+      "mean_abs_skewness": -0.9281676097386157,
+      "mean_kurtosis": -0.9948186259765229,
+      "mean_abs_pairwise_corr": -1.4042755047549103,
+      "difficulty_proxy": 0.1052060243122911
+    },
+    {
+      "dataset": "glass",
+      "n_samples": -1.5235178077062532,
+      "n_features": -0.6203546390679647,
+      "numeric_ratio": 0.6493094697110509,
+      "imbalance_ratio": 0.5787739214927047,
+      "missing_pct_overall": -0.37796447300922725,
+      "mean_abs_skewness": 0.0688776945406126,
+      "mean_kurtosis": 0.2940244967885881,
+      "mean_abs_pairwise_corr": 0.17134958125618227,
+      "difficulty_proxy": -0.6277819692268786
+    },
+    {
+      "dataset": "sonar",
+      "n_samples": -1.5451324466134682,
+      "n_features": 1.4250862264369917,
+      "numeric_ratio": 0.6493094697110509,
+      "imbalance_ratio": -0.7142499474633837,
+      "missing_pct_overall": -0.37796447300922725,
+      "mean_abs_skewness": -0.43067541129685327,
+      "mean_kurtosis": -0.4124709667737056,
+      "mean_abs_pairwise_corr": 0.18575820226865578,
+      "difficulty_proxy": -0.3758027101060651
+    },
+    {
+      "dataset": "optdigits",
+      "n_samples": 0.968803893745494,
+      "n_features": 1.4969292404745775,
+      "numeric_ratio": 0.6493094697110509,
+      "imbalance_ratio": -0.7609494048728093,
+      "missing_pct_overall": -0.37796447300922725,
+      "mean_abs_skewness": 2.111453861303248,
+      "mean_kurtosis": 1.916887942049644,
+      "mean_abs_pairwise_corr": -0.7363935425296597,
+      "difficulty_proxy": 0.44523751524483884
+    },
+    {
+      "dataset": "banknote",
+      "n_samples": -0.10759245027605391,
+      "n_features": -1.404406164202554,
+      "numeric_ratio": 0.6493094697110509,
+      "imbalance_ratio": -0.6725958849903519,
+      "missing_pct_overall": -0.37796447300922725,
+      "mean_abs_skewness": -0.6869872100361719,
+      "mean_kurtosis": -1.0167866162487984,
+      "mean_abs_pairwise_corr": 1.8486825802965003,
+      "difficulty_proxy": 1.265809377660574
+    },
+    {
+      "dataset": "car-evaluation",
+      "n_samples": 0.06846704883576474,
+      "n_features": -1.0238065200184814,
+      "numeric_ratio": -1.7118158746927703,
+      "imbalance_ratio": -0.32883122380751134,
+      "missing_pct_overall": -0.37796447300922725,
+      "mean_abs_skewness": null,
+      "mean_kurtosis": null,
+      "mean_abs_pairwise_corr": null,
+      "difficulty_proxy": 0.055091190249229455
+    }
+  ],
+  "common_features": [
+    "n_samples",
+    "n_features",
+    "numeric_ratio",
+    "imbalance_ratio",
+    "missing_pct_overall",
+    "difficulty_proxy"
+  ],
+  "dropped_features": [
+    "mean_abs_skewness",
+    "mean_kurtosis",
+    "mean_abs_pairwise_corr"
+  ]
+}
