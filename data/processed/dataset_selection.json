@@ -1,25 +1,25 @@
 {
   "selected_names": [
-    "banknote",
-    "mushroom",
-    "letter",
-    "sonar",
-    "car-evaluation",
     "wine-quality",
+    "mushroom",
     "churn",
+    "glass",
     "adult",
+    "sonar",
+    "letter",
     "optdigits",
-    "glass"
+    "banknote",
+    "car-evaluation"
   ],
   "knowledge_base": [
-    "banknote",
-    "mushroom",
-    "sonar",
-    "car-evaluation",
     "wine-quality",
+    "mushroom",
     "churn",
+    "glass",
+    "sonar",
     "optdigits",
-    "glass"
+    "banknote",
+    "car-evaluation"
   ],
   "unseen": [
     "adult",

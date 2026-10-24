@@ -7,6 +7,10 @@
     "n_categorical": 12,
     "numeric_ratio": 0.1429,
     "n_classes": 2,
+    "class_distribution": {
+      "<=50K": 37155,
+      ">50K": 11687
+    },
     "imbalance_ratio": 3.1792,
     "normalized_class_entropy": 0.7938,
     "missing_pct_overall": 0.0095,
@@ -40,6 +44,10 @@
     "n_categorical": 13,
     "numeric_ratio": 0.35,
     "n_classes": 2,
+    "class_distribution": {
+      "good": 700,
+      "bad": 300
+    },
     "imbalance_ratio": 2.3333,
     "normalized_class_entropy": 0.8813,
     "missing_pct_overall": 0.0,
@@ -71,6 +79,10 @@
     "n_categorical": 0,
     "numeric_ratio": 1.0,
     "n_classes": 2,
+    "class_distribution": {
+      "benign": 458,
+      "malignant": 241
+    },
     "imbalance_ratio": 1.9004,
     "normalized_class_entropy": 0.9293,
     "missing_pct_overall": 0.0025,
@@ -103,6 +115,10 @@
     "n_categorical": 0,
     "numeric_ratio": 1.0,
     "n_classes": 2,
+    "class_distribution": {
+      "tested_negative": 500,
+      "tested_positive": 268
+    },
     "imbalance_ratio": 1.8657,
     "normalized_class_entropy": 0.9331,
     "missing_pct_overall": 0.0,
@@ -135,6 +151,10 @@
     "n_categorical": 0,
     "numeric_ratio": 1.0,
     "n_classes": 2,
+    "class_distribution": {
+      "absent": 150,
+      "present": 120
+    },
     "imbalance_ratio": 1.25,
     "normalized_class_entropy": 0.9911,
     "missing_pct_overall": 0.0,
@@ -166,6 +186,10 @@
     "n_categorical": 0,
     "numeric_ratio": 1.0,
     "n_classes": 2,
+    "class_distribution": {
+      "0": 2788,
+      "1": 1813
+    },
     "imbalance_ratio": 1.5378,
     "normalized_class_entropy": 0.9674,
     "missing_pct_overall": 0.0,
@@ -197,6 +221,10 @@
     "n_categorical": 0,
     "numeric_ratio": 1.0,
     "n_classes": 2,
+    "class_distribution": {
+      "g": 225,
+      "b": 126
+    },
     "imbalance_ratio": 1.7857,
     "normalized_class_entropy": 0.9418,
     "missing_pct_overall": 0.0,
@@ -229,6 +257,10 @@
     "n_categorical": 0,
     "numeric_ratio": 1.0,
     "n_classes": 2,
+    "class_distribution": {
+      "Mine": 111,
+      "Rock": 97
+    },
     "imbalance_ratio": 1.1443,
     "normalized_class_entropy": 0.9967,
     "missing_pct_overall": 0.0,
@@ -260,6 +292,10 @@
     "n_categorical": 0,
     "numeric_ratio": 1.0,
     "n_classes": 2,
+    "class_distribution": {
+      "1": 762,
+      "2": 610
+    },
     "imbalance_ratio": 1.2492,
     "normalized_class_entropy": 0.9911,
     "missing_pct_overall": 0.0,
@@ -291,6 +327,14 @@
     "n_categorical": 0,
     "numeric_ratio": 1.0,
     "n_classes": 6,
+    "class_distribution": {
+      "5": 681,
+      "6": 638,
+      "7": 199,
+      "4": 53,
+      "8": 18,
+      "3": 10
+    },
     "imbalance_ratio": 68.1,
     "normalized_class_entropy": 0.6612,
     "missing_pct_overall": 0.0,
@@ -322,6 +366,10 @@
     "n_categorical": 9,
     "numeric_ratio": 0.4375,
     "n_classes": 2,
+    "class_distribution": {
+      "1": 39922,
+      "2": 5289
+    },
     "imbalance_ratio": 7.5481,
     "normalized_class_entropy": 0.5206,
     "missing_pct_overall": 0.0,
@@ -355,6 +403,10 @@
     "n_categorical": 22,
     "numeric_ratio": 0.0,
     "n_classes": 2,
+    "class_distribution": {
+      "e": 4208,
+      "p": 3916
+    },
     "imbalance_ratio": 1.0746,
     "normalized_class_entropy": 0.9991,
     "missing_pct_overall": 0.0139,
@@ -386,6 +438,10 @@
     "n_categorical": 6,
     "numeric_ratio": 0.0,
     "n_classes": 2,
+    "class_distribution": {
+      "P": 1210,
+      "N": 518
+    },
     "imbalance_ratio": 2.3359,
     "normalized_class_entropy": 0.881,
     "missing_pct_overall": 0.0,
@@ -417,6 +473,18 @@
     "n_categorical": 0,
     "numeric_ratio": 1.0,
     "n_classes": 10,
+    "class_distribution": {
+      "3": 572,
+      "1": 571,
+      "4": 568,
+      "7": 566,
+      "9": 562,
+      "5": 558,
+      "6": 558,
+      "2": 557,
+      "0": 554,
+      "8": 554
+    },
     "imbalance_ratio": 1.0325,
     "normalized_class_entropy": 1.0,
     "missing_pct_overall": 0.0,
@@ -448,6 +516,34 @@
     "n_categorical": 0,
     "numeric_ratio": 1.0,
     "n_classes": 26,
+    "class_distribution": {
+      "U": 813,
+      "D": 805,
+      "P": 803,
+      "T": 796,
+      "M": 792,
+      "A": 789,
+      "X": 787,
+      "Y": 786,
+      "N": 783,
+      "Q": 783,
+      "F": 775,
+      "G": 773,
+      "E": 768,
+      "B": 766,
+      "V": 764,
+      "L": 761,
+      "R": 758,
+      "I": 755,
+      "O": 753,
+      "W": 752,
+      "S": 748,
+      "J": 747,
+      "K": 739,
+      "C": 736,
+      "H": 734,
+      "Z": 734
+    },
     "imbalance_ratio": 1.1076,
     "normalized_class_entropy": 0.9999,
     "missing_pct_overall": 0.0,
@@ -480,6 +576,14 @@
     "n_categorical": 0,
     "numeric_ratio": 1.0,
     "n_classes": 6,
+    "class_distribution": {
+      "1.": 1531,
+      "7.": 1508,
+      "3.": 1356,
+      "5.": 707,
+      "2.": 703,
+      "4.": 625
+    },
     "imbalance_ratio": 2.4496,
     "normalized_class_entropy": 0.9607,
     "missing_pct_overall": 0.0,
@@ -511,6 +615,12 @@
     "n_categorical": 0,
     "numeric_ratio": 1.0,
     "n_classes": 4,
+    "class_distribution": {
+      "bus": 218,
+      "saab": 217,
+      "opel": 212,
+      "van": 199
+    },
     "imbalance_ratio": 1.0955,
     "normalized_class_entropy": 0.9995,
     "missing_pct_overall": 0.0,
@@ -542,6 +652,14 @@
     "n_categorical": 0,
     "numeric_ratio": 1.0,
     "n_classes": 6,
+    "class_distribution": {
+      "build wind non-float": 76,
+      "build wind float": 70,
+      "headlamps": 29,
+      "vehic wind float": 17,
+      "containers": 13,
+      "tableware": 9
+    },
     "imbalance_ratio": 8.4444,
     "normalized_class_entropy": 0.842,
     "missing_pct_overall": 0.0,
@@ -575,6 +693,10 @@
     "n_categorical": 0,
     "numeric_ratio": 1.0,
     "n_classes": 2,
+    "class_distribution": {
+      "1": 3818,
+      "2": 1586
+    },
     "imbalance_ratio": 2.4073,
     "normalized_class_entropy": 0.8732,
     "missing_pct_overall": 0.0,
@@ -607,6 +729,10 @@
     "n_categorical": 4,
     "numeric_ratio": 0.8,
     "n_classes": 2,
+    "class_distribution": {
+      "0": 4293,
+      "1": 707
+    },
     "imbalance_ratio": 6.0721,
     "normalized_class_entropy": 0.5879,
     "missing_pct_overall": 0.0,
