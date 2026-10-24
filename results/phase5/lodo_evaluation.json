@@ -1,0 +1,1591 @@
+{
+  "comparison_table": [
+    {
+      "method": "Random Guessing (Exact Expectation)",
+      "spearman_rho": 0.0,
+      "kendall_tau": 0.0,
+      "top1_hit_rate": 0.1667,
+      "top2_hit_rate": 0.3333
+    },
+    {
+      "method": "P_global (Dataset-Agnostic Baseline)",
+      "spearman_rho": 0.1306,
+      "kendall_tau": 0.0881,
+      "top1_hit_rate": 0.1429,
+      "top2_hit_rate": 0.3571
+    },
+    {
+      "method": "P_sim (k=3 Similarity-Weighted)",
+      "spearman_rho": 0.1884,
+      "kendall_tau": 0.1398,
+      "top1_hit_rate": 0.2857,
+      "top2_hit_rate": 0.3571
+    },
+    {
+      "method": "P_blend (Nested LODO \u03bb Selection)",
+      "spearman_rho": 0.1898,
+      "kendall_tau": 0.1262,
+      "top1_hit_rate": 0.2143,
+      "top2_hit_rate": 0.3929
+    },
+    {
+      "method": "Oracle Upper Bound (Actual Ranking)",
+      "spearman_rho": 1.0,
+      "kendall_tau": 1.0,
+      "top1_hit_rate": 1.0,
+      "top2_hit_rate": 1.0
+    }
+  ],
+  "paired_tests": [
+    {
+      "comparison": "P_sim vs P_global",
+      "folds_won": "5/8 (losses: 3, ties: 0)",
+      "mean_difference": 0.0423,
+      "paired_differences": [
+        0.0857,
+        -0.1143,
+        0.2,
+        -0.2143,
+        -0.0187,
+        0.2714,
+        0.0714,
+        0.0571
+      ],
+      "wilcoxon_stat": 13.0,
+      "tie_handling": "zero_method='wilcox' (discards zero differences and ranks remaining |diff|)",
+      "raw_p": 0.5469,
+      "holm_p": 0.75
+    },
+    {
+      "comparison": "P_blend vs P_global",
+      "folds_won": "5/8 (losses: 2, ties: 1)",
+      "mean_difference": 0.0482,
+      "paired_differences": [
+        0.0,
+        -0.1143,
+        0.2,
+        -0.0714,
+        0.0571,
+        0.1857,
+        0.0714,
+        0.0571
+      ],
+      "wilcoxon_stat": 8.0,
+      "tie_handling": "zero_method='wilcox' (discards zero differences and ranks remaining |diff|)",
+      "raw_p": 0.375,
+      "holm_p": 0.75
+    }
+  ],
+  "verdict": "No evidence that similarity improves on a global prior (absence of evidence). P_global achieved mean Spearman rho = +0.1306 (wins vs P_sim: 3/8, vs P_blend: 2/8). Neither P_sim (rho = +0.1884, 5/8 wins) nor P_blend (rho = +0.1898, 5/8 wins) met the pre-registered decision rule (mean Spearman superiority AND >= 6/8 fold wins; ties are not wins). Note: n = 8 outer folds is low statistical power (Wilcoxon p_Holm = 0.7500 for P_sim, 0.7500 for P_blend).",
+  "verdict_status": "no_evidence_similarity_improves",
+  "per_perturbation": {
+    "missing_mcar": {
+      "P_global": {
+        "spearman": -0.1715,
+        "kendall": -0.1417,
+        "top1_hit": 0.0,
+        "top2_hit": 0.125
+      },
+      "P_sim": {
+        "spearman": -0.1547,
+        "kendall": -0.144,
+        "top1_hit": 0.125,
+        "top2_hit": 0.375
+      },
+      "P_blend": {
+        "spearman": -0.0643,
+        "kendall": -0.075,
+        "top1_hit": 0.125,
+        "top2_hit": 0.375
+      }
+    },
+    "feature_noise": {
+      "P_global": {
+        "spearman": 0.019,
+        "kendall": 0.0,
+        "top1_hit": 0.1667,
+        "top2_hit": 0.6667
+      },
+      "P_sim": {
+        "spearman": 0.1905,
+        "kendall": 0.1556,
+        "top1_hit": 0.5,
+        "top2_hit": 0.5
+      },
+      "P_blend": {
+        "spearman": 0.1238,
+        "kendall": 0.0667,
+        "top1_hit": 0.3333,
+        "top2_hit": 0.6667
+      }
+    },
+    "outlier": {
+      "P_global": {
+        "spearman": 0.4571,
+        "kendall": 0.3333,
+        "top1_hit": 0.3333,
+        "top2_hit": 0.3333
+      },
+      "P_sim": {
+        "spearman": 0.5714,
+        "kendall": 0.4444,
+        "top1_hit": 0.3333,
+        "top2_hit": 0.3333
+      },
+      "P_blend": {
+        "spearman": 0.5238,
+        "kendall": 0.4,
+        "top1_hit": 0.3333,
+        "top2_hit": 0.3333
+      }
+    },
+    "label_noise": {
+      "P_global": {
+        "spearman": 0.2714,
+        "kendall": 0.2,
+        "top1_hit": 0.125,
+        "top2_hit": 0.375
+      },
+      "P_sim": {
+        "spearman": 0.2429,
+        "kendall": 0.1833,
+        "top1_hit": 0.25,
+        "top2_hit": 0.25
+      },
+      "P_blend": {
+        "spearman": 0.2429,
+        "kendall": 0.1667,
+        "top1_hit": 0.125,
+        "top2_hit": 0.25
+      }
+    }
+  },
+  "outer_folds": [
+    {
+      "outer_dataset": "banknote",
+      "train_datasets": [
+        "car-evaluation",
+        "churn",
+        "glass",
+        "mushroom",
+        "optdigits",
+        "sonar",
+        "wine-quality"
+      ],
+      "inner_best_lambda": 0.0,
+      "perturbations": {
+        "missing_mcar": {
+          "actual_top1": "Random Forest",
+          "P_global": {
+            "spearman": -0.2571,
+            "kendall": -0.2,
+            "top1_hit": false,
+            "top2_hit": false,
+            "pred_ranking": [
+              "Logistic Regression",
+              "KNN",
+              "XGBoost",
+              "Random Forest",
+              "Decision Tree",
+              "SVM (RBF)"
+            ]
+          },
+          "P_sim": {
+            "spearman": -0.3143,
+            "kendall": -0.2,
+            "top1_hit": false,
+            "top2_hit": false,
+            "pred_ranking": [
+              "Logistic Regression",
+              "SVM (RBF)",
+              "XGBoost",
+              "Random Forest",
+              "KNN",
+              "Decision Tree"
+            ]
+          },
+          "P_blend": {
+            "spearman": -0.2571,
+            "kendall": -0.2,
+            "top1_hit": false,
+            "top2_hit": false,
+            "pred_ranking": [
+              "Logistic Regression",
+              "KNN",
+              "XGBoost",
+              "Random Forest",
+              "Decision Tree",
+              "SVM (RBF)"
+            ]
+          }
+        },
+        "feature_noise": {
+          "actual_top1": "Random Forest",
+          "P_global": {
+            "spearman": 0.2571,
+            "kendall": 0.2,
+            "top1_hit": false,
+            "top2_hit": true,
+            "pred_ranking": [
+              "XGBoost",
+              "Random Forest",
+              "Logistic Regression",
+              "Decision Tree",
+              "KNN",
+              "SVM (RBF)"
+            ]
+          },
+          "P_sim": {
+            "spearman": 0.4857,
+            "kendall": 0.3333,
+            "top1_hit": true,
+            "top2_hit": true,
+            "pred_ranking": [
+              "Random Forest",
+              "XGBoost",
+              "Decision Tree",
+              "KNN",
+              "Logistic Regression",
+              "SVM (RBF)"
+            ]
+          },
+          "P_blend": {
+            "spearman": 0.2571,
+            "kendall": 0.2,
+            "top1_hit": false,
+            "top2_hit": true,
+            "pred_ranking": [
+              "XGBoost",
+              "Random Forest",
+              "Logistic Regression",
+              "Decision Tree",
+              "KNN",
+              "SVM (RBF)"
+            ]
+          }
+        },
+        "outlier": {
+          "actual_top1": "KNN",
+          "P_global": {
+            "spearman": -0.0857,
+            "kendall": -0.0667,
+            "top1_hit": false,
+            "top2_hit": false,
+            "pred_ranking": [
+              "XGBoost",
+              "Decision Tree",
+              "Random Forest",
+              "Logistic Regression",
+              "SVM (RBF)",
+              "KNN"
+            ]
+          },
+          "P_sim": {
+            "spearman": 0.0857,
+            "kendall": -0.0667,
+            "top1_hit": false,
+            "top2_hit": false,
+            "pred_ranking": [
+              "Decision Tree",
+              "XGBoost",
+              "Random Forest",
+              "Logistic Regression",
+              "KNN",
+              "SVM (RBF)"
+            ]
+          },
+          "P_blend": {
+            "spearman": -0.0857,
+            "kendall": -0.0667,
+            "top1_hit": false,
+            "top2_hit": false,
+            "pred_ranking": [
+              "XGBoost",
+              "Decision Tree",
+              "Random Forest",
+              "Logistic Regression",
+              "SVM (RBF)",
+              "KNN"
+            ]
+          }
+        },
+        "label_noise": {
+          "actual_top1": "Logistic Regression",
+          "P_global": {
+            "spearman": 0.2571,
+            "kendall": 0.2,
+            "top1_hit": false,
+            "top2_hit": false,
+            "pred_ranking": [
+              "SVM (RBF)",
+              "Random Forest",
+              "XGBoost",
+              "KNN",
+              "Logistic Regression",
+              "Decision Tree"
+            ]
+          },
+          "P_sim": {
+            "spearman": 0.2571,
+            "kendall": 0.2,
+            "top1_hit": false,
+            "top2_hit": false,
+            "pred_ranking": [
+              "Random Forest",
+              "SVM (RBF)",
+              "XGBoost",
+              "Logistic Regression",
+              "KNN",
+              "Decision Tree"
+            ]
+          },
+          "P_blend": {
+            "spearman": 0.2571,
+            "kendall": 0.2,
+            "top1_hit": false,
+            "top2_hit": false,
+            "pred_ranking": [
+              "SVM (RBF)",
+              "Random Forest",
+              "XGBoost",
+              "KNN",
+              "Logistic Regression",
+              "Decision Tree"
+            ]
+          }
+        }
+      },
+      "P_global_mean_spearman": 0.0429,
+      "P_sim_mean_spearman": 0.1286,
+      "P_blend_mean_spearman": 0.0429
+    },
+    {
+      "outer_dataset": "car-evaluation",
+      "train_datasets": [
+        "banknote",
+        "churn",
+        "glass",
+        "mushroom",
+        "optdigits",
+        "sonar",
+        "wine-quality"
+      ],
+      "inner_best_lambda": 1.0,
+      "perturbations": {
+        "missing_mcar": {
+          "actual_top1": "Logistic Regression",
+          "P_global": {
+            "spearman": -0.3143,
+            "kendall": -0.3333,
+            "top1_hit": false,
+            "top2_hit": false,
+            "pred_ranking": [
+              "KNN",
+              "Random Forest",
+              "XGBoost",
+              "Logistic Regression",
+              "Decision Tree",
+              "SVM (RBF)"
+            ]
+          },
+          "P_sim": {
+            "spearman": -0.1429,
+            "kendall": -0.0667,
+            "top1_hit": false,
+            "top2_hit": false,
+            "pred_ranking": [
+              "Random Forest",
+              "KNN",
+              "Logistic Regression",
+              "XGBoost",
+              "Decision Tree",
+              "SVM (RBF)"
+            ]
+          },
+          "P_blend": {
+            "spearman": -0.1429,
+            "kendall": -0.0667,
+            "top1_hit": false,
+            "top2_hit": false,
+            "pred_ranking": [
+              "Random Forest",
+              "KNN",
+              "Logistic Regression",
+              "XGBoost",
+              "Decision Tree",
+              "SVM (RBF)"
+            ]
+          }
+        },
+        "label_noise": {
+          "actual_top1": "SVM (RBF)",
+          "P_global": {
+            "spearman": 0.6571,
+            "kendall": 0.6,
+            "top1_hit": true,
+            "top2_hit": true,
+            "pred_ranking": [
+              "SVM (RBF)",
+              "Random Forest",
+              "XGBoost",
+              "KNN",
+              "Logistic Regression",
+              "Decision Tree"
+            ]
+          },
+          "P_sim": {
+            "spearman": 0.2571,
+            "kendall": 0.2,
+            "top1_hit": false,
+            "top2_hit": false,
+            "pred_ranking": [
+              "Logistic Regression",
+              "KNN",
+              "Random Forest",
+              "XGBoost",
+              "SVM (RBF)",
+              "Decision Tree"
+            ]
+          },
+          "P_blend": {
+            "spearman": 0.2571,
+            "kendall": 0.2,
+            "top1_hit": false,
+            "top2_hit": false,
+            "pred_ranking": [
+              "Logistic Regression",
+              "KNN",
+              "Random Forest",
+              "XGBoost",
+              "SVM (RBF)",
+              "Decision Tree"
+            ]
+          }
+        }
+      },
+      "P_global_mean_spearman": 0.1714,
+      "P_sim_mean_spearman": 0.0571,
+      "P_blend_mean_spearman": 0.0571
+    },
+    {
+      "outer_dataset": "churn",
+      "train_datasets": [
+        "banknote",
+        "car-evaluation",
+        "glass",
+        "mushroom",
+        "optdigits",
+        "sonar",
+        "wine-quality"
+      ],
+      "inner_best_lambda": 1.0,
+      "perturbations": {
+        "missing_mcar": {
+          "actual_top1": "Logistic Regression",
+          "P_global": {
+            "spearman": 0.2,
+            "kendall": 0.0667,
+            "top1_hit": false,
+            "top2_hit": false,
+            "pred_ranking": [
+              "KNN",
+              "XGBoost",
+              "Random Forest",
+              "Logistic Regression",
+              "SVM (RBF)",
+              "Decision Tree"
+            ]
+          },
+          "P_sim": {
+            "spearman": 0.0286,
+            "kendall": -0.0667,
+            "top1_hit": true,
+            "top2_hit": true,
+            "pred_ranking": [
+              "Logistic Regression",
+              "SVM (RBF)",
+              "Decision Tree",
+              "KNN",
+              "XGBoost",
+              "Random Forest"
+            ]
+          },
+          "P_blend": {
+            "spearman": 0.0286,
+            "kendall": -0.0667,
+            "top1_hit": true,
+            "top2_hit": true,
+            "pred_ranking": [
+              "Logistic Regression",
+              "SVM (RBF)",
+              "Decision Tree",
+              "KNN",
+              "XGBoost",
+              "Random Forest"
+            ]
+          }
+        },
+        "feature_noise": {
+          "actual_top1": "Logistic Regression",
+          "P_global": {
+            "spearman": 0.0286,
+            "kendall": -0.0667,
+            "top1_hit": false,
+            "top2_hit": false,
+            "pred_ranking": [
+              "XGBoost",
+              "Random Forest",
+              "SVM (RBF)",
+              "KNN",
+              "Logistic Regression",
+              "Decision Tree"
+            ]
+          },
+          "P_sim": {
+            "spearman": 0.3714,
+            "kendall": 0.3333,
+            "top1_hit": false,
+            "top2_hit": false,
+            "pred_ranking": [
+              "XGBoost",
+              "Random Forest",
+              "Decision Tree",
+              "KNN",
+              "Logistic Regression",
+              "SVM (RBF)"
+            ]
+          },
+          "P_blend": {
+            "spearman": 0.3714,
+            "kendall": 0.3333,
+            "top1_hit": false,
+            "top2_hit": false,
+            "pred_ranking": [
+              "XGBoost",
+              "Random Forest",
+              "Decision Tree",
+              "KNN",
+              "Logistic Regression",
+              "SVM (RBF)"
+            ]
+          }
+        },
+        "outlier": {
+          "actual_top1": "Logistic Regression",
+          "P_global": {
+            "spearman": -0.0857,
+            "kendall": -0.0667,
+            "top1_hit": false,
+            "top2_hit": false,
+            "pred_ranking": [
+              "XGBoost",
+              "Random Forest",
+              "Decision Tree",
+              "SVM (RBF)",
+              "KNN",
+              "Logistic Regression"
+            ]
+          },
+          "P_sim": {
+            "spearman": 0.3714,
+            "kendall": 0.3333,
+            "top1_hit": false,
+            "top2_hit": false,
+            "pred_ranking": [
+              "XGBoost",
+              "Decision Tree",
+              "Random Forest",
+              "KNN",
+              "Logistic Regression",
+              "SVM (RBF)"
+            ]
+          },
+          "P_blend": {
+            "spearman": 0.3714,
+            "kendall": 0.3333,
+            "top1_hit": false,
+            "top2_hit": false,
+            "pred_ranking": [
+              "XGBoost",
+              "Decision Tree",
+              "Random Forest",
+              "KNN",
+              "Logistic Regression",
+              "SVM (RBF)"
+            ]
+          }
+        },
+        "label_noise": {
+          "actual_top1": "Logistic Regression",
+          "P_global": {
+            "spearman": -0.3714,
+            "kendall": -0.3333,
+            "top1_hit": false,
+            "top2_hit": false,
+            "pred_ranking": [
+              "SVM (RBF)",
+              "Random Forest",
+              "XGBoost",
+              "KNN",
+              "Logistic Regression",
+              "Decision Tree"
+            ]
+          },
+          "P_sim": {
+            "spearman": -0.2,
+            "kendall": -0.2,
+            "top1_hit": false,
+            "top2_hit": false,
+            "pred_ranking": [
+              "Random Forest",
+              "SVM (RBF)",
+              "XGBoost",
+              "KNN",
+              "Logistic Regression",
+              "Decision Tree"
+            ]
+          },
+          "P_blend": {
+            "spearman": -0.2,
+            "kendall": -0.2,
+            "top1_hit": false,
+            "top2_hit": false,
+            "pred_ranking": [
+              "Random Forest",
+              "SVM (RBF)",
+              "XGBoost",
+              "KNN",
+              "Logistic Regression",
+              "Decision Tree"
+            ]
+          }
+        }
+      },
+      "P_global_mean_spearman": -0.0571,
+      "P_sim_mean_spearman": 0.1429,
+      "P_blend_mean_spearman": 0.1429
+    },
+    {
+      "outer_dataset": "glass",
+      "train_datasets": [
+        "banknote",
+        "car-evaluation",
+        "churn",
+        "mushroom",
+        "optdigits",
+        "sonar",
+        "wine-quality"
+      ],
+      "inner_best_lambda": 0.5,
+      "perturbations": {
+        "missing_mcar": {
+          "actual_top1": "Random Forest",
+          "P_global": {
+            "spearman": -0.1429,
+            "kendall": -0.2,
+            "top1_hit": false,
+            "top2_hit": false,
+            "pred_ranking": [
+              "KNN",
+              "Logistic Regression",
+              "XGBoost",
+              "Random Forest",
+              "SVM (RBF)",
+              "Decision Tree"
+            ]
+          },
+          "P_sim": {
+            "spearman": -0.4286,
+            "kendall": -0.4667,
+            "top1_hit": false,
+            "top2_hit": false,
+            "pred_ranking": [
+              "KNN",
+              "Logistic Regression",
+              "Decision Tree",
+              "XGBoost",
+              "SVM (RBF)",
+              "Random Forest"
+            ]
+          },
+          "P_blend": {
+            "spearman": -0.1429,
+            "kendall": -0.3333,
+            "top1_hit": false,
+            "top2_hit": false,
+            "pred_ranking": [
+              "KNN",
+              "Logistic Regression",
+              "Decision Tree",
+              "XGBoost",
+              "Random Forest",
+              "SVM (RBF)"
+            ]
+          }
+        },
+        "feature_noise": {
+          "actual_top1": "XGBoost",
+          "P_global": {
+            "spearman": 0.6,
+            "kendall": 0.4667,
+            "top1_hit": true,
+            "top2_hit": true,
+            "pred_ranking": [
+              "XGBoost",
+              "Random Forest",
+              "KNN",
+              "Logistic Regression",
+              "SVM (RBF)",
+              "Decision Tree"
+            ]
+          },
+          "P_sim": {
+            "spearman": 0.1429,
+            "kendall": 0.0667,
+            "top1_hit": false,
+            "top2_hit": false,
+            "pred_ranking": [
+              "Random Forest",
+              "KNN",
+              "XGBoost",
+              "Decision Tree",
+              "SVM (RBF)",
+              "Logistic Regression"
+            ]
+          },
+          "P_blend": {
+            "spearman": 0.3714,
+            "kendall": 0.0667,
+            "top1_hit": false,
+            "top2_hit": true,
+            "pred_ranking": [
+              "Random Forest",
+              "XGBoost",
+              "KNN",
+              "SVM (RBF)",
+              "Decision Tree",
+              "Logistic Regression"
+            ]
+          }
+        },
+        "outlier": {
+          "actual_top1": "Random Forest",
+          "P_global": {
+            "spearman": 0.7714,
+            "kendall": 0.6,
+            "top1_hit": false,
+            "top2_hit": false,
+            "pred_ranking": [
+              "XGBoost",
+              "Decision Tree",
+              "Random Forest",
+              "Logistic Regression",
+              "SVM (RBF)",
+              "KNN"
+            ]
+          },
+          "P_sim": {
+            "spearman": 0.6571,
+            "kendall": 0.4667,
+            "top1_hit": false,
+            "top2_hit": false,
+            "pred_ranking": [
+              "XGBoost",
+              "Decision Tree",
+              "Random Forest",
+              "KNN",
+              "SVM (RBF)",
+              "Logistic Regression"
+            ]
+          },
+          "P_blend": {
+            "spearman": 0.6,
+            "kendall": 0.3333,
+            "top1_hit": false,
+            "top2_hit": false,
+            "pred_ranking": [
+              "XGBoost",
+              "Decision Tree",
+              "Random Forest",
+              "SVM (RBF)",
+              "KNN",
+              "Logistic Regression"
+            ]
+          }
+        },
+        "label_noise": {
+          "actual_top1": "Random Forest",
+          "P_global": {
+            "spearman": 0.2571,
+            "kendall": 0.2,
+            "top1_hit": false,
+            "top2_hit": true,
+            "pred_ranking": [
+              "SVM (RBF)",
+              "Random Forest",
+              "XGBoost",
+              "Logistic Regression",
+              "KNN",
+              "Decision Tree"
+            ]
+          },
+          "P_sim": {
+            "spearman": 0.2571,
+            "kendall": 0.2,
+            "top1_hit": false,
+            "top2_hit": false,
+            "pred_ranking": [
+              "SVM (RBF)",
+              "KNN",
+              "Random Forest",
+              "XGBoost",
+              "Decision Tree",
+              "Logistic Regression"
+            ]
+          },
+          "P_blend": {
+            "spearman": 0.3714,
+            "kendall": 0.3333,
+            "top1_hit": false,
+            "top2_hit": true,
+            "pred_ranking": [
+              "SVM (RBF)",
+              "Random Forest",
+              "XGBoost",
+              "KNN",
+              "Logistic Regression",
+              "Decision Tree"
+            ]
+          }
+        }
+      },
+      "P_global_mean_spearman": 0.3714,
+      "P_sim_mean_spearman": 0.1571,
+      "P_blend_mean_spearman": 0.3
+    },
+    {
+      "outer_dataset": "mushroom",
+      "train_datasets": [
+        "banknote",
+        "car-evaluation",
+        "churn",
+        "glass",
+        "optdigits",
+        "sonar",
+        "wine-quality"
+      ],
+      "inner_best_lambda": 0.25,
+      "perturbations": {
+        "missing_mcar": {
+          "actual_top1": "KNN",
+          "P_global": {
+            "spearman": -0.029,
+            "kendall": 0.0,
+            "top1_hit": false,
+            "top2_hit": true,
+            "pred_ranking": [
+              "Logistic Regression",
+              "KNN",
+              "XGBoost",
+              "Random Forest",
+              "SVM (RBF)",
+              "Decision Tree"
+            ]
+          },
+          "P_sim": {
+            "spearman": -0.6377,
+            "kendall": -0.5521,
+            "top1_hit": false,
+            "top2_hit": false,
+            "pred_ranking": [
+              "Logistic Regression",
+              "SVM (RBF)",
+              "XGBoost",
+              "Random Forest",
+              "KNN",
+              "Decision Tree"
+            ]
+          },
+          "P_blend": {
+            "spearman": -0.029,
+            "kendall": 0.0,
+            "top1_hit": false,
+            "top2_hit": true,
+            "pred_ranking": [
+              "Logistic Regression",
+              "KNN",
+              "XGBoost",
+              "Random Forest",
+              "SVM (RBF)",
+              "Decision Tree"
+            ]
+          }
+        },
+        "label_noise": {
+          "actual_top1": "Logistic Regression",
+          "P_global": {
+            "spearman": 0.1429,
+            "kendall": 0.0667,
+            "top1_hit": false,
+            "top2_hit": false,
+            "pred_ranking": [
+              "Random Forest",
+              "SVM (RBF)",
+              "KNN",
+              "XGBoost",
+              "Logistic Regression",
+              "Decision Tree"
+            ]
+          },
+          "P_sim": {
+            "spearman": 0.7143,
+            "kendall": 0.6,
+            "top1_hit": true,
+            "top2_hit": true,
+            "pred_ranking": [
+              "Logistic Regression",
+              "Random Forest",
+              "SVM (RBF)",
+              "KNN",
+              "XGBoost",
+              "Decision Tree"
+            ]
+          },
+          "P_blend": {
+            "spearman": 0.2571,
+            "kendall": 0.2,
+            "top1_hit": false,
+            "top2_hit": false,
+            "pred_ranking": [
+              "Random Forest",
+              "SVM (RBF)",
+              "KNN",
+              "Logistic Regression",
+              "XGBoost",
+              "Decision Tree"
+            ]
+          }
+        }
+      },
+      "P_global_mean_spearman": 0.0569,
+      "P_sim_mean_spearman": 0.0383,
+      "P_blend_mean_spearman": 0.1141
+    },
+    {
+      "outer_dataset": "optdigits",
+      "train_datasets": [
+        "banknote",
+        "car-evaluation",
+        "churn",
+        "glass",
+        "mushroom",
+        "sonar",
+        "wine-quality"
+      ],
+      "inner_best_lambda": 0.5,
+      "perturbations": {
+        "missing_mcar": {
+          "actual_top1": "XGBoost",
+          "P_global": {
+            "spearman": -0.0857,
+            "kendall": 0.0667,
+            "top1_hit": false,
+            "top2_hit": false,
+            "pred_ranking": [
+              "KNN",
+              "Logistic Regression",
+              "Random Forest",
+              "XGBoost",
+              "Decision Tree",
+              "SVM (RBF)"
+            ]
+          },
+          "P_sim": {
+            "spearman": 0.7714,
+            "kendall": 0.6,
+            "top1_hit": false,
+            "top2_hit": true,
+            "pred_ranking": [
+              "SVM (RBF)",
+              "XGBoost",
+              "Random Forest",
+              "KNN",
+              "Logistic Regression",
+              "Decision Tree"
+            ]
+          },
+          "P_blend": {
+            "spearman": 0.7714,
+            "kendall": 0.6,
+            "top1_hit": false,
+            "top2_hit": false,
+            "pred_ranking": [
+              "SVM (RBF)",
+              "KNN",
+              "XGBoost",
+              "Random Forest",
+              "Logistic Regression",
+              "Decision Tree"
+            ]
+          }
+        },
+        "feature_noise": {
+          "actual_top1": "XGBoost",
+          "P_global": {
+            "spearman": 0.0857,
+            "kendall": 0.0667,
+            "top1_hit": false,
+            "top2_hit": true,
+            "pred_ranking": [
+              "Random Forest",
+              "XGBoost",
+              "KNN",
+              "Logistic Regression",
+              "Decision Tree",
+              "SVM (RBF)"
+            ]
+          },
+          "P_sim": {
+            "spearman": 0.4857,
+            "kendall": 0.3333,
+            "top1_hit": true,
+            "top2_hit": true,
+            "pred_ranking": [
+              "XGBoost",
+              "Random Forest",
+              "Logistic Regression",
+              "Decision Tree",
+              "SVM (RBF)",
+              "KNN"
+            ]
+          },
+          "P_blend": {
+            "spearman": 0.3143,
+            "kendall": 0.2,
+            "top1_hit": true,
+            "top2_hit": true,
+            "pred_ranking": [
+              "XGBoost",
+              "Random Forest",
+              "Logistic Regression",
+              "Decision Tree",
+              "KNN",
+              "SVM (RBF)"
+            ]
+          }
+        },
+        "outlier": {
+          "actual_top1": "XGBoost",
+          "P_global": {
+            "spearman": 0.7714,
+            "kendall": 0.6,
+            "top1_hit": true,
+            "top2_hit": true,
+            "pred_ranking": [
+              "XGBoost",
+              "Decision Tree",
+              "Random Forest",
+              "KNN",
+              "Logistic Regression",
+              "SVM (RBF)"
+            ]
+          },
+          "P_sim": {
+            "spearman": 0.8286,
+            "kendall": 0.7333,
+            "top1_hit": true,
+            "top2_hit": true,
+            "pred_ranking": [
+              "XGBoost",
+              "Random Forest",
+              "Decision Tree",
+              "KNN",
+              "Logistic Regression",
+              "SVM (RBF)"
+            ]
+          },
+          "P_blend": {
+            "spearman": 0.7714,
+            "kendall": 0.6,
+            "top1_hit": true,
+            "top2_hit": true,
+            "pred_ranking": [
+              "XGBoost",
+              "Decision Tree",
+              "Random Forest",
+              "KNN",
+              "Logistic Regression",
+              "SVM (RBF)"
+            ]
+          }
+        },
+        "label_noise": {
+          "actual_top1": "XGBoost",
+          "P_global": {
+            "spearman": 0.7714,
+            "kendall": 0.6,
+            "top1_hit": false,
+            "top2_hit": false,
+            "pred_ranking": [
+              "SVM (RBF)",
+              "Random Forest",
+              "XGBoost",
+              "Logistic Regression",
+              "KNN",
+              "Decision Tree"
+            ]
+          },
+          "P_sim": {
+            "spearman": 0.5429,
+            "kendall": 0.4667,
+            "top1_hit": false,
+            "top2_hit": false,
+            "pred_ranking": [
+              "SVM (RBF)",
+              "Logistic Regression",
+              "XGBoost",
+              "Random Forest",
+              "KNN",
+              "Decision Tree"
+            ]
+          },
+          "P_blend": {
+            "spearman": 0.4286,
+            "kendall": 0.3333,
+            "top1_hit": false,
+            "top2_hit": false,
+            "pred_ranking": [
+              "SVM (RBF)",
+              "Logistic Regression",
+              "Random Forest",
+              "XGBoost",
+              "KNN",
+              "Decision Tree"
+            ]
+          }
+        }
+      },
+      "P_global_mean_spearman": 0.3857,
+      "P_sim_mean_spearman": 0.6571,
+      "P_blend_mean_spearman": 0.5714
+    },
+    {
+      "outer_dataset": "sonar",
+      "train_datasets": [
+        "banknote",
+        "car-evaluation",
+        "churn",
+        "glass",
+        "mushroom",
+        "optdigits",
+        "wine-quality"
+      ],
+      "inner_best_lambda": 0.25,
+      "perturbations": {
+        "missing_mcar": {
+          "actual_top1": "Decision Tree",
+          "P_global": {
+            "spearman": -0.4857,
+            "kendall": -0.3333,
+            "top1_hit": false,
+            "top2_hit": false,
+            "pred_ranking": [
+              "XGBoost",
+              "KNN",
+              "Random Forest",
+              "Logistic Regression",
+              "SVM (RBF)",
+              "Decision Tree"
+            ]
+          },
+          "P_sim": {
+            "spearman": -0.2571,
+            "kendall": -0.2,
+            "top1_hit": false,
+            "top2_hit": false,
+            "pred_ranking": [
+              "Random Forest",
+              "XGBoost",
+              "KNN",
+              "Logistic Regression",
+              "Decision Tree",
+              "SVM (RBF)"
+            ]
+          },
+          "P_blend": {
+            "spearman": -0.4857,
+            "kendall": -0.3333,
+            "top1_hit": false,
+            "top2_hit": false,
+            "pred_ranking": [
+              "Random Forest",
+              "XGBoost",
+              "KNN",
+              "Logistic Regression",
+              "SVM (RBF)",
+              "Decision Tree"
+            ]
+          }
+        },
+        "feature_noise": {
+          "actual_top1": "Decision Tree",
+          "P_global": {
+            "spearman": -0.7143,
+            "kendall": -0.6,
+            "top1_hit": false,
+            "top2_hit": false,
+            "pred_ranking": [
+              "XGBoost",
+              "Random Forest",
+              "Logistic Regression",
+              "SVM (RBF)",
+              "KNN",
+              "Decision Tree"
+            ]
+          },
+          "P_sim": {
+            "spearman": -0.4857,
+            "kendall": -0.3333,
+            "top1_hit": false,
+            "top2_hit": false,
+            "pred_ranking": [
+              "XGBoost",
+              "Random Forest",
+              "Logistic Regression",
+              "Decision Tree",
+              "SVM (RBF)",
+              "KNN"
+            ]
+          },
+          "P_blend": {
+            "spearman": -0.7143,
+            "kendall": -0.6,
+            "top1_hit": false,
+            "top2_hit": false,
+            "pred_ranking": [
+              "XGBoost",
+              "Random Forest",
+              "Logistic Regression",
+              "SVM (RBF)",
+              "KNN",
+              "Decision Tree"
+            ]
+          }
+        },
+        "outlier": {
+          "actual_top1": "Decision Tree",
+          "P_global": {
+            "spearman": 0.6571,
+            "kendall": 0.4667,
+            "top1_hit": false,
+            "top2_hit": false,
+            "pred_ranking": [
+              "XGBoost",
+              "Random Forest",
+              "Decision Tree",
+              "KNN",
+              "Logistic Regression",
+              "SVM (RBF)"
+            ]
+          },
+          "P_sim": {
+            "spearman": 0.6571,
+            "kendall": 0.4667,
+            "top1_hit": false,
+            "top2_hit": false,
+            "pred_ranking": [
+              "XGBoost",
+              "Random Forest",
+              "Decision Tree",
+              "KNN",
+              "Logistic Regression",
+              "SVM (RBF)"
+            ]
+          },
+          "P_blend": {
+            "spearman": 0.6571,
+            "kendall": 0.4667,
+            "top1_hit": false,
+            "top2_hit": false,
+            "pred_ranking": [
+              "XGBoost",
+              "Random Forest",
+              "Decision Tree",
+              "KNN",
+              "Logistic Regression",
+              "SVM (RBF)"
+            ]
+          }
+        },
+        "label_noise": {
+          "actual_top1": "Random Forest",
+          "P_global": {
+            "spearman": 0.1429,
+            "kendall": 0.0667,
+            "top1_hit": false,
+            "top2_hit": false,
+            "pred_ranking": [
+              "SVM (RBF)",
+              "Logistic Regression",
+              "Random Forest",
+              "XGBoost",
+              "KNN",
+              "Decision Tree"
+            ]
+          },
+          "P_sim": {
+            "spearman": -0.0286,
+            "kendall": -0.0667,
+            "top1_hit": true,
+            "top2_hit": true,
+            "pred_ranking": [
+              "Random Forest",
+              "KNN",
+              "Logistic Regression",
+              "XGBoost",
+              "SVM (RBF)",
+              "Decision Tree"
+            ]
+          },
+          "P_blend": {
+            "spearman": 0.4286,
+            "kendall": 0.2,
+            "top1_hit": true,
+            "top2_hit": true,
+            "pred_ranking": [
+              "Random Forest",
+              "SVM (RBF)",
+              "Logistic Regression",
+              "KNN",
+              "XGBoost",
+              "Decision Tree"
+            ]
+          }
+        }
+      },
+      "P_global_mean_spearman": -0.1,
+      "P_sim_mean_spearman": -0.0286,
+      "P_blend_mean_spearman": -0.0286
+    },
+    {
+      "outer_dataset": "wine-quality",
+      "train_datasets": [
+        "banknote",
+        "car-evaluation",
+        "churn",
+        "glass",
+        "mushroom",
+        "optdigits",
+        "sonar"
+      ],
+      "inner_best_lambda": 1.0,
+      "perturbations": {
+        "missing_mcar": {
+          "actual_top1": "Logistic Regression",
+          "P_global": {
+            "spearman": -0.2571,
+            "kendall": -0.2,
+            "top1_hit": false,
+            "top2_hit": false,
+            "pred_ranking": [
+              "KNN",
+              "Random Forest",
+              "XGBoost",
+              "Logistic Regression",
+              "Decision Tree",
+              "SVM (RBF)"
+            ]
+          },
+          "P_sim": {
+            "spearman": -0.2571,
+            "kendall": -0.2,
+            "top1_hit": false,
+            "top2_hit": true,
+            "pred_ranking": [
+              "Random Forest",
+              "Logistic Regression",
+              "Decision Tree",
+              "XGBoost",
+              "KNN",
+              "SVM (RBF)"
+            ]
+          },
+          "P_blend": {
+            "spearman": -0.2571,
+            "kendall": -0.2,
+            "top1_hit": false,
+            "top2_hit": true,
+            "pred_ranking": [
+              "Random Forest",
+              "Logistic Regression",
+              "Decision Tree",
+              "XGBoost",
+              "KNN",
+              "SVM (RBF)"
+            ]
+          }
+        },
+        "feature_noise": {
+          "actual_top1": "XGBoost",
+          "P_global": {
+            "spearman": -0.1429,
+            "kendall": -0.0667,
+            "top1_hit": false,
+            "top2_hit": true,
+            "pred_ranking": [
+              "Random Forest",
+              "XGBoost",
+              "KNN",
+              "Decision Tree",
+              "Logistic Regression",
+              "SVM (RBF)"
+            ]
+          },
+          "P_sim": {
+            "spearman": 0.1429,
+            "kendall": 0.2,
+            "top1_hit": true,
+            "top2_hit": true,
+            "pred_ranking": [
+              "XGBoost",
+              "Random Forest",
+              "Decision Tree",
+              "Logistic Regression",
+              "SVM (RBF)",
+              "KNN"
+            ]
+          },
+          "P_blend": {
+            "spearman": 0.1429,
+            "kendall": 0.2,
+            "top1_hit": true,
+            "top2_hit": true,
+            "pred_ranking": [
+              "XGBoost",
+              "Random Forest",
+              "Decision Tree",
+              "Logistic Regression",
+              "SVM (RBF)",
+              "KNN"
+            ]
+          }
+        },
+        "outlier": {
+          "actual_top1": "XGBoost",
+          "P_global": {
+            "spearman": 0.7143,
+            "kendall": 0.4667,
+            "top1_hit": true,
+            "top2_hit": true,
+            "pred_ranking": [
+              "XGBoost",
+              "Decision Tree",
+              "Random Forest",
+              "Logistic Regression",
+              "SVM (RBF)",
+              "KNN"
+            ]
+          },
+          "P_sim": {
+            "spearman": 0.8286,
+            "kendall": 0.7333,
+            "top1_hit": true,
+            "top2_hit": true,
+            "pred_ranking": [
+              "XGBoost",
+              "Random Forest",
+              "Decision Tree",
+              "Logistic Regression",
+              "KNN",
+              "SVM (RBF)"
+            ]
+          },
+          "P_blend": {
+            "spearman": 0.8286,
+            "kendall": 0.7333,
+            "top1_hit": true,
+            "top2_hit": true,
+            "pred_ranking": [
+              "XGBoost",
+              "Random Forest",
+              "Decision Tree",
+              "Logistic Regression",
+              "KNN",
+              "SVM (RBF)"
+            ]
+          }
+        },
+        "label_noise": {
+          "actual_top1": "SVM (RBF)",
+          "P_global": {
+            "spearman": 0.3143,
+            "kendall": 0.2,
+            "top1_hit": false,
+            "top2_hit": true,
+            "pred_ranking": [
+              "Random Forest",
+              "SVM (RBF)",
+              "XGBoost",
+              "Logistic Regression",
+              "KNN",
+              "Decision Tree"
+            ]
+          },
+          "P_sim": {
+            "spearman": 0.1429,
+            "kendall": 0.0667,
+            "top1_hit": false,
+            "top2_hit": false,
+            "pred_ranking": [
+              "Random Forest",
+              "KNN",
+              "XGBoost",
+              "Logistic Regression",
+              "SVM (RBF)",
+              "Decision Tree"
+            ]
+          },
+          "P_blend": {
+            "spearman": 0.1429,
+            "kendall": 0.0667,
+            "top1_hit": false,
+            "top2_hit": false,
+            "pred_ranking": [
+              "Random Forest",
+              "KNN",
+              "XGBoost",
+              "Logistic Regression",
+              "SVM (RBF)",
+              "Decision Tree"
+            ]
+          }
+        }
+      },
+      "P_global_mean_spearman": 0.1571,
+      "P_sim_mean_spearman": 0.2143,
+      "P_blend_mean_spearman": 0.2143
+    }
+  ],
+  "overall_metrics": {
+    "spearman": {
+      "P_global": 0.1306,
+      "P_sim": 0.1884,
+      "P_blend": 0.1898
+    },
+    "kendall": {
+      "P_global": 0.0881,
+      "P_sim": 0.1398,
+      "P_blend": 0.1262
+    },
+    "top1_hit_rate": {
+      "P_global": 0.1429,
+      "P_sim": 0.2857,
+      "P_blend": 0.2143
+    },
+    "top2_hit_rate": {
+      "P_global": 0.3571,
+      "P_sim": 0.3571,
+      "P_blend": 0.3929
+    }
+  }
+}

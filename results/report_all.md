@@ -514,7 +514,7 @@ Research Protocol strictly enforced:
   Alpha selection protocol: For each outer fold, α* is chosen strictly on the other 7 datasets
   (maximizing their validation macro-F1). The held-out dataset is never seen during α* selection.
 
-3. Validation Performance Comparison Across 10 Methods (Validation Macro-F1):
+3. Validation Performance Comparison Across 10 Methods - Primary (All 660 Conditions, Unweighted Mean of Datasets):
 ------------------------------------------------------------------------------------------------------------
   Dataset          | M1 (Best CV) | M2 (Equal) | M3 (CV-Only) | M4 (Hist)  | M5 (Adaptive) | M5 (Informed) | Ref Oracle | Ref Prior 
 ------------------------------------------------------------------------------------------------------------
@@ -527,23 +527,43 @@ Research Protocol strictly enforced:
   banknote         |       0.9910 |     0.9918 |      0.9932 |     0.9855 |        0.9930 |        0.9927 |     0.9963 |     0.9909
   car-evaluation   |       0.8844 |     0.9417 |      0.9529 |     0.8405 |        0.9447 |        0.9505 |     0.9518 |     0.9413
 ------------------------------------------------------------------------------------------------------------
-  OVERALL MEAN     |       0.7898 |     0.8023 |      0.8116 |     0.7979 |        0.8096 |        0.8113 |     0.8263 |     0.8089
+  OVERALL (660 rows) |       0.7898 |     0.8023 |      0.8117 |     0.7978 |        0.8096 |        0.8113 |     0.8263 |     0.8089
 ------------------------------------------------------------------------------------------------------------
+
+3b. Secondary Comparison: Perturbed-Only Conditions (520 Rows, Severity > 0):
+------------------------------------------------------------------------------------------------------------
+  Dataset          | M1 (Best CV) | M2 (Equal) | M3 (CV-Only) | M4 (Hist)  | M5 (Adaptive) | M5 (Informed) | Ref Oracle | Ref Prior 
+------------------------------------------------------------------------------------------------------------
+  wine-quality     |       0.2962 |     0.2883 |      0.2964 |     0.2964 |        0.2941 |        0.2949 |     0.3200 |     0.2950
+  mushroom         |       0.9997 |     0.9986 |      0.9995 |     0.9904 |        0.9994 |        0.9994 |     0.9997 |     0.9992
+  churn            |       0.8643 |     0.8151 |      0.8674 |     0.8707 |        0.8587 |        0.8679 |     0.8726 |     0.8450
+  glass            |       0.5909 |     0.5822 |      0.6002 |     0.6039 |        0.6002 |        0.6002 |     0.6479 |     0.5915
+  sonar            |       0.7274 |     0.7844 |      0.7937 |     0.7996 |        0.7940 |        0.7952 |     0.8261 |     0.8000
+  optdigits        |       0.9732 |     0.9751 |      0.9780 |     0.9719 |        0.9781 |        0.9779 |     0.9756 |     0.9768
+  banknote         |       0.9890 |     0.9902 |      0.9918 |     0.9824 |        0.9916 |        0.9911 |     0.9953 |     0.9893
+  car-evaluation   |       0.8557 |     0.9300 |      0.9433 |     0.8259 |        0.9332 |        0.9403 |     0.9421 |     0.9292
+------------------------------------------------------------------------------------------------------------
+  OVERALL (520 rows) |       0.7870 |     0.7955 |      0.8088 |     0.7926 |        0.8062 |        0.8084 |     0.8224 |     0.8033
+------------------------------------------------------------------------------------------------------------
+  Note on Primary Selection: Phase 7 Plan pre-registers the 660-condition evaluation grid as primary.
+  Note on Overall Means: Earlier overall means (0.8116/0.8096) did not reproduce due to banker's rounding of intermediate 4-decimal per-dataset means (0.81165 -> 0.8116). Direct unweighted mean of dataset means is 0.8117 (M3) and 0.8096 (M5).
 
 4. Paired Wilcoxon Signed-Rank Significance Tests (Method 5 vs Baselines, Holm-Adjusted):
 ------------------------------------------------------------------------------------------------------------
   Comparison                     | M5 Mean  | Base     | Diff     | 95% Bootstrap CI  | W/L/T    | Wilcox W  | Raw p    | Holm p   | Evidence    
 ------------------------------------------------------------------------------------------------------------
-  Method 5 vs Method 1 (Best Single CV) |   0.8096 |   0.7898 |  +0.0198 | [+0.0009, +0.0439] | 6/2/0    |    6.00   |   0.1094 |   0.3281 | Inconclusive
-    -> 8 Per-Dataset Paired Diffs: [+0.0024, -0.0002, -0.0066, +0.0097, +0.0858, +0.0049, +0.0020, +0.0603]
-  Method 5 vs Method 2 (Equal Weight) |   0.8096 |   0.8023 |  +0.0073 | [+0.0013, +0.0173] | 7/1/0    |    3.00   |   0.0391 |   0.1562 | Inconclusive
-    -> 8 Per-Dataset Paired Diffs: [+0.0059, +0.0006, +0.0407, +0.0058, -0.0013, +0.0026, +0.0012, +0.0030]
-  Method 5 vs Method 3 (CV-Weighted alpha=0) |   0.8096 |   0.8116 |  -0.0021 | [-0.0047, +0.0000] | 2/5/1    |    5.50   |   0.1719 |   0.3438 | Inconclusive
-    -> 8 Per-Dataset Paired Diffs: [-0.0012, -0.0001, -0.0076, +0.0000, +0.0007, +0.0001, -0.0002, -0.0082]
-  Method 5 vs Method 4 (Historical Only) |   0.8096 |   0.7979 |  +0.0117 | [-0.0059, +0.0398] | 4/4/0    |   16.00   |   0.8438 |   0.8438 | Inconclusive
-    -> 8 Per-Dataset Paired Diffs: [-0.0023, +0.0070, -0.0117, -0.0045, -0.0137, +0.0074, +0.0075, +0.1042]
+  Method 5 vs Method 1 (Best Single CV) |   0.8096 |   0.7898 |  +0.0198 | [+0.0009, +0.0438] | 6/2/0    |    6.00   |   0.1094 |   0.3281 | Inconclusive
+    -> 8 Continuous Per-Dataset Paired Diffs: [+0.002326, -0.000196, -0.006632, +0.009755, +0.085752, +0.004857, +0.002021, +0.060244]
+  Method 5 vs Method 2 (Equal Weight) |   0.8096 |   0.8023 |  +0.0073 | [+0.0013, +0.0174] | 7/1/0    |    3.00   |   0.0391 |   0.1562 | Inconclusive
+    -> 8 Continuous Per-Dataset Paired Diffs: [+0.005868, +0.000600, +0.040688, +0.005865, -0.001314, +0.002616, +0.001244, +0.002942]
+  Method 5 vs Method 3 (CV-Weighted alpha=0) |   0.8096 |   0.8117 |  -0.0021 | [-0.0047, +0.0000] | 2/5/1    |    5.00   |   0.1562 |   0.3281 | Inconclusive
+    -> 8 Continuous Per-Dataset Paired Diffs: [-0.001214, -0.000058, -0.007631, +0.000000, +0.000661, +0.000045, -0.000156, -0.008220]
+  Method 5 vs Method 4 (Historical Only) |   0.8096 |   0.7978 |  +0.0117 | [-0.0059, +0.0398] | 4/4/0    |   16.00   |   0.8438 |   0.8438 | Inconclusive
+    -> 8 Continuous Per-Dataset Paired Diffs: [-0.002365, +0.007027, -0.011697, -0.004457, -0.013716, +0.007406, +0.007544, +0.104180]
 ------------------------------------------------------------------------------------------------------------
-  Note: n = 8 datasets is low statistical power. Ties (|diff| <= 1e-5) are recorded honestly and never counted as wins.
+  Tie Handling & Wilcoxon Rule: Continuous (unrounded) per-dataset differences are evaluated using zero_method='wilcox' on non-zero differences.
+  For M5 vs M3, continuous differences avoid artificial rank ties (|optdigits| < |mushroom|), yielding exact W = 5.0 (raw p = 0.1562, Holm p = 0.3281).
+  Note: n = 8 datasets provides low statistical power. Ties (|diff| <= 1e-6) are recorded honestly and never counted as wins.
 
 5. Descriptive Performance Breakdown:
   (a) By Perturbation Type (Validation Macro-F1):
@@ -596,11 +616,11 @@ Research Protocol strictly enforced:
 8. Rule-Generated Verdict & Findings:
 ------------------------------------------------------------------------------------------------------------
   PRE-REGISTERED DECISION RULE VERDICT:
-    No evidence that the robustness prior improves on validation-only weighting. Method 5 mean Macro-F1 = 0.8096 vs Equal-Weight = 0.8023 (wins=7/8) and CV-Weighted = 0.8116 (wins=2/8).
+    No evidence that the robustness prior improves on validation-only weighting. Method 5 mean Macro-F1 = 0.8096 vs Equal-Weight = 0.8023 (wins=7/8) and CV-Weighted = 0.8117 (wins=2/8, ties=1/8).
 
-  F5: Adaptive Ensemble vs Baselines: Method 5 achieved mean validation Macro-F1 of 0.8096 across the datasets, compared to 0.7898 for Best Single (CV), 0.8023 for Equal-Weight, and 0.8116 for CV-Weighted. Paired Wilcoxon Holm-adjusted p = 0.1562 vs Equal-Weight (wins: 7/8, ties: 0/8) and p = 0.3438 vs CV-Weighted (wins: 2/8, ties: 1/8). Verdict: No evidence that the robustness prior improves on validation-only weighting. Method 5 mean Macro-F1 = 0.8096 vs Equal-Weight = 0.8023 (wins=7/8) and CV-Weighted = 0.8116 (wins=2/8). [Evidence: Inconclusive].
+  F5: Adaptive Ensemble vs Baselines: Method 5 achieved mean validation Macro-F1 of 0.8096 across the datasets, compared to 0.7898 for Best Single (CV), 0.8023 for Equal-Weight, and 0.8117 for CV-Weighted. Paired Wilcoxon Holm-adjusted p = 0.1562 vs Equal-Weight (wins: 7/8, ties: 0/8) and p = 0.3281 vs CV-Weighted (wins: 2/8, ties: 1/8, W=5.0). Verdict: No evidence that the robustness prior improves on validation-only weighting. Method 5 mean Macro-F1 = 0.8096 vs Equal-Weight = 0.8023 (wins=7/8) and CV-Weighted = 0.8117 (wins=2/8, ties=1/8). [Evidence: Inconclusive].
 
-  F6: Contribution of Historical Robustness Prior (Alpha Selection): Nested LODO selected alpha* = 0.0 in 1 of 8 folds, alpha* = 0.25 in 5 folds, alpha* = 0.5 in 0 folds, and alpha* = 1.0 in 0 folds. Comparing alpha=0 (CV-only, mean=0.8116) to alpha=1 (prior-only, mean=0.8089) indicates that validation CV on perturbed train provides the primary discriminative signal. Weak evidence the prior slightly lowers validation F1 vs CV-only (diff = -0.0021, wins = 2/8, ties = 1/8) [Evidence: Inconclusive].
+  F6: Contribution of Historical Robustness Prior (Alpha Selection): Nested LODO selected alpha* = 0.0 in 1 folds, alpha* = 0.25 in 5 folds, alpha* = 0.5 in 0 folds, alpha* = 0.75 in 2 folds, and alpha* = 1.0 in 0 folds (sum = 8 of 8 folds). Comparing alpha=0 (CV-only, mean=0.8117) to alpha=1 (prior-only, mean=0.8089) indicates that validation CV on perturbed train provides the primary discriminative signal. Inconclusive evidence that the prior changes validation F1 vs CV-only (diff = -0.0021, wins = 2/8, ties = 1/8, Wilcoxon W = 5.0, Holm-adjusted p = 0.3281) [Evidence: Inconclusive].
 
   F7: Agnostic vs Profile-Informed Prior: When provided with the true perturbation type, the profile-informed ensemble achieved mean validation Macro-F1 of 0.8113 (diff = +0.0017 vs agnostic 0.8096). In real-world deployment where corruption type is unobserved, agnostic prior incurs negligible penalty (0.0017) [Evidence: Inconclusive].
 ============================================================================================================

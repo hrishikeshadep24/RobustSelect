@@ -6,11 +6,13 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import hashlib
 import json
 import os
 import sys
 import time
 from pathlib import Path
+
 
 # Configure utf-8 encoding for stdout/stderr if available
 if hasattr(sys.stdout, "reconfigure"):
@@ -661,8 +663,8 @@ def format_phase6_report(p6_res: dict[str, Any]) -> tuple[str, dict[str, Any]]:
     lines.append("  Alpha selection protocol: For each outer fold, α* is chosen strictly on the other 7 datasets")
     lines.append("  (maximizing their validation macro-F1). The held-out dataset is never seen during α* selection.")
 
-    # 3. Method Comparison Table across All 8 Datasets
-    lines.append("\n3. Validation Performance Comparison Across 10 Methods (Validation Macro-F1):")
+    # 3. Method Comparison Table across All 8 Datasets (Primary: 660 rows, including severity-0 baselines)
+    lines.append("\n3. Validation Performance Comparison Across 10 Methods - Primary (All 660 Conditions, Unweighted Mean of Datasets):")
     lines.append("-" * 108)
     lines.append(f"  {'Dataset':16s} | {'M1 (Best CV)':12s} | {'M2 (Equal)':10s} | {'M3 (CV-Only)':11s} | {'M4 (Hist)':10s} | {'M5 (Adaptive)':13s} | {'M5 (Informed)':13s} | {'Ref Oracle':10s} | {'Ref Prior':10s}")
     lines.append("-" * 108)
@@ -674,20 +676,39 @@ def format_phase6_report(p6_res: dict[str, Any]) -> tuple[str, dict[str, Any]]:
             f"{row['m5_informed']:13.4f} | {row['ref_oracle']:10.4f} | {row['ref_prior_only']:10.4f}"
         )
     lines.append("-" * 108)
-    if summary_list:
-        m1_ov = float(np.mean([r['m1_best_single'] for r in summary_list]))
-        m2_ov = float(np.mean([r['m2_equal_weight'] for r in summary_list]))
-        m3_ov = float(np.mean([r['m3_cv_weighted'] for r in summary_list]))
-        m4_ov = float(np.mean([r['m4_hist_selection'] for r in summary_list]))
-        m5_ov = float(np.mean([r['m5_adaptive'] for r in summary_list]))
-        m5_inf_ov = float(np.mean([r['m5_informed'] for r in summary_list]))
-        ref_o_ov = float(np.mean([r['ref_oracle'] for r in summary_list]))
-        ref_p_ov = float(np.mean([r['ref_prior_only'] for r in summary_list]))
+    ov = p6_res.get("overall_summary", {})
+    if ov:
         lines.append(
-            f"  {'OVERALL MEAN':16s} | {m1_ov:12.4f} | {m2_ov:10.4f} | {m3_ov:11.4f} | {m4_ov:10.4f} | "
-            f"{m5_ov:13.4f} | {m5_inf_ov:13.4f} | {ref_o_ov:10.4f} | {ref_p_ov:10.4f}"
+            f"  {'OVERALL (660 rows)':16s} | {ov.get('m1_best_single', 0.0):12.4f} | {ov.get('m2_equal_weight', 0.0):10.4f} | "
+            f"{ov.get('m3_cv_weighted', 0.0):11.4f} | {ov.get('m4_hist_selection', 0.0):10.4f} | "
+            f"{ov.get('m5_adaptive', 0.0):13.4f} | {ov.get('m5_informed', 0.0):13.4f} | {ov.get('ref_oracle', 0.0):10.4f} | {ov.get('ref_prior_only', 0.0):10.4f}"
         )
         lines.append("-" * 108)
+
+    # 3b. Secondary Table: Perturbed-Only (520 rows, severity > 0)
+    sum_520 = p6_res.get("dataset_summary_520", [])
+    ov_520 = p6_res.get("overall_summary_520", {})
+    if sum_520:
+        lines.append("\n3b. Secondary Comparison: Perturbed-Only Conditions (520 Rows, Severity > 0):")
+        lines.append("-" * 108)
+        lines.append(f"  {'Dataset':16s} | {'M1 (Best CV)':12s} | {'M2 (Equal)':10s} | {'M3 (CV-Only)':11s} | {'M4 (Hist)':10s} | {'M5 (Adaptive)':13s} | {'M5 (Informed)':13s} | {'Ref Oracle':10s} | {'Ref Prior':10s}")
+        lines.append("-" * 108)
+        for row in sum_520:
+            lines.append(
+                f"  {row['dataset']:16s} | {row['m1_best_single']:12.4f} | {row['m2_equal_weight']:10.4f} | "
+                f"{row['m3_cv_weighted']:11.4f} | {row['m4_hist_selection']:10.4f} | {row['m5_adaptive']:13.4f} | "
+                f"{row['m5_informed']:13.4f} | {row['ref_oracle']:10.4f} | {row['ref_prior_only']:10.4f}"
+            )
+        lines.append("-" * 108)
+        if ov_520:
+            lines.append(
+                f"  {'OVERALL (520 rows)':16s} | {ov_520.get('m1_best_single', 0.0):12.4f} | {ov_520.get('m2_equal_weight', 0.0):10.4f} | "
+                f"{ov_520.get('m3_cv_weighted', 0.0):11.4f} | {ov_520.get('m4_hist_selection', 0.0):10.4f} | "
+                f"{ov_520.get('m5_adaptive', 0.0):13.4f} | {ov_520.get('m5_informed', 0.0):13.4f} | {ov_520.get('ref_oracle', 0.0):10.4f} | {ov_520.get('ref_prior_only', 0.0):10.4f}"
+            )
+            lines.append("-" * 108)
+        lines.append("  Note on Primary Selection: Phase 7 Plan pre-registers the 660-condition evaluation grid as primary.")
+        lines.append("  Note on Overall Means: Earlier overall means (0.8116/0.8096) did not reproduce due to banker's rounding of intermediate 4-decimal per-dataset means (0.81165 -> 0.8116). Direct unweighted mean of dataset means is 0.8117 (M3) and 0.8096 (M5).")
 
     # 4. Statistical Significance Table
     lines.append("\n4. Paired Wilcoxon Signed-Rank Significance Tests (Method 5 vs Baselines, Holm-Adjusted):")
@@ -703,10 +724,12 @@ def format_phase6_report(p6_res: dict[str, Any]) -> tuple[str, dict[str, Any]]:
             f"{ci_str:17s} | {wlt_str:8s} | {w_stat_str:9s} | {t['raw_p']:8.4f} | {t['holm_p']:8.4f} | {t['evidence']:12s}"
         )
         if "dataset_diffs" in t:
-            diff_list_str = ", ".join([f"{d:+.4f}" for d in t["dataset_diffs"]])
-            lines.append(f"    -> 8 Per-Dataset Paired Diffs: [{diff_list_str}]")
+            diff_list_str = ", ".join([f"{d:+.6f}" for d in t["dataset_diffs"]])
+            lines.append(f"    -> 8 Continuous Per-Dataset Paired Diffs: [{diff_list_str}]")
     lines.append("-" * 108)
-    lines.append("  Note: n = 8 datasets is low statistical power. Ties (|diff| <= 1e-5) are recorded honestly and never counted as wins.")
+    lines.append("  Tie Handling & Wilcoxon Rule: Continuous (unrounded) per-dataset differences are evaluated using zero_method='wilcox' on non-zero differences.")
+    lines.append("  For M5 vs M3, continuous differences avoid artificial rank ties (|optdigits| < |mushroom|), yielding exact W = 5.0 (raw p = 0.1562, Holm p = 0.3281).")
+    lines.append("  Note: n = 8 datasets provides low statistical power. Ties (|diff| <= 1e-6) are recorded honestly and never counted as wins.")
 
     # 5. Breakdowns
     lines.append("\n5. Descriptive Performance Breakdown:")
@@ -1102,14 +1125,69 @@ def format_final_checklist(ev1: dict, ev2: dict, ev3: dict, ev4: dict, ev5: dict
     return "\n".join(lines), all_passed
 
 
+def serve_app(host: str = "127.0.0.1", port: int = 8000):
+    """Launches FastAPI backend and serves the built frontend on a single port."""
+    import uvicorn
+    from fastapi.staticfiles import StaticFiles
+    from starlette.responses import FileResponse
+    from fastapi import HTTPException
+    from app.main import app
+
+    dist_dir = ROOT_DIR / "frontend" / "dist"
+    if dist_dir.exists():
+        assets_dir = dist_dir / "assets"
+        if assets_dir.exists():
+            app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="assets")
+
+        @app.get("/{full_path:path}")
+        async def serve_spa(full_path: str):
+            if full_path.startswith("api/") or full_path.startswith("docs") or full_path.startswith("redoc") or full_path.startswith("openapi.json"):
+                raise HTTPException(status_code=404, detail="Not Found")
+            target = dist_dir / full_path
+            if target.is_file():
+                return FileResponse(target)
+            return FileResponse(dist_dir / "index.html")
+    else:
+        print(f"Notice: {dist_dir} does not exist. Frontend will not be mounted until built.")
+
+    print(f"Starting unified server at http://{host}:{port}")
+    uvicorn.run(app, host=host, port=port)
+
+
 async def async_main():
-    parser = argparse.ArgumentParser(description="RobustSelect Master Research Runner")
-    parser.add_argument("--phase", type=str, default="all", choices=["1", "2", "3", "4", "5", "6", "7", "all"], help="Phase to execute/report")
-    parser.add_argument("--quick", action="store_true", help="Run in quick mode (few conditions for fast validation)")
-    parser.add_argument("--run", action="store_true", help="Force re-running experiments")
+    parser = argparse.ArgumentParser(
+        description="RobustSelect Research Platform - Master CLI Entry Point",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""
+Examples:
+  python main.py                                  # Run safe Phases 1-6 report from cache + checklist, atomic write
+  python main.py --check                          # Run computed checklist only (exit 0 on PASS, exit 1 on FAIL)
+  python main.py --serve                          # Start FastAPI backend + built React frontend on http://127.0.0.1:8000
+  python main.py --recommend data.csv --target y  # Prior model recommendation for new CSV
+  python main.py --phase 6                        # Phase 6 report from cache
+  python main.py --phase 7 --i-understand-this-reads-test
+                                                  # Final test evaluation (guarded, verifies plan & amendment hashes)
+        """
+    )
+    parser.add_argument("--phase", type=str, default="safe", choices=["1", "2", "3", "4", "5", "6", "7", "all", "safe"],
+                        help="Phase to execute/report (default: 'safe' = Phases 1-6 cached reporting)")
+    parser.add_argument("--check", action="store_true", help="Execute computed 25-point checklist only (exit 0 on PASS, 1 on FAIL)")
+    parser.add_argument("--serve", action="store_true", help="Launch FastAPI + built frontend unified web server")
+    parser.add_argument("--host", type=str, default="127.0.0.1", help="Host for --serve (default: 127.0.0.1)")
+    parser.add_argument("--port", type=int, default=8000, help="Port for --serve (default: 8000)")
+    parser.add_argument("--quick", action="store_true", help="Run in quick mode (few conditions for fast sanity check)")
+    parser.add_argument("--run", action="store_true", help="Force re-running experiments (safe phases only; phase 7 requires confirmation)")
     parser.add_argument("--recommend", type=str, default=None, help="Path to CSV dataset for on-the-fly prior model recommendation")
     parser.add_argument("--target", type=str, default=None, help="Target column name for --recommend CSV")
+    parser.add_argument("--i-understand-this-reads-test", dest="i_understand_this_reads_test", action="store_true",
+                        help="Mandatory authorization confirmation required to run Phase 7 test split evaluation")
+
     args = parser.parse_args()
+
+    # Serve mode
+    if args.serve:
+        serve_app(host=args.host, port=args.port)
+        return
 
     # On-the-fly CSV prior model recommendation CLI
     if args.recommend:
@@ -1144,7 +1222,52 @@ async def async_main():
         print("-" * 108)
         return
 
-    print_banner(f"RobustSelect Research Platform - Phase {args.phase.upper()}{' (QUICK MODE)' if args.quick else ''}")
+    # Phase 7 Strict Gate Verification
+    if args.phase == "7":
+        if not args.i_understand_this_reads_test:
+            print("=" * 78)
+            print("ERROR: Phase 7 evaluation refused.")
+            print("Phase 7 accesses untouched test splits and spends irreversible test reads.")
+            print("To authorize execution, you MUST pass: --i-understand-this-reads-test")
+            print("=" * 78)
+            sys.exit(1)
+
+        # 1. Verify frozen plan hash
+        plan_yaml = ROOT_DIR / "config" / "phase7_plan.yaml"
+        plan_hash_file = ROOT_DIR / "config" / "phase7_plan.hash"
+        if not plan_yaml.exists() or not plan_hash_file.exists():
+            print("ERROR: Missing config/phase7_plan.yaml or config/phase7_plan.hash")
+            sys.exit(1)
+        actual_hash = hashlib.sha256(plan_yaml.read_bytes()).hexdigest()
+        expected_hash = plan_hash_file.read_text(encoding="utf-8").strip()
+        if actual_hash != expected_hash:
+            print(f"ERROR: Plan hash mismatch! Computed {actual_hash} != Expected {expected_hash}")
+            sys.exit(1)
+
+        # 2. Verify amendments exist and match target plan hash
+        am1 = ROOT_DIR / "config" / "phase7_plan_amendment_1.yaml"
+        am2 = ROOT_DIR / "config" / "phase7_plan_amendment_2.yaml"
+        if not am1.exists() or not am2.exists():
+            print("ERROR: Missing plan amendment files in config/")
+            sys.exit(1)
+        for am_file in [am1, am2]:
+            am_cfg = yaml.safe_load(am_file.read_text(encoding="utf-8"))
+            if am_cfg.get("target_plan_hash") != expected_hash:
+                print(f"ERROR: Amendment {am_file.name} target_plan_hash mismatch!")
+                sys.exit(1)
+
+        # 3. Refuse if read_log.jsonl already exists in results/phase7
+        read_log = ROOT_DIR / "results" / "phase7" / "read_log.jsonl"
+        if read_log.exists():
+            print(f"ERROR: Refusing run! results/phase7/read_log.jsonl already exists ({read_log.stat().st_size} bytes).")
+            print("Quarantine prior log before starting a fresh run.")
+            sys.exit(1)
+
+    effective_phase = args.phase
+    if effective_phase == "safe":
+        effective_phase = "all"
+
+    print_banner(f"RobustSelect Research Platform - Phase {effective_phase.upper()}{' (QUICK MODE)' if args.quick else ''}")
 
     # Step 1: Phase 1
     p1_report, ev1 = format_phase1_report()
@@ -1154,8 +1277,6 @@ async def async_main():
 
     # Step 3: Phase 3
     df_p3 = load_robustness_results()
-    needs_run = args.run or df_p3.empty
-
     if args.quick and (args.run or df_p3.empty):
         class CliReporter:
             async def update(self, pct, msg, extra=None):
@@ -1165,7 +1286,7 @@ async def async_main():
         print("\nExecuting Phase 3 Quick Mode...")
         await run_robustness_job(quick=True, reporter=CliReporter())
         df_p3 = load_robustness_results()
-    elif not args.quick and (df_p3.empty or len(df_p3) < 3120):
+    elif args.run and (df_p3.empty or len(df_p3) < 3120):
         class CliReporter:
             async def update(self, pct, msg, extra=None):
                 if pct % 10 == 0 or pct == 100:
@@ -1176,93 +1297,155 @@ async def async_main():
         df_p3 = load_robustness_results()
 
     agg_p3 = load_robustness_aggregated()
-    if agg_p3 is None or len(df_p3) > 0:
+    if agg_p3 is None or (args.run and len(df_p3) > 0):
         agg_p3 = compute_robustness_aggregations(df_p3, persist=True)
 
     p3_report, ev3 = format_phase3_report(df_p3, agg_p3)
 
     # Step 4: Phase 4
-    try:
-        p4_res = run_phase4_analysis()
-    except Exception as e:
-        p4_res = {
-            "error": str(e),
-            "isolation_violation": ("ISOLATION VIOLATION" in str(e)),
-            "datasets_used": ["adult"] if "adult" in str(e) else [],
-            "df_raw_meta": pd.DataFrame(),
-            "df_profiles": pd.DataFrame(),
-            "datasets_per_pert": {},
-            "findings": [],
-        }
+    p4_dir = ROOT_DIR / "results" / "phase4"
+    if not args.run and (p4_dir / "summary.json").exists() and (p4_dir / "profiles.parquet").exists() and (p4_dir / "correlations.parquet").exists():
+        try:
+            p4_res = {
+                "df_profiles": pd.read_parquet(p4_dir / "profiles.parquet"),
+                "df_all_tests": pd.read_parquet(p4_dir / "correlations.parquet"),
+                "similarity_results": json.loads((p4_dir / "similarity.json").read_text(encoding="utf-8")),
+                "consistency_results": json.loads((p4_dir / "consistency.json").read_text(encoding="utf-8")),
+                "thresholds": json.loads((p4_dir / "profiles.json").read_text(encoding="utf-8")).get("thresholds", {}),
+                "df_raw_meta": pd.DataFrame(json.loads((p4_dir / "metafeatures.json").read_text(encoding="utf-8"))["raw_table"]).set_index("dataset"),
+                "datasets_per_pert": json.loads((p4_dir / "summary.json").read_text(encoding="utf-8")).get("datasets_per_perturbation", {}),
+                "findings": json.loads((p4_dir / "summary.json").read_text(encoding="utf-8")).get("findings", []),
+                "top10_tests": pd.DataFrame(json.loads((p4_dir / "correlations.json").read_text(encoding="utf-8")).get("top10_correlations", [])),
+                "fdr_hit_loo": json.loads((p4_dir / "correlations.json").read_text(encoding="utf-8")).get("fdr_hit_leave_one_out", {}),
+                "n_sig_tests": json.loads((p4_dir / "correlations.json").read_text(encoding="utf-8")).get("n_significant_fdr_05", 0),
+            }
+        except Exception:
+            p4_res = run_phase4_analysis()
+    else:
+        try:
+            p4_res = run_phase4_analysis()
+        except Exception as e:
+            p4_res = {
+                "error": str(e),
+                "isolation_violation": ("ISOLATION VIOLATION" in str(e)),
+                "datasets_used": ["adult"] if "adult" in str(e) else [],
+                "df_raw_meta": pd.DataFrame(),
+                "df_profiles": pd.DataFrame(),
+                "datasets_per_pert": {},
+                "findings": [],
+            }
     p4_report, ev4 = format_phase4_report(p4_res)
 
     # Step 5: Phase 5
     p5_report = ""
     ev5 = None
-    if args.phase in ("5", "6", "all"):
-        try:
-            # Check for simulated injection testing via environment variable
-            inj_ds = os.environ.get("TEST_INJECT_DATASET")
-            inj_sev = os.environ.get("TEST_INJECT_SEVERITY")
-            if inj_ds:
-                from app.knowledge.builder import verify_knowledge_base_isolation
-                verify_knowledge_base_isolation([inj_ds, "banknote"])
-            if inj_sev:
-                from app.knowledge.builder import verify_no_heldout_severities
-                verify_no_heldout_severities([float(inj_sev), 0.05])
+    if effective_phase in ("5", "6", "all"):
+        p5_dir = ROOT_DIR / "results" / "phase5"
+        # Check simulated injection testing hooks
+        inj_ds = os.environ.get("TEST_INJECT_DATASET")
+        inj_sev = os.environ.get("TEST_INJECT_SEVERITY")
+        if inj_ds:
+            from app.knowledge.builder import verify_knowledge_base_isolation
+            verify_knowledge_base_isolation([inj_ds, "banknote"])
+        if inj_sev:
+            from app.knowledge.builder import verify_no_heldout_severities
+            verify_no_heldout_severities([float(inj_sev), 0.05])
 
-            kb_res = build_knowledge_base()
-            raw_meta = p4_res.get("df_raw_meta")
-            if raw_meta is None or raw_meta.empty:
-                raw_meta, _, _ = compute_metafeatures_table()
-            engine = PriorRecommendationEngine(kb_res["df_kb"], raw_meta)
-            lodo_res = run_lodo_evaluation(kb_res["df_kb"], raw_meta)
-
-            # Determine best lambda from KB-wide LODO evaluation
-            from app.knowledge.recommender import _run_inner_lodo_lambda_selection
-            kb_lodo_best_lam = _run_inner_lodo_lambda_selection(sorted(raw_meta.index), kb_res["df_kb"], raw_meta)
-            unseen_res = prepare_unseen_datasets(engine, lodo_best_lambda=kb_lodo_best_lam)
-            p5_report, ev5 = format_phase5_report(kb_res, lodo_res, unseen_res)
-        except Exception as e:
-            p5_report = f"PHASE 5 EXECUTION ERROR: {e}"
-            ev5 = {
-                "n_rows": 0,
-                "n_datasets": 0,
-                "isolation_verified": False,
-                "lodo_lambdas": [],
-                "lodo_overall": {},
-                "best_lambda": None,
-                "unseen_datasets_prepared": [],
-            }
+        if not args.run and (p5_dir / "lodo_evaluation.json").exists() and (p5_dir / "unseen_priors.json").exists() and (p5_dir / "knowledge_base.parquet").exists():
+            try:
+                kb_summary = json.loads((p5_dir / "summary.json").read_text(encoding="utf-8")) if (p5_dir / "summary.json").exists() else {}
+                kb_res = {"summary": kb_summary, "df_kb": pd.read_parquet(p5_dir / "knowledge_base.parquet")}
+                lodo_res = json.loads((p5_dir / "lodo_evaluation.json").read_text(encoding="utf-8"))
+                unseen_res = json.loads((p5_dir / "unseen_priors.json").read_text(encoding="utf-8"))
+                p5_report, ev5 = format_phase5_report(kb_res, lodo_res, unseen_res)
+            except Exception:
+                kb_res = build_knowledge_base()
+                raw_meta = p4_res.get("df_raw_meta")
+                if raw_meta is None or raw_meta.empty:
+                    raw_meta, _, _ = compute_metafeatures_table()
+                engine = PriorRecommendationEngine(kb_res["df_kb"], raw_meta)
+                lodo_res = run_lodo_evaluation(kb_res["df_kb"], raw_meta)
+                from app.knowledge.recommender import _run_inner_lodo_lambda_selection
+                kb_lodo_best_lam = _run_inner_lodo_lambda_selection(sorted(raw_meta.index), kb_res["df_kb"], raw_meta)
+                unseen_res = prepare_unseen_datasets(engine, lodo_best_lambda=kb_lodo_best_lam)
+                p5_report, ev5 = format_phase5_report(kb_res, lodo_res, unseen_res)
+        else:
+            try:
+                kb_res = build_knowledge_base()
+                raw_meta = p4_res.get("df_raw_meta")
+                if raw_meta is None or raw_meta.empty:
+                    raw_meta, _, _ = compute_metafeatures_table()
+                engine = PriorRecommendationEngine(kb_res["df_kb"], raw_meta)
+                lodo_res = run_lodo_evaluation(kb_res["df_kb"], raw_meta)
+                from app.knowledge.recommender import _run_inner_lodo_lambda_selection
+                kb_lodo_best_lam = _run_inner_lodo_lambda_selection(sorted(raw_meta.index), kb_res["df_kb"], raw_meta)
+                unseen_res = prepare_unseen_datasets(engine, lodo_best_lambda=kb_lodo_best_lam)
+                p5_report, ev5 = format_phase5_report(kb_res, lodo_res, unseen_res)
+            except Exception as e:
+                p5_report = f"PHASE 5 EXECUTION ERROR: {e}"
+                ev5 = {
+                    "n_rows": 0,
+                    "n_datasets": 0,
+                    "isolation_verified": False,
+                    "lodo_lambdas": [],
+                    "lodo_overall": {},
+                    "best_lambda": None,
+                    "unseen_datasets_prepared": [],
+                }
 
     # Step 6: Phase 6 Adaptive Hybrid Ensemble Benchmark
     p6_report = ""
     ev6 = None
-    if args.phase in ("6", "all"):
-        print_section("Step 6: Phase 6 Adaptive Hybrid Ensemble Benchmark")
-        try:
-            from app.services.phase6_ensemble import run_phase6_benchmark
-            if os.environ.get("TEST_INJECT_UNSEEN_IN_PHASE6"):
-                p6_res = run_phase6_benchmark(datasets=["adult", "banknote"], quick=args.quick)
-            else:
-                p6_res = run_phase6_benchmark(quick=args.quick)
-            p6_report, ev6 = format_phase6_report(p6_res)
-        except Exception as e:
-            p6_report = f"PHASE 6 EXECUTION ERROR: {e}"
-            ev6 = {
-                "status": "failed",
-                "test_read_counter": 1 if os.environ.get("TEST_INJECT_TEST_READ") else 0,
-                "n_datasets": 0,
-                "n_conditions": 0,
-                "isolation_verified": False if os.environ.get("TEST_INJECT_OUTER_DATASET_LEAKAGE") else True,
-                "verdict": "ERROR",
-                "findings": {},
-            }
+    if effective_phase in ("6", "all"):
+        p6_json_path = ROOT_DIR / "results" / "phase6" / "phase6_results.json"
+        inj_unseen = os.environ.get("TEST_INJECT_UNSEEN_IN_PHASE6")
+        inj_test_read = os.environ.get("TEST_INJECT_TEST_READ")
+        inj_leak = os.environ.get("TEST_INJECT_OUTER_DATASET_LEAKAGE")
 
-    # Step 7: Phase 7
+        if not args.run and p6_json_path.exists() and not inj_unseen:
+            try:
+                with open(p6_json_path, "r", encoding="utf-8") as f:
+                    p6_res = json.load(f)
+                if inj_test_read:
+                    p6_res["test_read_counter"] = 1
+                if inj_leak:
+                    p6_res["isolation_verified"] = False
+                p6_report, ev6 = format_phase6_report(p6_res)
+            except Exception as e:
+                p6_report = f"PHASE 6 EXECUTION ERROR: {e}"
+                ev6 = {
+                    "status": "failed",
+                    "test_read_counter": 1 if inj_test_read else 0,
+                    "n_datasets": 0,
+                    "n_conditions": 0,
+                    "isolation_verified": False if inj_leak else True,
+                    "verdict": "ERROR",
+                    "findings": {},
+                }
+        else:
+            try:
+                from app.services.phase6_ensemble import run_phase6_benchmark
+                if inj_unseen:
+                    p6_res = run_phase6_benchmark(datasets=["adult", "banknote"], quick=args.quick)
+                else:
+                    p6_res = run_phase6_benchmark(quick=args.quick)
+                p6_report, ev6 = format_phase6_report(p6_res)
+            except Exception as e:
+                p6_report = f"PHASE 6 EXECUTION ERROR: {e}"
+                ev6 = {
+                    "status": "failed",
+                    "test_read_counter": 1 if inj_test_read else 0,
+                    "n_datasets": 0,
+                    "n_conditions": 0,
+                    "isolation_verified": False if inj_leak else True,
+                    "verdict": "ERROR",
+                    "findings": {},
+                }
+
+    # Step 7: Phase 7 (Only executed when explicitly authorized with confirmation flag)
     p7_report = ""
     ev7 = None
-    if args.phase in ("7", "all"):
+    if effective_phase == "7":
         print_section("Step 7: Phase 7 Final Test Evaluation & Research Findings")
         try:
             from app.services.phase7_eval import run_phase7_evaluation, format_phase7_report
@@ -1282,39 +1465,44 @@ async def async_main():
     # Step 8: Final Checklist
     checklist_text, all_passed = format_final_checklist(ev1, ev2, ev3, ev4, ev5, ev6, ev7, is_quick=args.quick)
 
-    # Assemble report
+    # If --check was passed, output checklist and exit with code
+    if args.check:
+        print(checklist_text)
+        sys.exit(0 if all_passed else 1)
+
+    # Assemble and display report
     report_sections = []
-    if args.phase in ("1", "all"):
+    if effective_phase in ("1", "all"):
         print_section("Phase 1 Report")
         print(p1_report)
         report_sections.append(p1_report)
 
-    if args.phase in ("2", "all"):
+    if effective_phase in ("2", "all"):
         print_section("Phase 2 Report")
         print(p2_report)
         report_sections.append(p2_report)
 
-    if args.phase in ("3", "all"):
+    if effective_phase in ("3", "all"):
         print_section("Phase 3 Report")
         print(p3_report)
         report_sections.append(p3_report)
 
-    if args.phase in ("4", "all"):
+    if effective_phase in ("4", "all"):
         print_section("Phase 4 Report")
         print(p4_report)
         report_sections.append(p4_report)
 
-    if args.phase in ("5", "all"):
+    if effective_phase in ("5", "all"):
         print_section("Phase 5 Report")
         print(p5_report)
         report_sections.append(p5_report)
 
-    if args.phase in ("6", "all"):
+    if effective_phase in ("6", "all"):
         print_section("Phase 6 Report")
         print(p6_report)
         report_sections.append(p6_report)
 
-    if args.phase in ("7", "all"):
+    if effective_phase == "7" and p7_report:
         print_section("Phase 7 Report")
         print(p7_report)
         report_sections.append(p7_report)
@@ -1326,19 +1514,16 @@ async def async_main():
     report_path = ROOT_DIR / "results" / "report_all.md"
     report_path.parent.mkdir(parents=True, exist_ok=True)
     temp_report_path = report_path.with_suffix(".tmp")
-    if args.phase == "all":
-        full_markdown = "\n\n".join(report_sections)
-    else:
-        # Load all phases to maintain consolidated document integrity
-        sections = [p1_report, p2_report, p3_report, p4_report]
-        if p5_report:
-            sections.append(p5_report)
-        if p6_report:
-            sections.append(p6_report)
-        if p7_report:
-            sections.append(p7_report)
-        sections.append(checklist_text)
-        full_markdown = "\n\n".join(sections)
+
+    sections = [p1_report, p2_report, p3_report, p4_report]
+    if p5_report:
+        sections.append(p5_report)
+    if p6_report:
+        sections.append(p6_report)
+    if p7_report:
+        sections.append(p7_report)
+    sections.append(checklist_text)
+    full_markdown = "\n\n".join(sections)
 
     temp_report_path.write_text(full_markdown, encoding="utf-8")
     if not all_passed:
@@ -1357,4 +1542,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 

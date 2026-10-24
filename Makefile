@@ -1,31 +1,34 @@
-.PHONY: dev test test-backend lint install clean help
+.PHONY: dev test build submit lint install clean help check
 
 help:
+	@echo "RobustSelect Research Platform"
 	@echo "Available commands:"
-	@echo "  make dev          - Run both backend and frontend development servers"
-	@echo "  make test         - Run backend test suite"
-	@echo "  make lint         - Run backend and frontend linters"
-	@echo "  make install      - Install dependencies for backend and frontend"
-
-dev-backend:
-	cd backend && python -m uvicorn app.main:app --reload --port 8000
-
-dev-frontend:
-	cd frontend && npm run dev
+	@echo "  make dev          - Run unified FastAPI backend + built frontend server"
+	@echo "  make test         - Run full pytest test suite"
+	@echo "  make build        - Build frontend assets with Vite"
+	@echo "  make check        - Run 25-point validation checklist"
+	@echo "  make submit       - Produce submission.zip excluding venvs and quarantined files"
+	@echo "  make install      - Install Python and Node dependencies"
 
 dev:
-	@bash -c "trap 'kill 0' EXIT; (cd backend && python -m uvicorn app.main:app --reload --port 8000) & (cd frontend && npm run dev) & wait"
+	python main.py --serve
 
 test:
-	cd backend && python -m pytest tests/ -v
+	python -m pytest backend/tests/ -v
 
-test-backend:
-	cd backend && python -m pytest tests/ -v
+build:
+	cd frontend && npm run build
+
+check:
+	python main.py --check
+
+submit:
+	python scripts/create_submission_zip.py
 
 lint:
 	cd backend && python -m ruff check app/ || echo "Ruff check complete"
 	cd frontend && npm run lint || echo "Frontend lint complete"
 
 install:
-	python -m pip install -r backend/requirements.txt
+	python -m pip install -r requirements.txt
 	cd frontend && npm install
