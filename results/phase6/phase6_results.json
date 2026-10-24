@@ -332,14 +332,14 @@
       "comparison": "Method 5 vs Method 3 (CV-Weighted alpha=0)",
       "baseline_col": "m3_cv_weighted",
       "dataset_diffs": [
-        -0.001214,
-        -5.8e-05,
+        -0.000156,
+        -0.00822,
         -0.007631,
         0.0,
-        0.000661,
+        -5.8e-05,
         4.5e-05,
-        -0.000156,
-        -0.00822
+        0.000661,
+        -0.001214
       ],
       "dataset_diffs_4dec": [
         -0.0012,
@@ -363,8 +363,19 @@
       "ties": 1,
       "wilcoxon_stat": 5.0,
       "raw_p": 0.1562,
-      "holm_p": 0.3281,
-      "evidence": "Inconclusive"
+      "holm_p": 0.3125,
+      "evidence": "Inconclusive",
+      "dataset_diffs_full_precision": {
+        "banknote": -0.00015578947368422025,
+        "car-evaluation": -0.008220000000000005,
+        "churn": -0.00763052631578931,
+        "glass": 0.0,
+        "mushroom": -5.7777777777823225e-05,
+        "optdigits": 4.526315789477042e-05,
+        "sonar": 0.0006610526315788956,
+        "wine-quality": -0.0012136842105263668
+      },
+      "tie_handling": "zero_method='wilcox' (glass=0.0 discarded, ranks 1-7 assigned; optdigits=+0.000045, sonar=+0.000661 positive sum W=5.0)"
     },
     {
       "comparison": "Method 5 vs Method 4 (Historical Only)",
@@ -1050,5 +1061,7 @@
     "alpha_0.75": 0.8062,
     "alpha_1.0": 0.8033
   },
-  "primary_version": "660_rows_including_severity_0"
+  "primary_version": "660_rows_including_severity_0",
+  "argmax_alpha_660": 0.25,
+  "argmax_alpha_520": 0.0
 }

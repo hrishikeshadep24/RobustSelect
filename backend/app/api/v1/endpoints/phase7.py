@@ -9,10 +9,10 @@ import yaml
 from app.core.config import settings
 
 router = APIRouter(prefix="/phase7", tags=["phase7"])
-ROOT_DIR = Path(__file__).resolve().parent.parent.parent.parent.parent
-CONFIG_DIR = ROOT_DIR / "config"
+ROOT_DIR = settings.config_dir.parent
+CONFIG_DIR = settings.config_dir
 DOCS_DIR = ROOT_DIR / "docs"
-RESULTS_PHASE7 = ROOT_DIR / "results" / "phase7"
+RESULTS_PHASE7 = settings.results_dir / "phase7"
 
 
 @router.get("/status")
@@ -85,3 +85,31 @@ def get_phase7_status():
         "methods_evaluated": plan_info.get("methods", {}).get("methods_evaluated", []),
         "decision_rule": plan_info.get("research_questions", {}).get("primary", {}).get("decision_rule", ""),
     }
+
+
+@router.get("/bundle")
+def download_evidence_bundle():
+    """Produce zip archive of frozen plan, amendments, hashes, and deviations excluding test results."""
+    import io
+    import zipfile
+    from fastapi.responses import Response
+
+    zip_buffer = io.BytesIO()
+    with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zf:
+        for f in [
+            CONFIG_DIR / "phase7_plan.yaml",
+            CONFIG_DIR / "phase7_plan.hash",
+            CONFIG_DIR / "phase7_plan_amendment_1.yaml",
+            CONFIG_DIR / "phase7_plan_amendment_2.yaml",
+            CONFIG_DIR / "phase7_file_manifest.json",
+            DOCS_DIR / "phase7_deviations.md",
+        ]:
+            if f.exists():
+                zf.write(f, arcname=f.name)
+    zip_buffer.seek(0)
+    return Response(
+        content=zip_buffer.getvalue(),
+        media_type="application/zip",
+        headers={"Content-Disposition": "attachment; filename=evidence_bundle.zip"}
+    )
+

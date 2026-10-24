@@ -146,13 +146,13 @@ def test_nested_lodo_evaluation_metrics():
     assert lodo["verdict_status"] in ("similarity_helps", "no_evidence_similarity_improves")
 
 
-def test_unseen_datasets_preparation():
+def test_unseen_datasets_preparation(tmp_path):
     """Verify unseen datasets preparation generates splits, OOD flags, evidence tables, and explanations."""
     kb_res = build_knowledge_base()
     raw_meta, _, _ = compute_metafeatures_table()
     engine = PriorRecommendationEngine(kb_res["df_kb"], raw_meta)
 
-    unseen_res = prepare_unseen_datasets(engine)
+    unseen_res = prepare_unseen_datasets(engine, output_dir=tmp_path)
     assert "adult" in unseen_res and "letter" in unseen_res
 
     # Check adult
