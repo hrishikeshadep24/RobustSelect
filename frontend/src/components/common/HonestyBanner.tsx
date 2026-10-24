@@ -1,0 +1,60 @@
+import React from 'react'
+import { AlertTriangle, ShieldCheck, Info, AlertCircle } from 'lucide-react'
+import { cn } from '@/lib/utils'
+
+export type HonestyBannerType = 'validation-only' | 'low-power' | 'no-prior-evidence' | 'descriptive-only'
+
+interface HonestyBannerProps {
+  type: HonestyBannerType
+  className?: string
+  customMessage?: string
+}
+
+const BANNER_CONFIG: Record<HonestyBannerType, { title: string; defaultMsg: string; icon: React.ElementType; colorClass: string }> = {
+  'validation-only': {
+    title: 'Validation Only — Test Splits Untouched',
+    defaultMsg: 'All metrics and selections shown are derived strictly on train/validation splits. The 20% test partition was never accessed during model tuning or selection.',
+    icon: ShieldCheck,
+    colorClass: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-900 dark:text-emerald-200',
+  },
+  'low-power': {
+    title: 'Low Statistical Power (n = 8 Datasets)',
+    defaultMsg: 'Sample size of 8 datasets limits statistical power for non-parametric tests (Wilcoxon, Kendall W). Non-significant p-values indicate absence of evidence, not proof of the null hypothesis.',
+    icon: AlertTriangle,
+    colorClass: 'border-amber-500/40 bg-amber-500/10 text-amber-900 dark:text-amber-200',
+  },
+  'no-prior-evidence': {
+    title: 'Absence of Prior Benefit Evidence',
+    defaultMsg: 'Pre-registered benchmarks found no statistically significant evidence that the historical robustness prior improves on validation CV-only weighting (Method 3).',
+    icon: AlertCircle,
+    colorClass: 'border-blue-500/40 bg-blue-500/10 text-blue-900 dark:text-blue-200',
+  },
+  'descriptive-only': {
+    title: 'Descriptive Analysis Only (adult & letter)',
+    defaultMsg: 'Meta-features and neighbor distances for unseen datasets were computed strictly on 60% Train + 20% Val splits. No models were trained or evaluated on test partitions.',
+    icon: Info,
+    colorClass: 'border-purple-500/40 bg-purple-500/10 text-purple-900 dark:text-purple-200',
+  },
+}
+
+export function HonestyBanner({ type, className, customMessage }: HonestyBannerProps) {
+  const conf = BANNER_CONFIG[type]
+  const Icon = conf.icon
+
+  return (
+    <div
+      role="alert"
+      className={cn(
+        'flex items-start gap-3 p-3.5 rounded-lg border text-xs leading-relaxed font-sans shadow-sm',
+        conf.colorClass,
+        className
+      )}
+    >
+      <Icon size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
+      <div className="flex-1">
+        <strong className="font-semibold block">{conf.title}</strong>
+        <p className="mt-0.5 opacity-90">{customMessage || conf.defaultMsg}</p>
+      </div>
+    </div>
+  )
+}

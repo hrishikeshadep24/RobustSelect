@@ -1125,7 +1125,7 @@ def format_final_checklist(ev1: dict, ev2: dict, ev3: dict, ev4: dict, ev5: dict
     return "\n".join(lines), all_passed
 
 
-def serve_app(host: str = "127.0.0.1", port: int = 8000):
+async def serve_app(host: str = "127.0.0.1", port: int = 8000):
     """Launches FastAPI backend and serves the built frontend on a single port."""
     import uvicorn
     from fastapi.staticfiles import StaticFiles
@@ -1151,7 +1151,9 @@ def serve_app(host: str = "127.0.0.1", port: int = 8000):
         print(f"Notice: {dist_dir} does not exist. Frontend will not be mounted until built.")
 
     print(f"Starting unified server at http://{host}:{port}")
-    uvicorn.run(app, host=host, port=port)
+    config = uvicorn.Config(app, host=host, port=port, log_level="info")
+    server = uvicorn.Server(config)
+    await server.serve()
 
 
 async def async_main():
@@ -1186,7 +1188,7 @@ Examples:
 
     # Serve mode
     if args.serve:
-        serve_app(host=args.host, port=args.port)
+        await serve_app(host=args.host, port=args.port)
         return
 
     # On-the-fly CSV prior model recommendation CLI

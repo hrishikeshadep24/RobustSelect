@@ -4,7 +4,8 @@ import { useAppStore } from '@/store'
 import { cn } from '@/lib/utils'
 import {
   Lock, CheckCircle2, ChevronRight, Beaker, Zap, BarChart3,
-  Brain, Target, TrendingUp, Globe, PanelLeftClose, PanelLeft,
+  Brain, Target, TrendingUp, Globe, PanelLeftClose, PanelLeft, Home,
+  AlertCircle
 } from 'lucide-react'
 
 const PHASE_ICONS = [Beaker, Zap, BarChart3, Brain, Target, TrendingUp, Globe]
@@ -18,19 +19,29 @@ const PHASE_COLORS = [
   'hsl(280 70% 60%)',
 ]
 
+// Status per specification:
+// Phase 1-3: done
+// Phase 4-6: validation-only
+// Phase 7: not run
+const PHASE_STATUS_SPEC: Record<number, { label: string; statusClass: string }> = {
+  1: { label: 'done', statusClass: 'text-emerald-500 bg-emerald-500/10' },
+  2: { label: 'done', statusClass: 'text-emerald-500 bg-emerald-500/10' },
+  3: { label: 'done', statusClass: 'text-emerald-500 bg-emerald-500/10' },
+  4: { label: 'val-only', statusClass: 'text-amber-500 bg-amber-500/10' },
+  5: { label: 'val-only', statusClass: 'text-amber-500 bg-amber-500/10' },
+  6: { label: 'val-only', statusClass: 'text-amber-500 bg-amber-500/10' },
+  7: { label: 'not run', statusClass: 'text-slate-400 bg-slate-500/10' },
+}
+
 interface SidebarProps {
   phase1Locked: boolean
 }
 
 export function Sidebar({ phase1Locked }: SidebarProps) {
   const location = useLocation()
-  const { sidebarCollapsed, toggleSidebar, currentPhase } = useAppStore()
+  const { sidebarCollapsed, toggleSidebar } = useAppStore()
 
-  const getPhaseStatus = (phase: Phase): Phase['status'] => {
-    if (phase.id === 1) return phase1Locked ? 'done' : 'active'
-    if ((phase.id === 2 || phase.id === 3 || phase.id === 6) && phase1Locked) return 'available'
-    return 'locked'
-  }
+  const isHome = location.pathname === '/'
 
   return (
     <aside
@@ -41,123 +52,119 @@ export function Sidebar({ phase1Locked }: SidebarProps) {
         sidebarCollapsed ? 'w-14' : 'w-64'
       )}
     >
-      {/* Logo */}
+      {/* Header Logo */}
       <div className="flex items-center h-14 px-3 border-b border-sidebar-border shrink-0">
         {!sidebarCollapsed && (
-          <div className="flex items-center gap-2 flex-1 min-w-0">
+          <Link to="/" className="flex items-center gap-2 flex-1 min-w-0">
             <div className="w-7 h-7 rounded-lg bg-primary flex items-center justify-center shrink-0">
               <Beaker size={14} className="text-primary-foreground" />
             </div>
             <div className="min-w-0">
-              <div className="text-sm font-semibold truncate">DataSense</div>
-              <div className="text-[10px] text-muted-foreground truncate">Research Platform</div>
+              <div className="text-sm font-semibold truncate text-foreground">DataSense</div>
+              <div className="text-[10px] text-muted-foreground truncate">Submission Platform</div>
             </div>
-          </div>
+          </Link>
         )}
         <button
           onClick={toggleSidebar}
-          className="p-1.5 rounded-md hover:bg-muted transition-colors ml-auto"
+          className="p-1.5 rounded-md hover:bg-muted transition-colors ml-auto text-muted-foreground hover:text-foreground"
           title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         >
-          {sidebarCollapsed
-            ? <PanelLeft size={16} className="text-muted-foreground" />
-            : <PanelLeftClose size={16} className="text-muted-foreground" />
-          }
+          {sidebarCollapsed ? <PanelLeft size={16} /> : <PanelLeftClose size={16} />}
         </button>
       </div>
 
-      {/* Phase stepper */}
-      <nav className="flex-1 overflow-y-auto py-4 px-2 space-y-1">
+      {/* Navigation items */}
+      <nav className="flex-1 overflow-y-auto py-3 px-2 space-y-1">
+        {/* Home / Overview Link */}
+        <Link
+          to="/"
+          className={cn(
+            'flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium transition-colors',
+            isHome
+              ? 'bg-primary/10 text-primary font-semibold'
+              : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground'
+          )}
+          title={sidebarCollapsed ? 'Research Overview' : undefined}
+        >
+          <div className={cn(
+            'w-7 h-7 rounded-lg flex items-center justify-center shrink-0',
+            isHome ? 'bg-primary text-primary-foreground' : 'bg-muted/50 text-muted-foreground'
+          )}>
+            <Home size={14} />
+          </div>
+          {!sidebarCollapsed && (
+            <div className="flex-1 truncate">
+              Overview & Hypotheses
+            </div>
+          )}
+        </Link>
+
         {!sidebarCollapsed && (
-          <div className="px-2 mb-3 text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
-            Phases
+          <div className="px-2 pt-3 pb-1 text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
+            Experimental Phases
           </div>
         )}
+
         {PHASES.map((phase, idx) => {
-          const status = getPhaseStatus(phase)
           const Icon = PHASE_ICONS[idx]
           const isActive = location.pathname === `/phase/${phase.id}`
-          const isLocked = status === 'locked'
           const color = PHASE_COLORS[idx]
+          const statusSpec = PHASE_STATUS_SPEC[phase.id] || { label: 'val-only', statusClass: 'text-amber-500 bg-amber-500/10' }
 
           return (
             <div key={phase.id}>
               <Link
-                to={isLocked ? '#' : `/phase/${phase.id}`}
-                onClick={isLocked ? (e) => e.preventDefault() : undefined}
+                to={`/phase/${phase.id}`}
                 className={cn(
-                  'sidebar-item',
-                  isActive && !isLocked ? 'sidebar-item-active' : 'sidebar-item-hover',
-                  isLocked ? 'sidebar-item-locked' : '',
+                  'flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs transition-colors group',
+                  isActive
+                    ? 'bg-muted text-foreground font-semibold shadow-sm'
+                    : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground'
                 )}
-                title={sidebarCollapsed ? `Phase ${phase.id}: ${phase.name}` : undefined}
+                title={sidebarCollapsed ? `P${phase.id}: ${phase.name} (${statusSpec.label})` : undefined}
               >
                 <div
-                  className={cn(
-                    'w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-colors',
-                    isActive ? 'bg-primary/20' : 'bg-muted/50',
-                  )}
-                  style={isActive ? { backgroundColor: `${color}20`, color } : {}}
+                  className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-colors"
+                  style={{
+                    backgroundColor: isActive ? `${color}25` : 'transparent',
+                    color: color,
+                  }}
                 >
-                  {status === 'done' ? (
-                    <CheckCircle2 size={14} style={{ color }} />
-                  ) : isLocked ? (
-                    <Lock size={12} className="text-muted-foreground" />
-                  ) : (
-                    <Icon size={14} style={{ color: isActive ? color : undefined }} />
-                  )}
+                  <Icon size={14} />
                 </div>
 
                 {!sidebarCollapsed && (
                   <>
                     <div className="flex-1 min-w-0">
-                      <div className={cn(
-                        'text-xs font-medium truncate',
-                        isActive ? 'text-primary' : isLocked ? 'text-muted-foreground' : ''
-                      )}>
+                      <div className="truncate text-xs">
                         P{phase.id} · {phase.name}
                       </div>
-                      {!isLocked && (
-                        <div className="text-[10px] text-muted-foreground truncate">
-                          {phase.description}
-                        </div>
-                      )}
                     </div>
-                    {isActive && !isLocked && (
-                      <ChevronRight size={12} className="text-primary shrink-0" />
-                    )}
-                    {isLocked && (
-                      <span className="text-[9px] text-muted-foreground shrink-0">LOCKED</span>
-                    )}
+                    <span className={cn(
+                      'text-[9px] uppercase font-mono font-bold px-1.5 py-0.5 rounded shrink-0',
+                      statusSpec.statusClass
+                    )}>
+                      {statusSpec.label}
+                    </span>
                   </>
                 )}
               </Link>
-
-              {/* Phase 1→2 connector line */}
-              {idx < PHASES.length - 1 && !sidebarCollapsed && (
-                <div className="flex items-center ml-5 my-0.5">
-                  <div className={cn(
-                    'w-px h-3',
-                    status === 'done' ? 'bg-primary/40' : 'bg-border'
-                  )} />
-                </div>
-              )}
             </div>
           )
         })}
       </nav>
 
-      {/* Bottom status */}
+      {/* Bottom Integrity Indicator */}
       {!sidebarCollapsed && (
-        <div className="px-3 py-3 border-t border-sidebar-border">
-          <div className="flex items-center gap-2">
-            <div className={cn(
-              'w-2 h-2 rounded-full',
-              phase1Locked ? 'bg-green-500' : 'bg-amber-500 animate-pulse'
-            )} />
-            <span className="text-[11px] text-muted-foreground">
-              {phase1Locked ? 'Phase 1 locked' : 'Phase 1 active'}
-            </span>
+        <div className="px-3 py-3 border-t border-sidebar-border bg-muted/20">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-emerald-500" />
+              <span className="text-[11px] font-mono text-muted-foreground">Zero Leakage</span>
+            </div>
+            <span className="text-[10px] font-mono text-muted-foreground">v1.0.0</span>
           </div>
         </div>
       )}

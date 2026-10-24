@@ -1,19 +1,20 @@
-import { useState, useEffect } from 'react'
-import { useLocation } from 'react-router-dom'
+import React, { useState, useEffect } from 'react'
+import { useLocation, Link } from 'react-router-dom'
 import { useAppStore } from '@/store'
 import { phase1Api } from '@/lib/api'
 import { cn } from '@/lib/utils'
-import { Moon, Sun, Monitor, Briefcase, Search, ChevronRight } from 'lucide-react'
+import { Moon, Sun, Monitor, Search, ChevronRight } from 'lucide-react'
+import { CommandPalette } from '@/components/layout/CommandPalette'
 import type { Job } from '@/types'
 
 const PHASE_NAMES = [
-  'Research Foundation',
-  'Benchmark Execution',
-  'Robustness Profiling',
-  'Meta-Learning',
-  'Adaptive Ensemble',
-  'Evaluation',
-  'Generalization',
+  'Research Foundation & Pre-registration',
+  'Clean Baseline Benchmark',
+  'Controlled Perturbation Profiling',
+  'Stress Profiles & Meta-Learning',
+  'Knowledge Base & Prior Engine',
+  'Adaptive Ensemble Benchmarking',
+  'Generalization & Frozen Plan',
 ]
 
 export function TopBar({ jobs = [] }: { jobs?: Job[] }) {
@@ -30,151 +31,98 @@ export function TopBar({ jobs = [] }: { jobs?: Job[] }) {
 
   // Breadcrumb generation
   const pathParts = location.pathname.split('/').filter(Boolean)
-  const breadcrumbs: string[] = ['DataSense']
+  const isOverview = pathParts.length === 0
+
+  let currentTitle = 'Overview'
+  let phaseNum: number | null = null
   if (pathParts[0] === 'phase' && pathParts[1]) {
-    const phaseNum = parseInt(pathParts[1])
+    phaseNum = parseInt(pathParts[1], 10)
     if (phaseNum >= 1 && phaseNum <= 7) {
-      breadcrumbs.push(PHASE_NAMES[phaseNum - 1])
+      currentTitle = `Phase ${phaseNum}: ${PHASE_NAMES[phaseNum - 1]}`
     }
   }
 
-  // Global keyboard shortcuts
-  useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      if (e.key === '/' && !e.ctrlKey && !e.metaKey) {
-        e.preventDefault()
-        setCmdOpen(true)
-      }
-      if (e.key === 'Escape') setCmdOpen(false)
-    }
-    document.addEventListener('keydown', handler)
-    return () => document.removeEventListener('keydown', handler)
-  }, [])
-
   return (
-    <header className="fixed top-0 right-0 left-0 h-14 z-20 border-b border-border bg-background/80 backdrop-blur-md flex items-center px-4 gap-4"
-      style={{ paddingLeft: 'calc(var(--sidebar-width, 260px) + 16px)' }}
-    >
-      {/* Breadcrumbs */}
-      <nav className="flex items-center gap-1 text-sm flex-1 min-w-0">
-        {breadcrumbs.map((crumb, i) => (
-          <span key={i} className="flex items-center gap-1 min-w-0">
-            {i > 0 && <ChevronRight size={14} className="text-muted-foreground shrink-0" />}
-            <span className={cn(
-              'truncate',
-              i === breadcrumbs.length - 1 ? 'text-foreground font-medium' : 'text-muted-foreground'
-            )}>
-              {crumb}
-            </span>
-          </span>
-        ))}
-      </nav>
-
-      {/* Search / Command palette trigger */}
-      <button
-        onClick={() => setCmdOpen(true)}
-        className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-border bg-muted/50
-                   text-muted-foreground text-sm hover:bg-muted transition-colors"
+    <>
+      <header
+        className="fixed top-0 right-0 left-0 h-14 z-20 border-b border-border bg-background/80 backdrop-blur-md flex items-center px-4 gap-4"
+        style={{ paddingLeft: 'calc(var(--sidebar-width, 256px) + 16px)' }}
       >
-        <Search size={14} />
-        <span className="hidden sm:block">Search…</span>
-        <kbd className="hidden sm:flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px]
-                        bg-background border border-border font-mono">
-          /
-        </kbd>
-      </button>
-
-      {/* Live config hash chip */}
-      {phase1State?.locked && phase1State?.config_version && (
-        <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary/80 border border-border text-[11px] font-mono text-muted-foreground">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-          <span>Config:</span>
-          <span className="font-bold text-foreground">{phase1State.config_version.slice(0, 8)}</span>
-        </div>
-      )}
-
-      {/* Jobs indicator */}
-      {activeJobs.length > 0 && (
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-primary/10 border border-primary/20">
-          <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-          <span className="text-xs text-primary font-medium">
-            {activeJobs.length} job{activeJobs.length > 1 ? 's' : ''}
+        {/* Breadcrumbs */}
+        <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs flex-1 min-w-0">
+          <Link to="/" className="text-muted-foreground hover:text-foreground transition-colors shrink-0">
+            DataSense
+          </Link>
+          <ChevronRight size={12} className="text-muted-foreground shrink-0" />
+          <span className="text-foreground font-semibold truncate">
+            {isOverview ? 'Overview & Hypotheses' : currentTitle}
           </span>
-        </div>
-      )}
+        </nav>
 
-      {/* Theme toggle */}
-      <div className="relative">
+        {/* Command palette trigger */}
         <button
-          onClick={() => setShowThemeMenu(!showThemeMenu)}
-          className="p-2 rounded-lg hover:bg-muted transition-colors"
-          title="Toggle theme"
+          onClick={() => setCmdOpen(true)}
+          className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-border bg-muted/40
+                     text-muted-foreground text-xs hover:bg-muted hover:text-foreground transition-colors"
+          title="Open search & navigation palette"
         >
-          {theme === 'dark' ? <Moon size={16} className="text-muted-foreground" />
-            : theme === 'light' ? <Sun size={16} className="text-muted-foreground" />
-            : <Monitor size={16} className="text-muted-foreground" />}
+          <Search size={14} />
+          <span className="hidden sm:inline">Search findings & phases…</span>
+          <kbd className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] bg-background border border-border font-mono">
+            Ctrl+K
+          </kbd>
         </button>
-        {showThemeMenu && (
-          <div className="absolute right-0 top-full mt-1 w-40 rounded-lg border border-border bg-popover shadow-lg py-1 z-50">
-            {(['light', 'dark', 'system'] as const).map(t => (
-              <button
-                key={t}
-                onClick={() => { setTheme(t); setShowThemeMenu(false) }}
-                className={cn(
-                  'w-full flex items-center gap-2 px-3 py-2 text-sm hover:bg-muted transition-colors',
-                  theme === t ? 'text-primary' : 'text-foreground'
-                )}
-              >
-                {t === 'light' ? <Sun size={14} /> : t === 'dark' ? <Moon size={14} /> : <Monitor size={14} />}
-                {t.charAt(0).toUpperCase() + t.slice(1)}
-              </button>
-            ))}
+
+        {/* Config hash badge */}
+        {phase1State?.locked && phase1State?.config_version && (
+          <div className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary/80 border border-border text-[11px] font-mono text-muted-foreground">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+            <span>Config:</span>
+            <span className="font-bold text-foreground">{phase1State.config_version.slice(0, 8)}</span>
           </div>
         )}
-      </div>
 
-      {/* Simple command palette */}
-      {cmdOpen && (
-        <div
-          className="fixed inset-0 bg-black/50 z-50 flex items-start justify-center pt-24"
-          onClick={() => setCmdOpen(false)}
-        >
-          <div
-            className="w-full max-w-lg rounded-xl border border-border bg-popover shadow-2xl overflow-hidden"
-            onClick={e => e.stopPropagation()}
+        {/* Active jobs */}
+        {activeJobs.length > 0 && (
+          <div className="flex items-center gap-2 px-2.5 py-1 rounded-lg bg-primary/10 border border-primary/20 text-xs text-primary font-medium">
+            <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
+            <span>{activeJobs.length} active</span>
+          </div>
+        )}
+
+        {/* Theme toggle (system default, dark, light) */}
+        <div className="relative">
+          <button
+            onClick={() => setShowThemeMenu(!showThemeMenu)}
+            className="p-2 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
+            title="Toggle color theme (Light / Dark / System)"
+            aria-label="Toggle color theme"
           >
-            <div className="flex items-center gap-2 px-4 py-3 border-b border-border">
-              <Search size={16} className="text-muted-foreground" />
-              <input
-                autoFocus
-                placeholder="Search phases, datasets, papers…"
-                className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
-              />
-              <kbd className="text-[10px] text-muted-foreground bg-muted px-1.5 py-0.5 rounded border border-border font-mono">
-                ESC
-              </kbd>
-            </div>
-            <div className="px-2 py-2 max-h-80 overflow-auto">
-              <div className="text-[10px] font-semibold text-muted-foreground px-2 mb-1 uppercase tracking-wider">
-                Quick navigation
-              </div>
-              {PHASE_NAMES.map((name, i) => (
+            {theme === 'dark' ? <Moon size={16} /> : theme === 'light' ? <Sun size={16} /> : <Monitor size={16} />}
+          </button>
+
+          {showThemeMenu && (
+            <div className="absolute right-0 top-full mt-1.5 w-36 rounded-xl border border-border bg-card shadow-xl py-1 z-50 text-xs">
+              {(['system', 'light', 'dark'] as const).map(t => (
                 <button
-                  key={i}
-                  className="w-full flex items-center gap-2 px-2 py-2 rounded-md hover:bg-muted text-sm text-left"
-                  onClick={() => {
-                    window.location.hash = `/phase/${i + 1}`
-                    setCmdOpen(false)
-                  }}
+                  key={t}
+                  onClick={() => { setTheme(t); setShowThemeMenu(false) }}
+                  className={cn(
+                    'w-full flex items-center gap-2 px-3 py-2 hover:bg-muted transition-colors text-left',
+                    theme === t ? 'text-primary font-semibold bg-primary/5' : 'text-foreground'
+                  )}
                 >
-                  <Briefcase size={14} className="text-muted-foreground" />
-                  Phase {i + 1} · {name}
+                  {t === 'light' ? <Sun size={14} /> : t === 'dark' ? <Moon size={14} /> : <Monitor size={14} />}
+                  <span className="capitalize">{t === 'system' ? 'System Default' : t}</span>
                 </button>
               ))}
             </div>
-          </div>
+          )}
         </div>
-      )}
-    </header>
+      </header>
+
+      {/* Global Command Palette */}
+      <CommandPalette open={cmdOpen} onClose={() => setCmdOpen(false)} />
+    </>
   )
 }

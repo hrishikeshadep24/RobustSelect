@@ -2,11 +2,14 @@ import React, { useEffect, useState } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { Sidebar } from '@/components/layout/Sidebar'
 import { TopBar } from '@/components/layout/TopBar'
+import HomePage from '@/pages/HomePage'
 import Phase1Page from '@/pages/Phase1Page'
 import Phase2Page from '@/pages/Phase2Page'
 import Phase3Page from '@/pages/Phase3Page'
+import Phase4Page from '@/pages/Phase4Page'
+import Phase5Page from '@/pages/Phase5Page'
 import Phase6Page from '@/pages/Phase6Page'
-import PhasePlaceholderPage from '@/pages/PhasePlaceholderPage'
+import Phase7Page from '@/pages/Phase7Page'
 import { useAppStore } from '@/store'
 import { phase1Api, jobsApi } from '@/lib/api'
 import { cn } from '@/lib/utils'
@@ -24,7 +27,7 @@ export default function App() {
     } else if (theme === 'light') {
       root.classList.remove('dark')
     } else {
-      // system
+      // system default
       const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
       if (prefersDark) {
         root.classList.add('dark')
@@ -49,7 +52,7 @@ export default function App() {
         const state = await phase1Api.getState() as any
         if (state) setPhase1State(state)
       } catch {
-        // Backend offline
+        // Backend offline / static mode
       }
     }
     init()
@@ -87,13 +90,15 @@ export default function App() {
         >
           <div className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
             <Routes>
-              <Route path="/" element={<Navigate to="/phase/1" replace />} />
+              <Route path="/" element={<HomePage />} />
               <Route path="/phase/1" element={<Phase1Page />} />
               <Route path="/phase/2" element={<Phase2Page />} />
               <Route path="/phase/3" element={<Phase3Page />} />
+              <Route path="/phase/4" element={<Phase4Page />} />
+              <Route path="/phase/5" element={<Phase5Page />} />
               <Route path="/phase/6" element={<Phase6Page />} />
-              <Route path="/phase/:id" element={<PhasePlaceholderPage />} />
-              <Route path="*" element={<Navigate to="/phase/1" replace />} />
+              <Route path="/phase/7" element={<Phase7Page />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </div>
         </main>

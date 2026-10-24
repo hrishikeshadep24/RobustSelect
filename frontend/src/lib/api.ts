@@ -141,8 +141,32 @@ export const jobsApi = {
   streamUrl: (id: string) => `${BASE}/jobs/${id}/stream`,
 }
 
+// ── Phase 4 ───────────────────────────────────────────────────────────────────
+export const phase4Api = {
+  getSummary: () => get<any>('/phase4/summary'),
+  getProfiles: () => get<any>('/phase4/profiles'),
+  getMetafeatures: () => get<any>('/phase4/metafeatures'),
+  getCorrelations: () => get<any>('/phase4/correlations'),
+  getSimilarity: () => get<any>('/phase4/similarity'),
+  getConsistency: () => get<any>('/phase4/consistency'),
+}
+
+// ── Phase 5 ───────────────────────────────────────────────────────────────────
+export const phase5Api = {
+  getSummary: () => get<any>('/phase5/summary'),
+  getLodo: () => get<any>('/phase5/lodo'),
+  getUnseen: () => get<any>('/phase5/unseen'),
+  getKb: () => get<any>('/phase5/kb'),
+}
+
+// ── Phase 7 ───────────────────────────────────────────────────────────────────
+export const phase7Api = {
+  getStatus: () => get<any>('/phase7/status'),
+}
+
 // ── Health ────────────────────────────────────────────────────────────────────
 export const healthApi = {
   check: () => get('/health' as string),
 }
+
 
