@@ -64,17 +64,20 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | Method 5 vs Method 1 (Best Single CV) | +0.0198 | 6.0 | Continuous unrounded | 0.1094 | 0.3281 | Inconclusive |
 | Method 5 vs Method 2 (Equal Weight) | +0.0073 | 3.0 | Continuous unrounded | 0.0391 | 0.1562 | Inconclusive |
-| Method 5 vs Method 3 (CV-Weighted alpha=0) | -0.0021 | 5.0 | Continuous unrounded | 0.1562 | 0.3281 | Inconclusive |
+| Method 5 vs Method 3 (CV-Weighted alpha=0) | -0.0021 | 5.0 | zero_method='wilcox' (glass=0.0 discarded, ranks 1-7 assigned; optdigits=+0.000045, sonar=+0.000661 positive sum W=5.0) | 0.1562 | 0.3125 | Inconclusive |
 | Method 5 vs Method 4 (Historical Only) | +0.0117 | 16.0 | Continuous unrounded | 0.8438 | 0.8438 | Inconclusive |
 
 ## 5. Phase 7 Test Evaluation Governance
 **Plan File**: `config/phase7_plan.yaml`
-**Recorded Plan Hash**: `785d1e2e92c68e1ee5ee75e076633633e9bfb9a67a075ee0cfd13149a461b248`
+**Recorded Plan Hash**: `2fa074f41d84c5d76455183163a3341e5cad79e8bfbc47de1666255f63554700`
+
+> [!IMPORTANT]
+> Test evaluation was not completed. A partial evaluation (820 of 950 conditions, 50 split reads) started after a user GO and is sealed in quarantine with SHA256s; no metric was inspected. The headline results are validation-only. test_read_counter = 0 refers to this process only.
 
 | Check | Expected | Status |
 | --- | --- | --- |
-| Plan SHA-256 | `785d1e2e...` | VERIFIED MATCH |
+| Plan SHA-256 | `2fa074f4...` | VERIFIED MATCH |
 | Amendment 1 SHA-256 | `3bfdf56a...` | VERIFIED MATCH |
 | Amendment 2 SHA-256 | `482a45d0...` | VERIFIED MATCH |
-| Working Copy Test Reads | 0 reads | ZERO-LEAKAGE PRESERVED |
+| Working Copy Test Reads | 0 reads | TEST EVALUATION UNEXECUTED IN WORKING COPY |
 | Main Working Copy Status | Gated | NOT EXECUTED |

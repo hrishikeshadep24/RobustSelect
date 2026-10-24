@@ -3,25 +3,30 @@ import { useLocation, Link } from 'react-router-dom'
 import { useAppStore } from '@/store'
 import { phase1Api } from '@/lib/api'
 import { cn } from '@/lib/utils'
-import { Moon, Sun, Monitor, Search, ChevronRight } from 'lucide-react'
+import { Moon, Sun, Monitor, Search, ChevronRight, Menu, X } from 'lucide-react'
 import { CommandPalette } from '@/components/layout/CommandPalette'
+import { NAV_ITEMS } from '@/components/layout/Sidebar'
 import type { Job } from '@/types'
 
-const PHASE_NAMES = [
-  'Research Foundation & Pre-registration',
-  'Clean Baseline Benchmark',
-  'Controlled Perturbation Profiling',
-  'Stress Profiles & Meta-Learning',
-  'Knowledge Base & Prior Engine',
-  'Adaptive Ensemble Benchmarking',
-  'Generalization & Frozen Plan',
-]
+const ROUTE_TITLES: Record<string, string> = {
+  '/': 'Overview',
+  '/datasets': 'Datasets & Characteristics',
+  '/benchmark': 'Clean Benchmark',
+  '/robustness': 'Perturbation Lab',
+  '/insights': 'Cross-Dataset Insights',
+  '/recommender': 'Model Prior Recommender',
+  '/ensemble': 'Ensemble Studio',
+  '/evidence': 'Evidence & Reproducibility',
+  '/method': 'Methodology & Limitations',
+  '/about': 'About & AI Disclosure',
+}
 
 export function TopBar({ jobs = [] }: { jobs?: Job[] }) {
   const location = useLocation()
   const { theme, setTheme, phase1State, setPhase1State } = useAppStore()
   const [showThemeMenu, setShowThemeMenu] = useState(false)
   const [cmdOpen, setCmdOpen] = useState(false)
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   useEffect(() => {
     phase1Api.getState().then(s => setPhase1State(s as any)).catch(() => {})
@@ -29,33 +34,32 @@ export function TopBar({ jobs = [] }: { jobs?: Job[] }) {
 
   const activeJobs = jobs.filter(j => j.status === 'running' || j.status === 'pending')
 
-  // Breadcrumb generation
-  const pathParts = location.pathname.split('/').filter(Boolean)
-  const isOverview = pathParts.length === 0
-
-  let currentTitle = 'Overview'
-  let phaseNum: number | null = null
-  if (pathParts[0] === 'phase' && pathParts[1]) {
-    phaseNum = parseInt(pathParts[1], 10)
-    if (phaseNum >= 1 && phaseNum <= 7) {
-      currentTitle = `Phase ${phaseNum}: ${PHASE_NAMES[phaseNum - 1]}`
-    }
-  }
+  // Breadcrumbs
+  const currentTitle = ROUTE_TITLES[location.pathname] || 'Research Platform'
 
   return (
     <>
       <header
-        className="fixed top-0 right-0 left-0 h-14 z-20 border-b border-border bg-background/80 backdrop-blur-md flex items-center px-4 gap-4"
+        className="fixed top-0 right-0 left-0 h-14 z-20 border-b border-border bg-background/80 backdrop-blur-md flex items-center px-4 gap-3"
         style={{ paddingLeft: 'calc(var(--sidebar-width, 256px) + 16px)' }}
       >
-        {/* Breadcrumbs */}
+        {/* Mobile menu toggle */}
+        <button
+          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          className="md:hidden p-1.5 rounded-lg border border-border text-muted-foreground hover:text-foreground"
+          aria-label="Toggle navigation menu"
+        >
+          {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
+        </button>
+
+        {/* Breadcrumb Navigation */}
         <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs flex-1 min-w-0">
-          <Link to="/" className="text-muted-foreground hover:text-foreground transition-colors shrink-0">
-            DataSense
+          <Link to="/" className="text-muted-foreground hover:text-foreground transition-colors shrink-0 font-medium">
+            RobustSelect
           </Link>
           <ChevronRight size={12} className="text-muted-foreground shrink-0" />
           <span className="text-foreground font-semibold truncate">
-            {isOverview ? 'Overview & Hypotheses' : currentTitle}
+            {currentTitle}
           </span>
         </nav>
 
@@ -64,25 +68,26 @@ export function TopBar({ jobs = [] }: { jobs?: Job[] }) {
           onClick={() => setCmdOpen(true)}
           className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-border bg-muted/40
                      text-muted-foreground text-xs hover:bg-muted hover:text-foreground transition-colors"
-          title="Open search & navigation palette"
+          title="Search navigation and findings"
+          aria-label="Open command palette"
         >
           <Search size={14} />
-          <span className="hidden sm:inline">Search findings & phases…</span>
+          <span className="hidden sm:inline">Search findings, models…</span>
           <kbd className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] bg-background border border-border font-mono">
             Ctrl+K
           </kbd>
         </button>
 
         {/* Config hash badge */}
-        {phase1State?.locked && phase1State?.config_version && (
-          <div className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary/80 border border-border text-[11px] font-mono text-muted-foreground">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-            <span>Config:</span>
-            <span className="font-bold text-foreground">{phase1State.config_version.slice(0, 8)}</span>
-          </div>
-        )}
+        <div className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary/80 border border-border text-[11px] font-mono text-muted-foreground">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+          <span>Config:</span>
+          <span className="font-bold text-foreground">
+            {phase1State?.config_version ? phase1State.config_version.slice(0, 12) : 'acddc2117502'}
+          </span>
+        </div>
 
-        {/* Active jobs */}
+        {/* Active jobs badge */}
         {activeJobs.length > 0 && (
           <div className="flex items-center gap-2 px-2.5 py-1 rounded-lg bg-primary/10 border border-primary/20 text-xs text-primary font-medium">
             <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
@@ -90,13 +95,13 @@ export function TopBar({ jobs = [] }: { jobs?: Job[] }) {
           </div>
         )}
 
-        {/* Theme toggle (system default, dark, light) */}
+        {/* Theme toggle menu */}
         <div className="relative">
           <button
             onClick={() => setShowThemeMenu(!showThemeMenu)}
             className="p-2 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
-            title="Toggle color theme (Light / Dark / System)"
-            aria-label="Toggle color theme"
+            title="Theme toggle"
+            aria-label="Toggle theme"
           >
             {theme === 'dark' ? <Moon size={16} /> : theme === 'light' ? <Sun size={16} /> : <Monitor size={16} />}
           </button>
@@ -120,6 +125,34 @@ export function TopBar({ jobs = [] }: { jobs?: Job[] }) {
           )}
         </div>
       </header>
+
+      {/* Mobile Drawer */}
+      {mobileMenuOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-background/80 backdrop-blur-sm md:hidden"
+          onClick={() => setMobileMenuOpen(false)}
+        >
+          <div
+            className="w-64 h-full bg-card border-r border-border p-4 space-y-4 pt-16"
+            onClick={e => e.stopPropagation()}
+          >
+            <div className="font-bold text-sm text-foreground mb-2">Navigation</div>
+            <div className="space-y-1">
+              {NAV_ITEMS.map((item) => (
+                <Link
+                  key={item.path}
+                  to={item.path}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-foreground hover:bg-muted"
+                >
+                  <item.icon size={16} className="text-primary" />
+                  <span>{item.name}</span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Global Command Palette */}
       <CommandPalette open={cmdOpen} onClose={() => setCmdOpen(false)} />

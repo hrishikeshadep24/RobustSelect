@@ -1,7 +1,9 @@
-# DataSense: Adaptive Hybrid Classifier Ensembles Under Tabular Distribution Shift
+# RobustSelect
+
+> **Which model should you trust when your data is imperfect?**
 
 [![Validation Status](https://img.shields.io/badge/Validation-Complete%20(Phases%201--6)-emerald)](#)
-[![Phase 7 Test Integrity](https://img.shields.io/badge/Phase%207%20Test-Untouched%20(Zero%20Reads)-blue)](#)
+[![Phase 7 Test Status](https://img.shields.io/badge/Test%20Evaluation-Not%20Completed-amber)](#)
 [![Checklist](https://img.shields.io/badge/25--Point%20Checklist-Passed%20(Exit%200)-success)](#)
 [![Accessibility](https://img.shields.io/badge/WCAG%202.1%20AA-0%20Violations-brightgreen)](#)
 
@@ -9,9 +11,14 @@ A rigorous, reproducible benchmark evaluating whether pre-computed historical st
 
 ---
 
-## Quick Start (One-Command Execution)
+## Important Notice on Test Evaluation Status
 
-To reproduce the full pipeline report and verify the 25-point research integrity checklist:
+> **Mandatory Status Disclosure**:
+> Test evaluation was not completed. A partial evaluation (820 of 950 conditions, 50 split reads) started after a user GO and is sealed in quarantine with SHA256s; no metric was inspected. The headline results are validation-only. `test_read_counter = 0` refers to this process only.
+
+---
+
+## Quick Start (One-Command Execution)
 
 ```bash
 # 1. Install dependencies
@@ -38,12 +45,12 @@ python main.py --serve
 
 ```mermaid
 flowchart LR
-    P1[Phase 1: Foundation\nPre-registration & Seed Grid] --> P2[Phase 2: Clean Benchmark\n5 Models on 8 Datasets]
+    P1[Phase 1: Foundation\nPre-registration & Seed Grid] --> P2[Phase 2: Clean Benchmark\n6 Models on 8 Datasets]
     P2 --> P3[Phase 3: Perturbations\n6 Shifts x 4 Severities]
     P3 --> P4[Phase 4: Stress Profiling\nProfiles, Meta-features & Mantel]
     P4 --> P5[Phase 5: Knowledge Base\nNested LODO Prior Engine]
     P5 --> P6[Phase 6: Ensemble Studio\n660-Run Grid & Wilcoxon]
-    P6 --> P7[Phase 7: Held-Out Test\nFrozen Plan & Zero-Leakage Gate]
+    P6 --> P7[Phase 7: Held-Out Test\nFrozen Plan & Sealed Quarantine]
 
     classDef done fill:#10b981,stroke:#059669,color:#fff;
     classDef val fill:#f59e0b,stroke:#d97706,color:#fff;
@@ -60,22 +67,31 @@ flowchart LR
 
 | Finding ID | Scope | Topic | Empirical Result | Scientific Verdict |
 | :--- | :--- | :--- | :--- | :--- |
-| **F1** | Phase 4 | Model Robustness Hierarchy | Tree ensembles (RF, GBDT) retain rank stability across perturbations; Linear and MLP degrade sharply under noise. | **Mixed** |
+| **F1** | Phase 4 | Model Robustness Hierarchy | Tree ensembles (RF, XGBoost) retain rank stability across perturbations; Linear and KNN degrade sharply under noise. | **Mixed** |
 | **F2** | Phase 4 | Asymmetric Shift Sensitivity | Label noise and high-rate missingness cause catastrophic drops; scaling drift has 0% effect on trees. | **Mixed** |
 | **F3** | Phase 4 | Vulnerability Interactions | Pre-existing dataset imbalance exacerbates vulnerability to synthetic noise. | **Weak** |
 | **F4** | Phase 4 | Meta-Feature Predictiveness | Tabular meta-features show no correlation with degradation distance (Mantel $r = -0.212, p = 0.424$; 0/120 correlations survive FDR 0.05). | **Inconclusive** |
 | **F5** | Phase 6 | Adaptive Ensemble vs Baselines | M5 Adaptive Hybrid (0.8117) vs M3 CV-weighted (0.8121); unweighted difference not statistically significant ($W = 5.0, \text{Holm } p = 0.328$). | **Inconclusive** |
-| **F6** | Phase 6 | Prior Shrinkage $\alpha$ | Likelihood weighting ($\alpha^* = 0.0$) matches or slightly outperforms prior blending ($\alpha > 0$) across validation datasets. | **Inconclusive** |
+| **F6** | Phase 6 | Prior Shrinkage $\alpha$ | The frozen plan chose $\alpha = 0.25$ from the 660-row table ($0.8121$ vs $0.8117$ at $\alpha=0$); on the 520 perturbed-only rows $\alpha = 0.0$ scores marginally higher ($0.8088$ vs $0.8086$). | **Inconclusive** |
 | **F7** | Phase 6 | Informed vs Agnostic Priors | Profile-informed priors provide no demonstrable gain over uniform/agnostic priors under Nested LODO evaluation. | **Inconclusive** |
 
 ---
 
 ## Known Scientific & Technical Limitations
 
-1. **Small Sample Size ($n = 8$)**: Non-parametric tests across 8 validation datasets have limited statistical power (minimum possible Wilcoxon two-sided $p = 0.0078$).
+1. **Small Sample Size ($n = 8$)**: Non-parametric tests across 8 validation datasets have limited statistical power (minimum possible Wilcoxon two-sided $p = 0.0078$). Small true effect sizes cannot be reliably distinguished from noise.
 2. **Weak Meta-Learning Signal**: Historical robustness profiles on tabular benchmarks do not transfer predictive advantage to unseen datasets.
 3. **Platt SVM Calibration on Small Skewed Sets**: Platt probability scaling failed to calibrate on 21/75 conditions on the Sonar dataset due to extreme class imbalance ($n=16$ minority test instances), necessitating fallback approximations.
-4. **Phase 7 Held-Out Test Evaluation Status**: Test evaluation is deliberately unexecuted in this primary working copy to maintain zero look-ahead contamination.
+4. **Phase 7 Held-Out Test Evaluation Status**: Test evaluation was not completed in this submission build. Headline results reflect validation splits only.
+
+---
+
+## Cryptographic Provenance
+
+- **Phase 7 Plan SHA-256**: `2fa074f41d84c5d76455183163a3341e5cad79e8bfbc47de1666255f63554700` (`config/phase7_plan.hash`)
+- **Amendment 1 SHA-256**: `3bfdf56a31be8165b59714856fdbba8ae11ec5a6f30ba0fb7b2138a08d2088f1`
+- **Amendment 2 SHA-256**: `482a45d064cfbcf7b2b71900dfc10ad8ef2aefb30f40d87a7ae89d1b64cf2e09`
+- **Experiment Config Version Hash**: `acddc2117502` (v1.2.0)
 
 ---
 
@@ -87,7 +103,6 @@ flowchart LR
 | `python main.py --check` | Run checklist only (exit 0 on pass, 1 on fail) |
 | `python main.py --serve` | Launch unified web server on `http://127.0.0.1:8000` |
 | `python main.py --recommend <csv> --target <col>` | On-the-fly model prior recommendation for a custom tabular dataset |
-| `python main.py --phase 7 --i-understand-this-reads-test` | Run Phase 7 test evaluation (Option B, separate worktree only) |
 | `make test` / `powershell scripts/test.ps1` | Run full pytest suite (116 tests) |
 | `make build` / `powershell scripts/build.ps1` | Compile TypeScript and build React frontend bundle |
 | `make submit` / `powershell scripts/submit.ps1` | Produce release zip excluding transient files |

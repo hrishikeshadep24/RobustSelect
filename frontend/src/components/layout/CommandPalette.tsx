@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Search, Compass, BookOpen, Sparkles, Layers, ShieldCheck, X } from 'lucide-react'
+import { Search, Compass, BookOpen, Layers, ShieldCheck, X } from 'lucide-react'
 
 interface CommandPaletteProps {
   open: boolean
@@ -16,21 +16,23 @@ interface CommandItem {
 }
 
 const COMMAND_ITEMS: CommandItem[] = [
-  { id: 'home', title: 'Research Overview & Central RQ', category: 'Navigation', path: '/' },
-  { id: 'p1', title: 'Phase 1: Research Foundation & Locked Design', category: 'Phases', path: '/phase/1', shortcut: '1' },
-  { id: 'p2', title: 'Phase 2: Clean Baseline Benchmark (Clean F1)', category: 'Phases', path: '/phase/2', shortcut: '2' },
-  { id: 'p3', title: 'Phase 3: Controlled Perturbation Robustness', category: 'Phases', path: '/phase/3', shortcut: '3' },
-  { id: 'p4', title: 'Phase 4: Cross-Dataset Profiles & Findings F1-F4', category: 'Phases', path: '/phase/4', shortcut: '4' },
-  { id: 'p5', title: 'Phase 5: Knowledge Base & LODO Prior Engine', category: 'Phases', path: '/phase/5', shortcut: '5' },
-  { id: 'p6', title: 'Phase 6: Adaptive Hybrid Ensemble Studio & Benchmarks', category: 'Phases', path: '/phase/6', shortcut: '6' },
-  { id: 'p7', title: 'Phase 7: Frozen Plan, Audit Log & Generalization', category: 'Phases', path: '/phase/7', shortcut: '7' },
-  { id: 'f1', title: 'Finding F1: Intrinsic Algorithm Robustness (Mixed)', category: 'Findings', path: '/phase/4#f1' },
-  { id: 'f2', title: 'Finding F2: Asymmetric Perturbation Impacts (Mixed)', category: 'Findings', path: '/phase/4#f2' },
-  { id: 'f3', title: 'Finding F3: Imbalance vs Label Noise Vulnerability (Weak)', category: 'Findings', path: '/phase/4#f3' },
-  { id: 'f4', title: 'Finding F4: Dataset Dissimilarity Independence (Inconclusive)', category: 'Findings', path: '/phase/4#f4' },
-  { id: 'f5', title: 'Finding F5: Adaptive Ensemble vs Baselines (Inconclusive)', category: 'Findings', path: '/phase/6#f5' },
-  { id: 'f6', title: 'Finding F6: Alpha Selection & Prior Signal (Inconclusive)', category: 'Findings', path: '/phase/6#f6' },
-  { id: 'f7', title: 'Finding F7: Agnostic vs Profile-Informed Priors (Inconclusive)', category: 'Findings', path: '/phase/6#f7' },
+  { id: 'home', title: 'Overview & Central Research Question', category: 'Navigation', path: '/' },
+  { id: 'datasets', title: 'Datasets: 8 Knowledge Base + 2 Holdout', category: 'Navigation', path: '/datasets' },
+  { id: 'benchmark', title: 'Clean Model Benchmark (Macro-F1 & Ranks)', category: 'Navigation', path: '/benchmark' },
+  { id: 'robustness', title: 'Perturbation Lab (6 Corruptions x 4 Severities)', category: 'Navigation', path: '/robustness' },
+  { id: 'insights', title: 'Cross-Dataset Insights & Findings F1–F4', category: 'Navigation', path: '/insights' },
+  { id: 'recommender', title: 'Model Recommender (Try It On Your Data)', category: 'Tools', path: '/recommender' },
+  { id: 'ensemble', title: 'Ensemble Studio (Weight Builder & Alpha Slider)', category: 'Tools', path: '/ensemble' },
+  { id: 'evidence', title: 'Evidence & Reproducibility (Hashes & Deviations)', category: 'Governance', path: '/evidence' },
+  { id: 'method', title: 'Methodology & Limitations', category: 'Governance', path: '/method' },
+  { id: 'about', title: 'About Project & AI Transparency Disclosure', category: 'Governance', path: '/about' },
+  { id: 'f1', title: 'Finding F1: Algorithm Robustness Hierarchy (Mixed)', category: 'Findings', path: '/insights#f1' },
+  { id: 'f2', title: 'Finding F2: Asymmetric Perturbation Impacts (Mixed)', category: 'Findings', path: '/insights#f2' },
+  { id: 'f3', title: 'Finding F3: Imbalance vs Noise Interaction (Weak)', category: 'Findings', path: '/insights#f3' },
+  { id: 'f4', title: 'Finding F4: Meta-Feature Independence (Inconclusive)', category: 'Findings', path: '/insights#f4' },
+  { id: 'f5', title: 'Finding F5: Adaptive Ensemble vs Baselines (Inconclusive)', category: 'Findings', path: '/ensemble#f5' },
+  { id: 'f6', title: 'Finding F6: Prior Shrinkage Parameter Selection (Inconclusive)', category: 'Findings', path: '/ensemble#f6' },
+  { id: 'f7', title: 'Finding F7: Informed vs Agnostic Priors (Inconclusive)', category: 'Findings', path: '/ensemble#f7' },
 ]
 
 export function CommandPalette({ open, onClose }: CommandPaletteProps) {
@@ -102,8 +104,8 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
           <input
             type="text"
             autoFocus
-            aria-label="Search pages, phases, and findings"
-            placeholder="Type a phase, finding, or keyword (or press Esc)..."
+            aria-label="Search pages, tools, and findings"
+            placeholder="Type a page, tool, or finding (or press Esc)..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             className="w-full bg-transparent text-sm focus:outline-none text-foreground placeholder:text-muted-foreground"
@@ -141,11 +143,6 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
                     </span>
                     <span className="truncate">{item.title}</span>
                   </div>
-                  {item.shortcut && (
-                    <span className="text-[10px] opacity-70 font-mono ml-2 shrink-0">
-                      Phase {item.shortcut}
-                    </span>
-                  )}
                 </button>
               )
             })

@@ -12,10 +12,10 @@ interface HonestyBannerProps {
 
 const BANNER_CONFIG: Record<HonestyBannerType, { title: string; defaultMsg: string; icon: React.ElementType; colorClass: string }> = {
   'validation-only': {
-    title: 'Validation Only — Test Splits Untouched',
-    defaultMsg: 'All metrics and selections shown are derived strictly on train/validation splits. The 20% test partition was never accessed during model tuning or selection.',
+    title: 'Headline Results Are Validation-Only',
+    defaultMsg: 'Test evaluation was not completed. A partial evaluation (820 of 950 conditions, 50 split reads) started after a user GO and is sealed in quarantine with SHA256s; no metric was inspected. The headline results are validation-only. test_read_counter = 0 refers to this process only.',
     icon: ShieldCheck,
-    colorClass: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-900 dark:text-emerald-200',
+    colorClass: 'border-amber-500/40 bg-amber-500/10 text-amber-900 dark:text-amber-200',
   },
   'low-power': {
     title: 'Low Statistical Power (n = 8 Datasets)',
@@ -31,7 +31,7 @@ const BANNER_CONFIG: Record<HonestyBannerType, { title: string; defaultMsg: stri
   },
   'descriptive-only': {
     title: 'Descriptive Analysis Only (adult & letter)',
-    defaultMsg: 'Meta-features and neighbor distances for unseen datasets were computed strictly on 60% Train + 20% Val splits. No models were trained or evaluated on test partitions.',
+    defaultMsg: 'Meta-features and neighbor distances for unseen datasets were computed strictly on 60% Train + 20% Val splits. Test evaluation was not completed.',
     icon: Info,
     colorClass: 'border-purple-500/40 bg-purple-500/10 text-purple-900 dark:text-purple-200',
   },

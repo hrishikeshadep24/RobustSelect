@@ -1,19 +1,40 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState, lazy, Suspense } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { Sidebar } from '@/components/layout/Sidebar'
 import { TopBar } from '@/components/layout/TopBar'
-import HomePage from '@/pages/HomePage'
-import Phase1Page from '@/pages/Phase1Page'
-import Phase2Page from '@/pages/Phase2Page'
-import Phase3Page from '@/pages/Phase3Page'
-import Phase4Page from '@/pages/Phase4Page'
-import Phase5Page from '@/pages/Phase5Page'
-import Phase6Page from '@/pages/Phase6Page'
-import Phase7Page from '@/pages/Phase7Page'
 import { useAppStore } from '@/store'
 import { phase1Api, jobsApi } from '@/lib/api'
 import { cn } from '@/lib/utils'
 import type { Job } from '@/types'
+
+// Route-level code splitting with React.lazy
+const HomePage = lazy(() => import('@/pages/HomePage'))
+const DatasetsPage = lazy(() => import('@/pages/DatasetsPage'))
+const BenchmarkPage = lazy(() => import('@/pages/BenchmarkPage'))
+const RobustnessPage = lazy(() => import('@/pages/RobustnessPage'))
+const InsightsPage = lazy(() => import('@/pages/InsightsPage'))
+const RecommenderPage = lazy(() => import('@/pages/RecommenderPage'))
+const EnsemblePage = lazy(() => import('@/pages/EnsemblePage'))
+const EvidencePage = lazy(() => import('@/pages/EvidencePage'))
+const MethodologyPage = lazy(() => import('@/pages/MethodologyPage'))
+const AboutPage = lazy(() => import('@/pages/AboutPage'))
+const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'))
+
+function PageFallback() {
+  return (
+    <div className="py-16 space-y-4 animate-pulse max-w-4xl mx-auto">
+      <div className="h-8 bg-muted rounded w-1/3" />
+      <div className="h-4 bg-muted rounded w-2/3" />
+      <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 pt-6">
+        <div className="h-24 bg-muted rounded-xl" />
+        <div className="h-24 bg-muted rounded-xl" />
+        <div className="h-24 bg-muted rounded-xl" />
+        <div className="h-24 bg-muted rounded-xl" />
+      </div>
+      <div className="h-72 bg-muted rounded-xl mt-6" />
+    </div>
+  )
+}
 
 export default function App() {
   const { theme, sidebarCollapsed, phase1State, setPhase1State } = useAppStore()
@@ -27,7 +48,6 @@ export default function App() {
     } else if (theme === 'light') {
       root.classList.remove('dark')
     } else {
-      // system default
       const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
       if (prefersDark) {
         root.classList.add('dark')
@@ -49,7 +69,7 @@ export default function App() {
   useEffect(() => {
     const init = async () => {
       try {
-        const state = await phase1Api.getState() as any
+        const state = (await phase1Api.getState()) as any
         if (state) setPhase1State(state)
       } catch {
         // Backend offline / static mode
@@ -59,7 +79,7 @@ export default function App() {
 
     const pollJobs = async () => {
       try {
-        const list = await jobsApi.list() as Job[]
+        const list = (await jobsApi.list()) as Job[]
         if (Array.isArray(list)) setJobs(list)
       } catch {
         // Ignore
@@ -75,31 +95,57 @@ export default function App() {
   return (
     <BrowserRouter>
       <div className="min-h-screen bg-background text-foreground flex flex-col font-sans antialiased selection:bg-primary/20 selection:text-primary">
+        {/* Skip Link for WCAG Accessibility */}
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:bg-primary focus:text-primary-foreground focus:rounded-md focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-ring"
+        >
+          Skip to main content
+        </a>
+
         {/* Fixed Left Sidebar */}
-        <Sidebar phase1Locked={isLocked} />
+        <Sidebar />
 
         {/* Top Navbar */}
         <TopBar jobs={jobs} />
 
         {/* Main Content Area */}
         <main
+          id="main-content"
+          tabIndex={-1}
           className={cn(
             'flex-1 pt-14 transition-all duration-300 min-h-screen flex flex-col',
             sidebarCollapsed ? 'pl-14' : 'pl-64'
           )}
         >
           <div className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
-            <Routes>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/phase/1" element={<Phase1Page />} />
-              <Route path="/phase/2" element={<Phase2Page />} />
-              <Route path="/phase/3" element={<Phase3Page />} />
-              <Route path="/phase/4" element={<Phase4Page />} />
-              <Route path="/phase/5" element={<Phase5Page />} />
-              <Route path="/phase/6" element={<Phase6Page />} />
-              <Route path="/phase/7" element={<Phase7Page />} />
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
+            <Suspense fallback={<PageFallback />}>
+              <Routes>
+                {/* Product Information Architecture */}
+                <Route path="/" element={<HomePage />} />
+                <Route path="/datasets" element={<DatasetsPage />} />
+                <Route path="/benchmark" element={<BenchmarkPage />} />
+                <Route path="/robustness" element={<RobustnessPage />} />
+                <Route path="/insights" element={<InsightsPage />} />
+                <Route path="/recommender" element={<RecommenderPage />} />
+                <Route path="/ensemble" element={<EnsemblePage />} />
+                <Route path="/evidence" element={<EvidencePage />} />
+                <Route path="/method" element={<MethodologyPage />} />
+                <Route path="/about" element={<AboutPage />} />
+
+                {/* Legacy Phase URL Redirects */}
+                <Route path="/phase/1" element={<Navigate to="/datasets" replace />} />
+                <Route path="/phase/2" element={<Navigate to="/benchmark" replace />} />
+                <Route path="/phase/3" element={<Navigate to="/robustness" replace />} />
+                <Route path="/phase/4" element={<Navigate to="/insights" replace />} />
+                <Route path="/phase/5" element={<Navigate to="/recommender" replace />} />
+                <Route path="/phase/6" element={<Navigate to="/ensemble" replace />} />
+                <Route path="/phase/7" element={<Navigate to="/evidence" replace />} />
+
+                {/* 404 Catch-All */}
+                <Route path="*" element={<NotFoundPage />} />
+              </Routes>
+            </Suspense>
           </div>
         </main>
       </div>

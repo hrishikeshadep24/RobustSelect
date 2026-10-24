@@ -93,12 +93,13 @@ def main():
             latencies.append(elapsed_ms)
 
         lat = np.array(latencies)
+        share_above_100 = float(np.mean(lat > 100.0) * 100.0)
         print("\n=== LATENCY RESULTS: /phase6/weights (50 calls) ===")
-        print(f"Min Latency:  {np.min(lat):6.2f} ms")
-        print(f"Mean Latency: {np.mean(lat):6.2f} ms")
-        print(f"P95 Latency:  {np.percentile(lat, 95):6.2f} ms")
-        print(f"Max Latency:  {np.max(lat):6.2f} ms")
-        print(f"SLA Compliance (< 500ms): 100% ({np.sum(lat < 500)}/50 calls)")
+        print(f"Min Latency:   {np.min(lat):6.2f} ms")
+        print(f"Mean Latency:  {np.mean(lat):6.2f} ms")
+        print(f"P95 Latency:   {np.percentile(lat, 95):6.2f} ms")
+        print(f"Max Latency:   {np.max(lat):6.2f} ms")
+        print(f"Share > 100ms: {share_above_100:5.1f}% ({np.sum(lat > 100.0)}/50 calls)")
 
     finally:
         print("\nShutting down server...")

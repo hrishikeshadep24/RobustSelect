@@ -26,3 +26,7 @@ Thumbs.db
 
 # Scratch directory
 scratch/
+quarantine*/
+submission.zip
+data/processed/*.parquet
+

@@ -157,16 +157,39 @@ export const phase5Api = {
   getLodo: () => get<any>('/phase5/lodo'),
   getUnseen: () => get<any>('/phase5/unseen'),
   getKb: () => get<any>('/phase5/kb'),
+  recommend: async (formData: FormData) => {
+    const res = await fetch(`${BASE}/phase5/recommend`, {
+      method: 'POST',
+      body: formData,
+    })
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ detail: res.statusText }))
+      throw new Error(err.detail || `Recommendation failed: ${res.status}`)
+    }
+    return res.json()
+  },
 }
 
-// ── Phase 7 ───────────────────────────────────────────────────────────────────
+// ── Phase 7 & Evidence ────────────────────────────────────────────────────────
 export const phase7Api = {
   getStatus: () => get<any>('/phase7/status'),
+  bundleUrl: `${BASE}/phase7/bundle`,
+}
+
+export const evidenceApi = {
+  getStatus: () => get<any>('/evidence/status'),
+  bundleUrl: `${BASE}/evidence/bundle`,
+}
+
+// ── Methodology ───────────────────────────────────────────────────────────────
+export const methodologyApi = {
+  getContent: () => get<{ content: string }>('/methodology'),
 }
 
 // ── Health ────────────────────────────────────────────────────────────────────
 export const healthApi = {
   check: () => get('/health' as string),
 }
+
 
 
