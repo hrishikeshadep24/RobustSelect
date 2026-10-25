@@ -25,7 +25,7 @@ export function computeClientWeights(
     return s > 0 ? prior.map(x => x / s) : new Array(n).fill(1 / n)
   }
 
-  let rawWeights: number[] = new Array(n).fill(0)
+  const rawWeights: number[] = new Array(n).fill(0)
 
   if (formula === 'linear') {
     for (let i = 0; i < n; i++) {

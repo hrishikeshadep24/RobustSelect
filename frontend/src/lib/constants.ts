@@ -39,7 +39,7 @@ export const MODEL_SHORT_NAMES: Record<ModelId, string> = {
 
 export function getModelColor(idOrName: string): string {
   if (!idOrName) return '#64748b'
-  const key = idOrName.toLowerCase().replace(/[\s\-_]/g, '').replace(/[\(\)]/g, '')
+  const key = idOrName.toLowerCase().replace(/[\s\-_]/g, '').replace(/[()]/g, '')
   if (key.includes('logistic')) return MODEL_COLORS.logistic_regression
   if (key.includes('knn') || key.includes('neighbor')) return MODEL_COLORS.knn
   if (key.includes('decision') || key.includes('dt')) return MODEL_COLORS.decision_tree
