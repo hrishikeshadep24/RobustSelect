@@ -114,8 +114,8 @@ export default function App() {
           id="main-content"
           tabIndex={-1}
           className={cn(
-            'flex-1 pt-14 transition-all duration-300 min-h-screen flex flex-col',
-            sidebarCollapsed ? 'pl-14' : 'pl-64'
+            'flex-1 pt-14 transition-all duration-300 min-h-screen flex flex-col pl-0',
+            sidebarCollapsed ? 'md:pl-14' : 'md:pl-64'
           )}
         >
           <div className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">

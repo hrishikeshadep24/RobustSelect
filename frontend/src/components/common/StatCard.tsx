@@ -44,8 +44,8 @@ export function StatCard({
                 trend.neutral
                   ? 'bg-muted text-muted-foreground'
                   : trend.isPositive
-                  ? 'bg-emerald-500/10 text-emerald-500'
-                  : 'bg-rose-500/10 text-rose-500'
+                  ? 'bg-emerald-500/10 text-emerald-800 dark:text-emerald-300'
+                  : 'bg-rose-500/10 text-rose-800 dark:text-rose-300'
               }`}
             >
               {trend.value}

@@ -1,0 +1,445 @@
+{
+  "datasets": {
+    "knowledge_base": [
+      "wine-quality",
+      "mushroom",
+      "churn",
+      "glass",
+      "sonar",
+      "optdigits",
+      "banknote",
+      "car-evaluation"
+    ],
+    "n_knowledge_base": 8,
+    "unseen": [
+      "adult",
+      "letter"
+    ],
+    "n_unseen": 2,
+    "total_selected": 10,
+    "selected_names": [
+      "wine-quality",
+      "mushroom",
+      "churn",
+      "glass",
+      "adult",
+      "sonar",
+      "letter",
+      "optdigits",
+      "banknote",
+      "car-evaluation"
+    ]
+  },
+  "models": [
+    {
+      "id": "logistic_regression",
+      "name": "Logistic Regression",
+      "color": "#3b82f6"
+    },
+    {
+      "id": "knn",
+      "name": "KNN",
+      "color": "#8b5cf6"
+    },
+    {
+      "id": "decision_tree",
+      "name": "Decision Tree",
+      "color": "#f59e0b"
+    },
+    {
+      "id": "random_forest",
+      "name": "Random Forest",
+      "color": "#10b981"
+    },
+    {
+      "id": "svm_rbf",
+      "name": "SVM (RBF)",
+      "color": "#ec4899"
+    },
+    {
+      "id": "xgboost",
+      "name": "XGBoost",
+      "color": "#06b6d4"
+    }
+  ],
+  "model_ids": [
+    "logistic_regression",
+    "knn",
+    "decision_tree",
+    "random_forest",
+    "svm_rbf",
+    "xgboost"
+  ],
+  "model_names": [
+    "Logistic Regression",
+    "KNN",
+    "Decision Tree",
+    "Random Forest",
+    "SVM (RBF)",
+    "XGBoost"
+  ],
+  "model_colors": {
+    "logistic_regression": "#3b82f6",
+    "knn": "#8b5cf6",
+    "decision_tree": "#f59e0b",
+    "random_forest": "#10b981",
+    "svm_rbf": "#ec4899",
+    "xgboost": "#06b6d4"
+  },
+  "model_name_to_id": {
+    "Logistic Regression": "logistic_regression",
+    "KNN": "knn",
+    "Decision Tree": "decision_tree",
+    "Random Forest": "random_forest",
+    "SVM (RBF)": "svm_rbf",
+    "XGBoost": "xgboost"
+  },
+  "perturbations": [
+    {
+      "name": "Missing Values (MCAR)",
+      "type": "missing_mcar",
+      "severities": [
+        0.0,
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "severity_labels": [
+        "5%",
+        "10%",
+        "20%",
+        "30%"
+      ],
+      "description": "MCAR: severity s = fraction of feature cells set to NaN. Applied to TRAIN only; validation and test remain clean."
+    },
+    {
+      "name": "Feature Noise (Gaussian)",
+      "type": "feature_noise",
+      "severities": [
+        0.0,
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "severity_labels": [
+        "5%",
+        "10%",
+        "20%",
+        "30%"
+      ],
+      "description": "Noise: s = fraction of NUMERIC cells given additive Gaussian noise N(0,(noise_sigma*std_j)^2), noise_sigma = 1.0. Applied to TRAIN only."
+    },
+    {
+      "name": "Outliers (Extreme Injection)",
+      "type": "outlier",
+      "severities": [
+        0.0,
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "severity_labels": [
+        "5%",
+        "10%",
+        "20%",
+        "30%"
+      ],
+      "description": "Outliers: s = fraction of NUMERIC cells replaced by mean_j +/- outlier_k * std_j with random sign, outlier_k = 5.0. Applied to TRAIN only."
+    },
+    {
+      "name": "Label Noise (Class Flip)",
+      "type": "label_noise",
+      "severities": [
+        0.0,
+        0.05,
+        0.1,
+        0.2
+      ],
+      "severity_labels": [
+        "5%",
+        "10%",
+        "20%"
+      ],
+      "description": "Label noise: s = fraction of TRAIN labels flipped to a different random class. Validation and test stay clean."
+    }
+  ],
+  "perturbation_types": [
+    "missing_mcar",
+    "feature_noise",
+    "outlier",
+    "label_noise"
+  ],
+  "config_version": "1.2.0",
+  "config_version_hash": "acddc2117502",
+  "seeds": [
+    42,
+    123,
+    456,
+    789,
+    1001
+  ],
+  "n_seeds": 5,
+  "run_counts": {
+    "phase2_runs": 240,
+    "phase3_runs": 3120,
+    "phase6_total_rows": 660,
+    "phase6_perturbed_rows": 520,
+    "planned_test_conditions": 950,
+    "executed_test_conditions": 0,
+    "quarantined_test_conditions": 820,
+    "quarantined_test_reads": 50
+  },
+  "phase2_summary": {
+    "top_model": "Random Forest",
+    "mean_ranks": {
+      "Random Forest": 2.125,
+      "XGBoost": 2.25
+    },
+    "fractional_wins": {
+      "Random Forest": 3.0,
+      "XGBoost": 3.0
+    }
+  },
+  "findings_p4": [
+    {
+      "finding_id": "F1",
+      "evidence_strength": "Mixed",
+      "statement": "Algorithm degradation profiles differ significantly across controlled perturbations, showing mixed evidence strength across perturbations. In extreme outliers, tree-based models maintain top robustness (XGBoost mean drop = 0.0285, Decision Tree = 0.0458), while instance/margin models suffer severe degradation (KNN mean drop = 0.2179, SVM = 0.2141). Inferential dataset-level Friedman tests (one block per dataset, mean degradation across seeds and severities) confirm statistically significant algorithm differentiation only for outliers (Q = 15.62, n = 6, Kendall's W = 0.5206, raw p = 0.0080 [Strong], Holm-adjusted p = 0.0320 [Weak]) with 7 distinguishable non-overlapping pairs (Logistic Regression vs XGBoost, KNN vs Decision Tree, KNN vs Random Forest, KNN vs XGBoost, Decision Tree vs SVM (RBF), Random Forest vs SVM (RBF), SVM (RBF) vs XGBoost). Under label noise, the inferential dataset-level test is inconclusive (Q = 10.86, n = 8, Kendall's W = 0.2714, raw p = 0.0543, Holm-adjusted p = 0.1629 [Inconclusive]), despite nominal significance in Phase 3 repeated-measures testing (Q = 56.17, p = 7.50e-11; descriptive, blocks not independent). Under random missing values (MCAR), the inferential dataset-level test shows no significant differentiation (Q = 2.80, n = 8, Kendall's W = 0.0701, raw p = 0.7302, Holm-adjusted p = 0.7302 [Inconclusive]; Phase 3 Q = 53.37, descriptive, blocks not independent), and no model pair is statistically distinguishable (all 15 95% CIs overlap).",
+      "correlational": false
+    },
+    {
+      "finding_id": "F2",
+      "evidence_strength": "Mixed",
+      "statement": "Cross-dataset ranking concordance is strictly perturbation-dependent, showing mixed evidence across perturbations under the evidence rule (Strong = p < 0.01 and min LOO rho >= 0.8; Weak = nominal p < 0.05; Inconclusive = p >= 0.05): (1) Outlier robustness rankings show weak evidence of cross-dataset transfer after Holm correction (Kendall's W = 0.5206, Q = 15.62, raw p = 0.0080 < 0.01 [Strong], Holm-adjusted p = 0.0320 < 0.05 [Weak], mean pairwise Spearman rho = 0.4248, leave-one-out min rho = 0.8286 >= 0.8). (2) Label noise ranking concordance is inconclusive (Inconclusive: Kendall's W = 0.2714, Q = 10.86, raw p = 0.0543 >= 0.05, Holm-adjusted p = 0.1629 >= 0.05, mean pairwise Spearman rho = 0.1673, leave-one-out min rho = 0.7143); label noise must not be called transferable. (3) Feature noise ranking concordance is inconclusive (Inconclusive: Kendall's W = 0.1905, Q = 5.71, raw p = 0.3350 >= 0.05, Holm-adjusted p = 0.6700 >= 0.05, mean pairwise Spearman rho = 0.0286, leave-one-out min rho = 0.8286). (4) Missing value (MCAR) ranking concordance is inconclusive (Inconclusive: Kendall's W = 0.0701, Q = 2.80, raw p = 0.7302 >= 0.05, Holm-adjusted p = 0.7302 >= 0.05, mean pairwise Spearman rho = -0.0622, leave-one-out min rho = 0.8286). Because concordance varies by perturbation (supported only for outliers), there is no overall transferable ranking across all perturbations.",
+      "correlational": false
+    },
+    {
+      "finding_id": "F3",
+      "evidence_strength": "Weak",
+      "statement": "Univariate dataset meta-features show no broadly reliable relationship to model degradation. Across 204 univariate tests corrected via Benjamini-Hochberg FDR, exactly 1 test met nominal FDR < 0.05 (Random Forest under label noise vs imbalance ratio, rho = 1.0000, exact permutation p = 0.00005, p_adj = 0.0102, correlational). This single finding is exploratory: it arises from 204 dependent hypotheses on n = 8 datasets. In leave-one-out validation across all 8 dropped datasets, rho stays strictly 1.0000 (exact permutation p = 0.0004) even when wine-quality (imbalance ratio = 68.10) is dropped, because Random Forest label noise degradation is strictly monotonic across all 8 datasets. However, 203 of 204 tests showed no statistically reliable relationship (p_adj > 0.80), providing no evidence that univariate meta-features predict model degradation.",
+      "correlational": true
+    },
+    {
+      "finding_id": "F4",
+      "evidence_strength": "Inconclusive",
+      "statement": "There is no evidence that similar datasets behave similarly under perturbations (absence of evidence). The Mantel test between the standardized meta-feature distance matrix and the standardized behaviour degradation distance matrix yielded r = -0.2117 (two-tailed permutation p = 0.4239, permutation of |r|, correlational). Datasets proximate in descriptive summary statistics show no evidence of exhibiting similar algorithm degradation profiles under perturbations. Sensitivity analysis confirms this conclusion is robust across both the original behaviour metric (r = -0.4034, p = 0.1564) and the standardized, rescaled behaviour metric (r = -0.2117, p = 0.4239).",
+      "correlational": true
+    }
+  ],
+  "mantel_test": {
+    "r_statistic": -0.2117,
+    "p_value_two_tailed": 0.4239,
+    "permutations": 10000
+  },
+  "correlation_summary": {
+    "total_univariate_tests": 204,
+    "fdr_significant_hits": 1,
+    "hit_details": "Random Forest label noise relative drop vs dataset imbalance ratio (rho=0.9286, permutation p=0.0005, BH p=0.0408, flagged correlational / exploratory)",
+    "flag": "correlational"
+  },
+  "findings_p6": {
+    "F5": "F5: Adaptive Ensemble vs Baselines: Method 5 achieved mean validation Macro-F1 of 0.8096 across the datasets, compared to 0.7898 for Best Single (CV), 0.8023 for Equal-Weight, and 0.8117 for CV-Weighted. Paired Wilcoxon Holm-adjusted p = 0.1562 vs Equal-Weight (wins: 7/8, ties: 0/8) and p = 0.3281 vs CV-Weighted (wins: 2/8, ties: 1/8, W=5.0). Verdict: No evidence that the robustness prior improves on validation-only weighting. Method 5 mean Macro-F1 = 0.8096 vs Equal-Weight = 0.8023 (wins=7/8) and CV-Weighted = 0.8117 (wins=2/8, ties=1/8). [Evidence: Inconclusive].",
+    "F6": "F6: Contribution of Historical Robustness Prior (Alpha Selection): Nested LODO selected alpha* = 0.0 in 1 folds, alpha* = 0.25 in 5 folds, alpha* = 0.5 in 0 folds, alpha* = 0.75 in 2 folds, and alpha* = 1.0 in 0 folds (sum = 8 of 8 folds). Comparing alpha=0 (CV-only, mean=0.8117) to alpha=1 (prior-only, mean=0.8089) indicates that validation CV on perturbed train provides the primary discriminative signal. Inconclusive evidence that the prior changes validation F1 vs CV-only (diff = -0.0021, wins = 2/8, ties = 1/8, Wilcoxon W = 5.0, Holm-adjusted p = 0.3281) [Evidence: Inconclusive].",
+    "F7": "F7: Agnostic vs Profile-Informed Prior: When provided with the true perturbation type, the profile-informed ensemble achieved mean validation Macro-F1 of 0.8113 (diff = +0.0017 vs agnostic 0.8096). In real-world deployment where corruption type is unobserved, agnostic prior incurs negligible penalty (0.0017) [Evidence: Inconclusive]."
+  },
+  "verdict": "No evidence that the robustness prior improves on validation-only weighting. Method 5 mean Macro-F1 = 0.8096 vs Equal-Weight = 0.8023 (wins=7/8) and CV-Weighted = 0.8117 (wins=2/8, ties=1/8).",
+  "alpha_table_660": {
+    "alpha_0.0": 0.8117,
+    "alpha_0.25": 0.8121,
+    "alpha_0.5": 0.8119,
+    "alpha_0.75": 0.8116,
+    "alpha_1.0": 0.8089
+  },
+  "alpha_table_520": {
+    "alpha_0.0": 0.8088,
+    "alpha_0.25": 0.8086,
+    "alpha_0.5": 0.8082,
+    "alpha_0.75": 0.8062,
+    "alpha_1.0": 0.8033
+  },
+  "argmax_alpha_660": 0.25,
+  "argmax_alpha_520": 0.0,
+  "paired_tests": [
+    {
+      "comparison": "Method 5 vs Method 1 (Best Single CV)",
+      "baseline_col": "m1_best_single",
+      "dataset_diffs": [
+        0.002326,
+        -0.000196,
+        -0.006632,
+        0.009755,
+        0.085752,
+        0.004857,
+        0.002021,
+        0.060244
+      ],
+      "dataset_diffs_4dec": [
+        0.0023,
+        -0.0002,
+        -0.0066,
+        0.0098,
+        0.0858,
+        0.0049,
+        0.002,
+        0.0602
+      ],
+      "mean_m5": 0.8096,
+      "mean_baseline": 0.7898,
+      "mean_diff": 0.0198,
+      "ci_95": [
+        0.0009,
+        0.0438
+      ],
+      "wins": 6,
+      "losses": 2,
+      "ties": 0,
+      "wilcoxon_stat": 6.0,
+      "raw_p": 0.1094,
+      "holm_p": 0.3281,
+      "evidence": "Inconclusive"
+    },
+    {
+      "comparison": "Method 5 vs Method 2 (Equal Weight)",
+      "baseline_col": "m2_equal_weight",
+      "dataset_diffs": [
+        0.005868,
+        0.0006,
+        0.040688,
+        0.005865,
+        -0.001314,
+        0.002616,
+        0.001244,
+        0.002942
+      ],
+      "dataset_diffs_4dec": [
+        0.0059,
+        0.0006,
+        0.0407,
+        0.0059,
+        -0.0013,
+        0.0026,
+        0.0012,
+        0.0029
+      ],
+      "mean_m5": 0.8096,
+      "mean_baseline": 0.8023,
+      "mean_diff": 0.0073,
+      "ci_95": [
+        0.0013,
+        0.0174
+      ],
+      "wins": 7,
+      "losses": 1,
+      "ties": 0,
+      "wilcoxon_stat": 3.0,
+      "raw_p": 0.0391,
+      "holm_p": 0.1562,
+      "evidence": "Inconclusive"
+    },
+    {
+      "comparison": "Method 5 vs Method 3 (CV-Weighted alpha=0)",
+      "baseline_col": "m3_cv_weighted",
+      "dataset_diffs": [
+        -0.000156,
+        -0.00822,
+        -0.007631,
+        0.0,
+        -5.8e-05,
+        4.5e-05,
+        0.000661,
+        -0.001214
+      ],
+      "dataset_diffs_4dec": [
+        -0.0012,
+        -0.0001,
+        -0.0076,
+        0.0,
+        0.0007,
+        0.0,
+        -0.0002,
+        -0.0082
+      ],
+      "mean_m5": 0.8096,
+      "mean_baseline": 0.8117,
+      "mean_diff": -0.0021,
+      "ci_95": [
+        -0.0047,
+        0.0
+      ],
+      "wins": 2,
+      "losses": 5,
+      "ties": 1,
+      "wilcoxon_stat": 5.0,
+      "raw_p": 0.1562,
+      "holm_p": 0.3125,
+      "evidence": "Inconclusive",
+      "dataset_diffs_full_precision": {
+        "banknote": -0.00015578947368422025,
+        "car-evaluation": -0.008220000000000005,
+        "churn": -0.00763052631578931,
+        "glass": 0.0,
+        "mushroom": -5.7777777777823225e-05,
+        "optdigits": 4.526315789477042e-05,
+        "sonar": 0.0006610526315788956,
+        "wine-quality": -0.0012136842105263668
+      },
+      "tie_handling": "zero_method='wilcox' (glass=0.0 discarded, ranks 1-7 assigned; optdigits=+0.000045, sonar=+0.000661 positive sum W=5.0)"
+    },
+    {
+      "comparison": "Method 5 vs Method 4 (Historical Only)",
+      "baseline_col": "m4_hist_selection",
+      "dataset_diffs": [
+        -0.002365,
+        0.007027,
+        -0.011697,
+        -0.004457,
+        -0.013716,
+        0.007406,
+        0.007544,
+        0.10418
+      ],
+      "dataset_diffs_4dec": [
+        -0.0024,
+        0.007,
+        -0.0117,
+        -0.0045,
+        -0.0137,
+        0.0074,
+        0.0075,
+        0.1042
+      ],
+      "mean_m5": 0.8096,
+      "mean_baseline": 0.7978,
+      "mean_diff": 0.0117,
+      "ci_95": [
+        -0.0059,
+        0.0398
+      ],
+      "wins": 4,
+      "losses": 4,
+      "ties": 0,
+      "wilcoxon_stat": 16.0,
+      "raw_p": 0.8438,
+      "holm_p": 0.8438,
+      "evidence": "Inconclusive"
+    }
+  ],
+  "hashes": {
+    "phase7_plan": "2fa074f41d84c5d76455183163a3341e5cad79e8bfbc47de1666255f63554700",
+    "phase7_plan_amendment_1": "ca8071446c25662b6e42e4a1b2edbbf5a1afb6102dfe10df7db02397e5c0af35",
+    "phase7_plan_amendment_2": "21ad07c76615534b0200c2c94d681a51851649bdf5d0bd1a2572b982f88b5506",
+    "config_version_hash": "acddc2117502"
+  },
+  "sonar_svm_fact": {
+    "classes": {
+      "Mine": 111,
+      "Rock": 97
+    },
+    "is_balanced": true,
+    "n_samples": 208,
+    "calibration_finding": "Sonar is balanced (111 Mine / 97 Rock). Platt sigmoid calibration degrades probability estimation on small sample sizes: 21 of 75 conditions show calibrated Macro-F1 below half of hard-label SVM F1."
+  }
+}

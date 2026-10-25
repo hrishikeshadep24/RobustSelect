@@ -7,27 +7,83 @@ import { datasetsApi } from '@/lib/api'
 import { formatScore, formatPct, exportToCsv } from '@/lib/constants'
 import { HonestyBanner } from '@/components/common/HonestyBanner'
 import { TooltipInfo } from '@/components/common/TooltipInfo'
-import type { DatasetCharacteristics } from '@/types'
+import type { DatasetCharacteristics, SelectionResult, RankedCandidate } from '@/types'
+
+interface DatasetWithSelection extends Partial<DatasetCharacteristics> {
+  name: string
+  status: 'In knowledge base' | 'Held-out (Unseen)' | 'Not selected'
+  dropReason?: string
+  nearestNeighbor?: string | null
+  nearestDistance?: number | null
+}
 
 export default function DatasetsPage() {
-  const [datasets, setDatasets] = useState<DatasetCharacteristics[]>([])
+  const [datasets, setDatasets] = useState<DatasetWithSelection[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [activeTab, setActiveTab] = useState<'all' | 'kb' | 'heldout'>('all')
-  const [selectedDataset, setSelectedDataset] = useState<DatasetCharacteristics | null>(null)
+  const [activeTab, setActiveTab] = useState<'all' | 'selected' | 'heldout' | 'not_selected'>('all')
+  const [selectedDataset, setSelectedDataset] = useState<DatasetWithSelection | null>(null)
   const [searchQuery, setSearchQuery] = useState('')
 
   useEffect(() => {
     let mounted = true
-    datasetsApi.getCharacteristics()
-      .then((data: any) => {
+    Promise.all([
+      datasetsApi.getCharacteristics(),
+      datasetsApi.getSelection(),
+    ])
+      .then(([charsData, selData]: [any, any]) => {
         if (!mounted) return
-        const list = Array.isArray(data) ? data : (data.datasets || [])
-        setDatasets(list)
-        if (list.length > 0) setSelectedDataset(list[0])
+        const charList: DatasetCharacteristics[] = Array.isArray(charsData) ? charsData : (charsData.datasets || [])
+        const charMap = new Map<string, DatasetCharacteristics>()
+        charList.forEach(c => charMap.set(c.name, c))
+
+        const sel: SelectionResult = selData
+        const kbSet = new Set(sel.knowledge_base || [])
+        const unseenSet = new Set(sel.unseen || [])
+        const rankedMap = new Map<string, RankedCandidate>()
+        ;(sel.ranked_candidates || []).forEach(r => rankedMap.set(r.name, r))
+
+        // Build unified list from ranked_candidates (or charList)
+        const allNames = Array.from(new Set([
+          ...(sel.ranked_candidates || []).map(r => r.name),
+          ...charList.map(c => c.name)
+        ]))
+
+        const unified: DatasetWithSelection[] = allNames.map(name => {
+          const char = charMap.get(name) || {}
+          const ranked = rankedMap.get(name)
+          let status: DatasetWithSelection['status'] = 'Not selected'
+          if (kbSet.has(name)) {
+            status = 'In knowledge base'
+          } else if (unseenSet.has(name)) {
+            status = 'Held-out (Unseen)'
+          }
+
+          return {
+            ...char,
+            name,
+            status,
+            dropReason: ranked && !ranked.kept ? ranked.reason : undefined,
+            nearestNeighbor: ranked?.nearest_kept_neighbor,
+            nearestDistance: ranked?.nearest_distance,
+          }
+        })
+
+        // Sort: KB first, then Held-out, then Not selected
+        unified.sort((a, b) => {
+          const order = { 'In knowledge base': 1, 'Held-out (Unseen)': 2, 'Not selected': 3 }
+          if (order[a.status] !== order[b.status]) {
+            return order[a.status] - order[b.status]
+          }
+          return a.name.localeCompare(b.name)
+        })
+
+        setDatasets(unified)
+        if (unified.length > 0) setSelectedDataset(unified[0])
       })
       .catch((e: any) => {
-        if (mounted) setError(e.message || 'Failed to load dataset metadata')
+        if (!mounted) return
+        setError(e.message || 'Failed to load dataset metadata')
       })
       .finally(() => {
         if (mounted) setLoading(false)
@@ -35,10 +91,15 @@ export default function DatasetsPage() {
     return () => { mounted = false }
   }, [])
 
+  const countSelected = datasets.filter(d => d.status === 'In knowledge base').length
+  const countHeldout = datasets.filter(d => d.status === 'Held-out (Unseen)').length
+  const countNotSelected = datasets.filter(d => d.status === 'Not selected').length
+  const countAll = datasets.length
+
   const filtered = datasets.filter((d) => {
-    const isHeldout = d.name === 'adult' || d.name === 'letter'
-    if (activeTab === 'kb' && isHeldout) return false
-    if (activeTab === 'heldout' && !isHeldout) return false
+    if (activeTab === 'selected' && d.status !== 'In knowledge base') return false
+    if (activeTab === 'heldout' && d.status !== 'Held-out (Unseen)') return false
+    if (activeTab === 'not_selected' && d.status !== 'Not selected') return false
     if (searchQuery) {
       const q = searchQuery.toLowerCase()
       return d.name.toLowerCase().includes(q) || (d.domain && d.domain.toLowerCase().includes(q))
@@ -55,13 +116,13 @@ export default function DatasetsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-border pb-5">
         <div>
           <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-xs font-mono bg-primary/10 text-primary border border-primary/20 mb-2">
-            <span>Data Foundation · 8 KB + 2 Holdout</span>
+            <span>Data Foundation · 8 KB + 2 Holdout + 10 Candidates</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground">
             Datasets & Meta-Feature Profiles
           </h1>
           <p className="text-sm text-muted-foreground mt-1 max-w-3xl">
-            Diverse benchmark of real-world OpenML datasets across healthcare, vision, finance, and physical sciences, with strictly isolated unseen holdouts.
+            Controlled candidate pool selected via greedy diversity coverage. 8 datasets form the Knowledge Base, 2 are strictly held-out unseen test sets, and 10 were dropped with recorded justifications.
           </p>
         </div>
 
@@ -77,22 +138,22 @@ export default function DatasetsPage() {
 
       {/* Search and Tabs */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div className="flex items-center gap-1.5 p-1 rounded-xl bg-muted/50 border border-border">
+        <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-xl bg-muted/50 border border-border">
           <button
             onClick={() => setActiveTab('all')}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
               activeTab === 'all' ? 'bg-card text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'
             }`}
           >
-            All Datasets ({datasets.length})
+            All candidates ({countAll})
           </button>
           <button
-            onClick={() => setActiveTab('kb')}
+            onClick={() => setActiveTab('selected')}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-              activeTab === 'kb' ? 'bg-card text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'
+              activeTab === 'selected' ? 'bg-card text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'
             }`}
           >
-            Knowledge Base (8)
+            Selected ({countSelected})
           </button>
           <button
             onClick={() => setActiveTab('heldout')}
@@ -100,7 +161,15 @@ export default function DatasetsPage() {
               activeTab === 'heldout' ? 'bg-card text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'
             }`}
           >
-            Held-Out (2)
+            Held-out ({countHeldout})
+          </button>
+          <button
+            onClick={() => setActiveTab('not_selected')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+              activeTab === 'not_selected' ? 'bg-card text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'
+            }`}
+          >
+            Not selected ({countNotSelected})
           </button>
         </div>
 
@@ -119,7 +188,7 @@ export default function DatasetsPage() {
       {/* Main Content Layout: Table + Detail Drawer */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Table View (2 Cols) */}
-        <div className="lg:col-span-2 overflow-x-auto border border-border rounded-xl bg-card">
+        <div className="lg:col-span-2 overflow-x-auto border border-border rounded-xl bg-card" tabIndex={0} role="region" aria-label="Datasets table">
           <table className="w-full text-xs text-left">
             <thead className="bg-muted/40 border-b border-border text-muted-foreground font-mono uppercase text-[10px]">
               <tr>
@@ -128,8 +197,8 @@ export default function DatasetsPage() {
                 <th className="px-4 py-3">Samples (N)</th>
                 <th className="px-4 py-3">Features (D)</th>
                 <th className="px-4 py-3">Numeric %</th>
-                <th className="px-4 py-3">Imbalance Ratio</th>
                 <th className="px-4 py-3">Status</th>
+                {activeTab === 'not_selected' && <th className="px-4 py-3">Drop Reason</th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-border/60">
@@ -147,8 +216,17 @@ export default function DatasetsPage() {
                 </tr>
               ) : (
                 filtered.map((d) => {
-                  const isHeldout = d.name === 'adult' || d.name === 'letter'
                   const isSelected = selectedDataset?.name === d.name
+                  let badgeColor = 'bg-slate-500/10 text-slate-800 dark:text-slate-200'
+                  let dotColor = 'bg-slate-500'
+                  if (d.status === 'In knowledge base') {
+                    badgeColor = 'bg-emerald-500/10 text-emerald-800 dark:text-emerald-300'
+                    dotColor = 'bg-emerald-500'
+                  } else if (d.status === 'Held-out (Unseen)') {
+                    badgeColor = 'bg-purple-500/10 text-purple-800 dark:text-purple-300'
+                    dotColor = 'bg-purple-500'
+                  }
+
                   return (
                     <tr
                       key={d.name}
@@ -159,22 +237,24 @@ export default function DatasetsPage() {
                     >
                       <td className="px-4 py-3 font-medium text-foreground font-mono">
                         <div className="flex items-center gap-2">
-                          <span className={`w-2 h-2 rounded-full ${isHeldout ? 'bg-purple-500' : 'bg-primary'}`} />
+                          <span className={`w-2 h-2 rounded-full ${dotColor}`} />
                           <span>{d.name}</span>
                         </div>
                       </td>
                       <td className="px-4 py-3 text-muted-foreground capitalize">{d.domain || 'tabular'}</td>
-                      <td className="px-4 py-3 font-mono">{d.n_samples?.toLocaleString() ?? 'unavailable'}</td>
-                      <td className="px-4 py-3 font-mono">{d.n_features ?? 'unavailable'}</td>
-                      <td className="px-4 py-3 font-mono">{formatPct(d.numeric_ratio)}</td>
-                      <td className="px-4 py-3 font-mono">{formatScore(d.imbalance_ratio, 2)}</td>
+                      <td className="px-4 py-3 font-mono">{d.n_samples?.toLocaleString() ?? 'N/A'}</td>
+                      <td className="px-4 py-3 font-mono">{d.n_features ?? 'N/A'}</td>
+                      <td className="px-4 py-3 font-mono">{d.numeric_ratio != null ? formatPct(d.numeric_ratio) : 'N/A'}</td>
                       <td className="px-4 py-3">
-                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase font-mono ${
-                          isHeldout ? 'bg-purple-500/10 text-purple-500' : 'bg-emerald-500/10 text-emerald-500'
-                        }`}>
-                          {isHeldout ? 'Held-Out' : 'KB Active'}
+                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase font-mono ${badgeColor}`}>
+                          {d.status}
                         </span>
                       </td>
+                      {activeTab === 'not_selected' && (
+                        <td className="px-4 py-3 text-[11px] text-muted-foreground max-w-xs truncate" title={d.dropReason}>
+                          {d.dropReason || 'Redundant coverage'}
+                        </td>
+                      )}
                     </tr>
                   )
                 })
@@ -193,39 +273,57 @@ export default function DatasetsPage() {
                   <div className="text-[11px] text-muted-foreground capitalize">{selectedDataset.domain || 'Tabular Benchmark'}</div>
                 </div>
                 <span className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase ${
-                  selectedDataset.name === 'adult' || selectedDataset.name === 'letter'
-                    ? 'bg-purple-500/10 text-purple-500'
-                    : 'bg-primary/10 text-primary'
+                  selectedDataset.status === 'In knowledge base'
+                    ? 'bg-emerald-500/10 text-emerald-800 dark:text-emerald-300'
+                    : selectedDataset.status === 'Held-out (Unseen)'
+                    ? 'bg-purple-500/10 text-purple-800 dark:text-purple-300'
+                    : 'bg-slate-500/10 text-slate-800 dark:text-slate-200'
                 }`}>
-                  {selectedDataset.name === 'adult' || selectedDataset.name === 'letter' ? 'Holdout' : 'KB Active'}
+                  {selectedDataset.status}
                 </span>
               </div>
+
+              {/* Drop reason if not selected */}
+              {selectedDataset.status === 'Not selected' && selectedDataset.dropReason && (
+                <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 text-xs text-amber-600 dark:text-amber-400 space-y-1">
+                  <div className="font-semibold flex items-center gap-1.5">
+                    <AlertCircle size={14} />
+                    <span>Selection Decision</span>
+                  </div>
+                  <p className="text-[11px] leading-relaxed">{selectedDataset.dropReason}</p>
+                  {selectedDataset.nearestNeighbor && (
+                    <div className="text-[10px] text-muted-foreground font-mono pt-1">
+                      Nearest kept: {selectedDataset.nearestNeighbor} (dist: {selectedDataset.nearestDistance?.toFixed(2)})
+                    </div>
+                  )}
+                </div>
+              )}
 
               {/* Characteristics Grid */}
               <div className="grid grid-cols-2 gap-2.5 text-xs font-mono">
                 <div className="p-2.5 rounded-lg bg-muted/30 border border-border/60 space-y-0.5">
                   <span className="text-muted-foreground text-[10px]">Samples (N)</span>
-                  <div className="font-bold text-foreground">{selectedDataset.n_samples?.toLocaleString() ?? 'unavailable'}</div>
+                  <div className="font-bold text-foreground">{selectedDataset.n_samples?.toLocaleString() ?? 'N/A'}</div>
                 </div>
                 <div className="p-2.5 rounded-lg bg-muted/30 border border-border/60 space-y-0.5">
                   <span className="text-muted-foreground text-[10px]">Features (D)</span>
-                  <div className="font-bold text-foreground">{selectedDataset.n_features ?? 'unavailable'}</div>
+                  <div className="font-bold text-foreground">{selectedDataset.n_features ?? 'N/A'}</div>
                 </div>
                 <div className="p-2.5 rounded-lg bg-muted/30 border border-border/60 space-y-0.5">
                   <span className="text-muted-foreground text-[10px]">Numeric Ratio</span>
-                  <div className="font-bold text-foreground">{formatPct(selectedDataset.numeric_ratio)}</div>
+                  <div className="font-bold text-foreground">{selectedDataset.numeric_ratio != null ? formatPct(selectedDataset.numeric_ratio) : 'N/A'}</div>
                 </div>
                 <div className="p-2.5 rounded-lg bg-muted/30 border border-border/60 space-y-0.5">
                   <span className="text-muted-foreground text-[10px]">Imbalance Ratio</span>
-                  <div className="font-bold text-foreground">{formatScore(selectedDataset.imbalance_ratio, 2)}</div>
+                  <div className="font-bold text-foreground">{selectedDataset.imbalance_ratio != null ? formatScore(selectedDataset.imbalance_ratio, 2) : 'N/A'}</div>
                 </div>
                 <div className="p-2.5 rounded-lg bg-muted/30 border border-border/60 space-y-0.5">
                   <span className="text-muted-foreground text-[10px]">Mean Skewness</span>
-                  <div className="font-bold text-foreground">{formatScore(selectedDataset.mean_abs_skewness, 2)}</div>
+                  <div className="font-bold text-foreground">{selectedDataset.mean_abs_skewness != null ? formatScore(selectedDataset.mean_abs_skewness, 2) : 'N/A'}</div>
                 </div>
                 <div className="p-2.5 rounded-lg bg-muted/30 border border-border/60 space-y-0.5">
                   <span className="text-muted-foreground text-[10px]">Missing %</span>
-                  <div className="font-bold text-foreground">{formatPct(selectedDataset.missing_pct_overall)}</div>
+                  <div className="font-bold text-foreground">{selectedDataset.missing_pct_overall != null ? formatPct(selectedDataset.missing_pct_overall) : 'N/A'}</div>
                 </div>
               </div>
 

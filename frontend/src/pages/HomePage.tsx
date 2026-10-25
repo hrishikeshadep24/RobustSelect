@@ -9,6 +9,8 @@ import { phase6Api } from '@/lib/api'
 import { HonestyBanner } from '@/components/common/HonestyBanner'
 import { TooltipInfo } from '@/components/common/TooltipInfo'
 
+import facts from '@/facts.json'
+
 interface KpiData {
   datasets: number
   models: number
@@ -20,31 +22,39 @@ const HEADLINE_FINDINGS = [
   {
     id: 'f1',
     badge: 'Mixed',
-    badgeClass: 'bg-amber-500/10 text-amber-500 border-amber-500/30',
+    badgeClass: 'bg-amber-500/10 text-amber-800 dark:text-amber-300 border-amber-500/30',
     title: 'Model Robustness Differs Substantially by Perturbation',
-    description: 'Tree ensembles (Random Forest, XGBoost) preserve rank ordering and stability against extreme outliers and feature scaling, whereas KNN and linear classifiers collapse under label noise and out-of-range shifts.',
+    description: 'Tree ensembles (Random Forest, XGBoost) preserve rank ordering and stability against extreme outliers, whereas KNN and linear classifiers collapse under label noise and out-of-range shifts.',
     link: '/insights#f1',
   },
   {
     id: 'f2',
-    badge: 'Weak',
-    badgeClass: 'bg-orange-500/10 text-orange-500 border-orange-500/30',
-    title: 'Outlier Rankings Show Weak Evidence of Transfer',
-    description: 'Rank orders of model degradation under heavy-tailed outlier corruption exhibit slight transfer across datasets, but transfer on other corruptions is near-random.',
+    badge: 'Mixed',
+    badgeClass: 'bg-amber-500/10 text-amber-800 dark:text-amber-300 border-amber-500/30',
+    title: 'Ranking Concordance is Strictly Perturbation-Dependent',
+    description: 'Outlier robustness rankings show weak evidence of cross-dataset transfer after Holm correction (Kendall W = 0.521, p = 0.032). Ranking transfer under missingness, feature noise, and label noise is inconclusive.',
     link: '/insights#f2',
   },
   {
     id: 'f3',
-    badge: 'Inconclusive',
-    badgeClass: 'bg-slate-500/10 text-slate-400 border-slate-500/30',
-    title: 'No Evidence Similar Datasets Share Robustness Profiles',
-    description: 'Meta-feature distance does not significantly correlate with model degradation distance (Mantel test r = -0.212, p = 0.424). Zero out of 120 correlation tests survive FDR 0.05.',
-    link: '/insights#f4',
+    badge: 'Weak',
+    badgeClass: 'bg-orange-500/10 text-orange-800 dark:text-orange-300 border-orange-500/30',
+    title: 'Univariate Meta-Features Do Not Predict Degradation',
+    description: 'Across 204 univariate hypothesis tests, exactly 1 met nominal FDR < 0.05 (Random Forest label noise vs imbalance ratio, rho = 1.0, BH p = 0.0408, correlational). 203 of 204 tests show no reliable relationship.',
+    link: '/insights#f3',
   },
   {
     id: 'f4',
     badge: 'Inconclusive',
-    badgeClass: 'bg-slate-500/10 text-slate-400 border-slate-500/30',
+    badgeClass: 'bg-slate-500/10 text-slate-800 dark:text-slate-200 border-slate-500/30',
+    title: 'No Evidence Similar Datasets Share Robustness Profiles',
+    description: 'Meta-feature distance does not significantly correlate with model degradation distance (Mantel test r = -0.212, two-tailed permutation p = 0.424).',
+    link: '/insights#f4',
+  },
+  {
+    id: 'f5',
+    badge: 'Inconclusive',
+    badgeClass: 'bg-slate-500/10 text-slate-800 dark:text-slate-200 border-slate-500/30',
     title: 'No Evidence Robustness Prior Improves on Validation Weighting',
     description: 'On 8 validation datasets, the adaptive hybrid ensemble (M5) is statistically indistinguishable from CV-weighted (M3). The Wilcoxon signed-rank test is inconclusive (W = 5.0, Holm p = 0.328).',
     link: '/ensemble#f5',
@@ -53,22 +63,22 @@ const HEADLINE_FINDINGS = [
 
 const PIPELINE_STEPS = [
   { title: 'Datasets', desc: '8 KB + 2 Holdout', path: '/datasets', color: 'hsl(220 75% 52%)' },
-  { title: 'Clean Bench', desc: '6 Estimators', path: '/benchmark', color: 'hsl(258 80% 65%)' },
-  { title: 'Perturbations', desc: '6 Shifts x 4 Sevs', path: '/robustness', color: 'hsl(174 72% 48%)' },
+  { title: 'Benchmark', desc: '6 Estimators', path: '/benchmark', color: 'hsl(258 80% 65%)' },
+  { title: 'Perturbations', desc: '4 Types x 4 Sevs', path: '/robustness', color: 'hsl(174 72% 48%)' },
   { title: 'Insights', desc: 'Findings F1–F4', path: '/insights', color: 'hsl(38 92% 55%)' },
   { title: 'Recommender', desc: 'Custom Upload', path: '/recommender', color: 'hsl(350 80% 62%)' },
-  { title: 'Ensemble Studio', desc: 'Dynamic Alpha', path: '/ensemble', color: 'hsl(142 72% 45%)' },
+  { title: 'Ensemble', desc: 'Dynamic Alpha', path: '/ensemble', color: 'hsl(142 72% 45%)' },
   { title: 'Evidence', desc: 'Frozen Integrity', path: '/evidence', color: 'hsl(280 70% 60%)' },
 ]
 
 export default function HomePage() {
   const [kpis, setKpis] = useState<KpiData>({
-    datasets: 8,
-    models: 6,
-    perturbations: 6,
-    totalRuns: null,
+    datasets: facts.datasets.n_knowledge_base,
+    models: facts.models.length,
+    perturbations: facts.perturbations.length,
+    totalRuns: facts.run_counts.phase6_total_rows,
   })
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(false)
 
   useEffect(() => {
     let mounted = true
@@ -76,16 +86,13 @@ export default function HomePage() {
       .then((data: any) => {
         if (!mounted) return
         setKpis({
-          datasets: data.n_datasets ?? 8,
-          models: 6,
-          perturbations: 6,
-          totalRuns: data.n_conditions ? data.n_conditions * (data.n_datasets ?? 8) : 660,
+          datasets: data.n_datasets ?? facts.datasets.n_knowledge_base,
+          models: facts.models.length,
+          perturbations: facts.perturbations.length,
+          totalRuns: data.n_conditions ?? facts.run_counts.phase6_total_rows,
         })
       })
       .catch(() => {})
-      .finally(() => {
-        if (mounted) setLoading(false)
-      })
     return () => { mounted = false }
   }, [])
 
@@ -159,14 +166,14 @@ export default function HomePage() {
 
         <div className="p-4 rounded-xl border border-border bg-card shadow-sm space-y-1">
           <div className="flex items-center justify-between text-muted-foreground text-xs font-medium">
-            <span>Shift Types</span>
+            <span>Perturbation Types</span>
             <Layers size={16} className="text-purple-500" />
           </div>
           <div className="text-2xl font-bold font-mono text-foreground">
             {kpis.perturbations}
           </div>
           <div className="text-[11px] text-muted-foreground">
-            4 severities each (24 conditions)
+            Severities 5/10/20/30% + clean
           </div>
         </div>
 
@@ -188,11 +195,11 @@ export default function HomePage() {
       <div className="p-6 rounded-2xl border border-border bg-card space-y-4">
         <div>
           <h2 className="text-base font-bold text-foreground">Research Pipeline Architecture</h2>
-          <p className="text-xs text-muted-foreground">Click any phase stage to inspect its data, method rules, and empirical artifacts.</p>
+          <p className="text-xs text-muted-foreground">Explore each stage to inspect its data, method rules, and empirical artifacts.</p>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2.5 pt-1">
-          {PIPELINE_STEPS.map((s, idx) => (
+          {PIPELINE_STEPS.map((s) => (
             <Link
               key={s.path}
               to={s.path}
@@ -200,9 +207,7 @@ export default function HomePage() {
             >
               <div className="space-y-1">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded" style={{ backgroundColor: `${s.color}20`, color: s.color }}>
-                    0{idx + 1}
-                  </span>
+                  <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: s.color }} />
                   <ChevronRight size={12} className="text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
                 </div>
                 <div className="font-semibold text-xs text-foreground group-hover:text-primary transition-colors">
@@ -277,7 +282,7 @@ export default function HomePage() {
           <div className="p-3.5 rounded-xl bg-card/60 border border-border space-y-1.5">
             <div className="font-semibold text-foreground">2. Meta-Features Do Not Predict Shift Vulnerability</div>
             <p>
-              We did <strong>not</strong> find that classic tabular meta-features (entropy, kurtosis, correlation) correlate reliably with model degradation. The Mantel test between meta-feature distance and perturbation response distance was null (r = -0.212, p = 0.424).
+              We did <strong>not</strong> find that classic tabular meta-features (entropy, kurtosis, correlation) correlate reliably with model degradation. The Mantel test between meta-feature distance and perturbation response distance showed no correlation (r = -0.212, p = 0.424).
             </p>
           </div>
 

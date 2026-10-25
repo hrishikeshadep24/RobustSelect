@@ -1,0 +1,55 @@
+COMMAND: python scripts/verify_part_g_injections.py
+UTC TIME: 2026-10-25T03:28:44.342313+00:00
+PYTHON: 3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]
+PYTEST: pytest 9.1.1
+NODE: v26.5.0
+VITE: 5.4.21
+VITEST: 1.6.1
+PLAYWRIGHT: 1.64.1
+================================================================================
+================================================================================
+RUNNING INJECTION TEST: TEST_INJECT_UNSEEN_DATASET=adult (Must exit 1)
+ENV OVERRIDES: {'TEST_INJECT_UNSEEN_DATASET': 'adult'}
+--------------------------------------------------------------------------------
+EXIT CODE: 1
+  STDOUT: [FAIL] No unseen dataset used
+  STDOUT:        Evidence: FAILED: TEST_INJECT environment hook detected: adult
+  STDOUT: OVERALL STATUS: SOME CHECKS FAILED
+================================================================================
+
+================================================================================
+RUNNING INJECTION TEST: TEST_INJECT_OUTER_DATASET_LEAKAGE=1 (Must exit 1)
+ENV OVERRIDES: {'TEST_INJECT_OUTER_DATASET_LEAKAGE': '1'}
+--------------------------------------------------------------------------------
+EXIT CODE: 1
+  STDOUT: [FAIL] Outer dataset absent from its prior fold KB (Phase 6 Outer LODO)
+  STDOUT:        Evidence: FAILED: isolation_verified=True or TEST_INJECT_OUTER_DATASET_LEAKAGE active (1)
+  STDOUT: OVERALL STATUS: SOME CHECKS FAILED
+================================================================================
+
+================================================================================
+RUNNING INJECTION TEST: TEST_INJECT_TEST_READ=1 (Must exit 1)
+ENV OVERRIDES: {'TEST_INJECT_TEST_READ': '1'}
+--------------------------------------------------------------------------------
+EXIT CODE: 1
+  STDOUT: [FAIL] Test splits never read (guard-counter = 0 in Phase 6)
+  STDOUT:        Evidence: FAILED: test_read_counter=1 != 0 or TEST_INJECT_TEST_READ hook active (1)
+  STDOUT: OVERALL STATUS: SOME CHECKS FAILED
+================================================================================
+
+================================================================================
+RUNNING INJECTION TEST: Clean run with no injections (Must exit 0)
+ENV OVERRIDES: {}
+--------------------------------------------------------------------------------
+EXIT CODE: 0
+  STDOUT: OVERALL STATUS: ALL CHECKS PASSED
+================================================================================
+
+
+INJECTION AUDIT SUMMARY:
+[PASSED] TEST_INJECT_UNSEEN_DATASET=adult: exit code = 1 (expected 1)
+[PASSED] TEST_INJECT_OUTER_DATASET_LEAKAGE=1: exit code = 1 (expected 1)
+[PASSED] TEST_INJECT_TEST_READ=1: exit code = 1 (expected 1)
+[PASSED] Clean run: exit code = 0 (expected 0)
+
+[CONFIRMED] All 3 injection checks exited with 1, and clean run exited with 0.

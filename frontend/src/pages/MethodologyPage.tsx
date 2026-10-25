@@ -104,13 +104,13 @@ export default function MethodologyPage() {
       />
 
       {viewMode === 'raw' ? (
-        <div className="p-6 rounded-2xl border border-border bg-card font-mono text-xs text-foreground overflow-x-auto whitespace-pre-wrap leading-relaxed">
+        <div className="p-6 rounded-2xl border border-border bg-card font-mono text-xs text-foreground overflow-x-auto whitespace-pre-wrap leading-relaxed" tabIndex={0} role="region" aria-label="Methodology raw markdown">
           {content}
         </div>
       ) : (
-        <div className="p-6 sm:p-10 rounded-2xl border border-border bg-card/70 space-y-6 text-foreground leading-relaxed">
+        <div className="p-4 sm:p-10 rounded-2xl border border-border bg-card/70 space-y-6 text-foreground leading-relaxed max-w-full overflow-hidden break-words [overflow-wrap:anywhere]">
           {/* Render markdown content with beautiful typography */}
-          <div className="space-y-4 text-xs sm:text-sm">
+          <div className="space-y-4 text-xs sm:text-sm break-words [overflow-wrap:anywhere]">
             {content.split('\n\n').map((block, idx) => {
               if (block.startsWith('# ')) {
                 return (

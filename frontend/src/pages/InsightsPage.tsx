@@ -108,26 +108,26 @@ export default function InsightsPage() {
         />
         <StatCard
           label="FDR < 0.05 Hits"
-          value="0 / 120"
-          helperText="Zero correlations survive BH correction"
-          tooltip="Benjamini-Hochberg false discovery rate correction across all 120 metafeature-degradation correlation tests"
-          trend={{ value: 'Null result', neutral: true }}
+          value="1 / 204"
+          helperText="RF label noise vs imbalance (exploratory)"
+          tooltip="Benjamini-Hochberg false discovery rate correction across 204 univariate tests: exactly 1 exploratory hit (correlational)"
+          trend={{ value: '1 exploratory hit', neutral: true }}
         />
         <StatCard
           label="2D PCA Variance"
           value={pcaVar}
           helperText="Captures dataset geometry"
-          tooltip="Total variance explained by the first two principal components of dataset meta-features"
+          tooltip="Total variance explained by the first two principal components of dataset meta-features (46.4% + 21.7% = 68.1%)"
         />
         <StatCard
           label="Robustness Profiles"
-          value={profiles.length || 48}
-          helperText="Computed across 6 models x 8 KB datasets"
+          value={profiles.length || 24}
+          helperText="Computed across 6 models x 4 perturbations"
         />
       </div>
 
       {/* Tab Navigation */}
-      <div className="flex items-center gap-2 border-b border-border pb-2">
+      <div className="flex items-center gap-2 border-b border-border pb-2 overflow-x-auto max-w-full scrollbar-none" tabIndex={0} role="region" aria-label="Insights Tab Navigation">
         <button
           onClick={() => setActiveTab('findings')}
           className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
@@ -170,16 +170,16 @@ export default function InsightsPage() {
             <div className="p-5 rounded-xl border border-border bg-card space-y-3">
               <div className="flex items-center justify-between">
                 <span className="font-mono text-xs font-bold text-primary">F1: Model Robustness by Shift</span>
-                <EvidenceBadge level="Strong" />
+                <EvidenceBadge level="Mixed" />
               </div>
               <h4 className="text-sm font-semibold text-foreground">
-                Model Robustness Differs Substantially Across Corruptions
+                Model Robustness Differs Across Corruptions (Mixed Evidence)
               </h4>
               <p className="text-xs text-muted-foreground leading-relaxed">
-                Tree models (Random Forest, XGBoost) maintain strict invariance to monotonic feature scaling shifts and show superior resilience against heavy-tailed outliers. Conversely, distance-based (KNN) and linear models (LR) suffer immediate degradation under outliers and label noise.
+                In extreme outliers, tree-based models maintain top robustness (XGBoost mean drop = 0.0285, Decision Tree = 0.0458), while instance/margin models suffer severe degradation (KNN mean drop = 0.2179, SVM = 0.2141). Inferential dataset-level Friedman tests confirm statistically significant algorithm differentiation only for outliers (Q = 15.62, Kendall's W = 0.5206, Holm p = 0.032) with 7 distinguishable pairs.
               </p>
               <div className="text-[11px] font-mono text-muted-foreground border-t border-border/50 pt-2">
-                Supported: Tree relative drop &lt; 2.5% vs KNN &gt; 18.4% on scaling corruptions.
+                Supported for outliers (Q=15.62, Holm p=0.032); missingness and feature noise are inconclusive.
               </div>
             </div>
 
@@ -187,16 +187,16 @@ export default function InsightsPage() {
             <div className="p-5 rounded-xl border border-border bg-card space-y-3">
               <div className="flex items-center justify-between">
                 <span className="font-mono text-xs font-bold text-primary">F2: Transfer of Outlier Rankings</span>
-                <EvidenceBadge level="Weak" />
+                <EvidenceBadge level="Mixed" />
               </div>
               <h4 className="text-sm font-semibold text-foreground">
-                Outlier Rankings Show Weak Evidence of Cross-Dataset Transfer
+                Ranking Concordance Is Perturbation-Dependent (Mixed Evidence)
               </h4>
               <p className="text-xs text-muted-foreground leading-relaxed">
-                Kendall's coefficient of concordance (W) across the 8 datasets reveals moderate agreement under extreme outlier corruption, but consistency collapses toward chance levels for Gaussian noise and missingness shifts.
+                Outlier robustness rankings show weak evidence of cross-dataset transfer after Holm correction (Kendall's W = 0.5206, Q = 15.62, Holm p = 0.032). However, ranking concordance is inconclusive for label noise (W = 0.2714, p = 0.1629) and feature noise (W = 0.1905, p = 0.6700). Concordance cannot be called universally transferable.
               </p>
               <div className="text-[11px] font-mono text-muted-foreground border-t border-border/50 pt-2">
-                Finding: Outlier Kendall W = 0.41 (p &lt; 0.05 uncorrected); other shifts W &lt; 0.25 (p &gt; 0.15).
+                Finding: Outlier Kendall W = 0.5206 (Holm p = 0.032); other shifts are inconclusive (p &gt; 0.15).
               </div>
             </div>
 
@@ -207,13 +207,13 @@ export default function InsightsPage() {
                 <EvidenceBadge level="Weak" />
               </div>
               <h4 className="text-sm font-semibold text-foreground">
-                Pre-existing Imbalance Amplifies Label Noise Vulnerability
+                Imbalance Correlates with Label Noise Vulnerability (Exploratory)
               </h4>
               <p className="text-xs text-muted-foreground leading-relaxed">
-                Datasets characterized by high Gini inequality or majority class predominance demonstrate accelerated Macro-F1 collapse when exposed to asymmetric label flipping. However, small sample size (n = 8) limits statistical power.
+                Across 204 univariate tests corrected via Benjamini-Hochberg FDR, exactly 1 test met nominal FDR &lt; 0.05: Random Forest under label noise vs imbalance ratio (rho = 1.0000, exact permutation p = 0.00005, p_adj = 0.0102, correlational). This single finding is exploratory; 203 of 204 tests showed no reliable relationship.
               </p>
               <div className="text-[11px] font-mono text-muted-foreground border-t border-border/50 pt-2">
-                Limitation: n = 8 datasets provides limited statistical power to confirm interaction.
+                Exploratory: 1 of 204 tests met nominal FDR &lt; 0.05 (correlational, n = 8 datasets).
               </div>
             </div>
 
@@ -227,10 +227,10 @@ export default function InsightsPage() {
                 No Evidence Similar Datasets Share Robustness Profiles
               </h4>
               <p className="text-xs text-muted-foreground leading-relaxed">
-                Meta-feature distance does not significantly correlate with model degradation distance (Mantel test r = -0.212, p = 0.424). Out of 120 pairwise correlation tests conducted between tabular meta-features and degradation metrics, exactly 0 survive Benjamini-Hochberg FDR correction at alpha = 0.05.
+                There is no evidence that similar datasets behave similarly under perturbations (absence of evidence). The Mantel test between the standardized meta-feature distance matrix and the standardized behaviour degradation distance matrix yielded r = -0.2117 (two-tailed permutation p = 0.4239). Standard meta-features cannot reliably predict perturbation response.
               </p>
               <div className="text-[11px] font-mono text-muted-foreground border-t border-border/50 pt-2">
-                Result: Zero FDR hits. Standard meta-features cannot reliably predict perturbation response.
+                Result: Mantel r = -0.2117 (p = 0.4239). Distance correlation is statistically indistinguishable from zero.
               </div>
             </div>
           </div>
@@ -246,6 +246,7 @@ export default function InsightsPage() {
               <select
                 value={selectedPert}
                 onChange={(e) => setSelectedPert(e.target.value)}
+                aria-label="Filter Perturbation"
                 className="px-2.5 py-1 rounded-lg border border-border bg-background text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
               >
                 <option value="all">All Perturbations</option>
@@ -323,7 +324,7 @@ export default function InsightsPage() {
               Univariate Meta-Feature vs. Degradation Correlations
             </h4>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              120 correlation tests were performed across standard tabular meta-features (skewness, kurtosis, dimensionality, class entropy) and model degradation metrics. None survived FDR &lt; 0.05. Top tests by raw p-value are shown below.
+              204 univariate correlation tests were performed across standard tabular meta-features and model degradation metrics (1 exploratory hit met nominal FDR &lt; 0.05: RF under label noise vs imbalance). Top tests by raw p-value are shown below.
             </p>
           </div>
 

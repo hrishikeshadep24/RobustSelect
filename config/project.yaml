@@ -1,0 +1,14 @@
+project_name: RobustSelect
+app_version: submission-v3
+config_version: "1.2.0"
+config_hash: acddc2117502
+authors:
+  - name: "[to be filled]"
+    affiliation: "[to be filled]"
+    contact: "[to be filled]"
+repository_url: "[to be filled]"
+licence: "[to be filled]"
+ai_disclosure: >
+  Built with an AI coding assistant. The Phase 7 evaluation plan was frozen and hashed
+  before any test evaluation code ran. A partial test evaluation occurred after a user GO
+  and is sealed in quarantine with SHA256 cryptographic verification; no test metric was inspected.

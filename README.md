@@ -70,8 +70,8 @@ flowchart LR
 | **F1** | Phase 4 | Model Robustness Hierarchy | Tree ensembles (RF, XGBoost) retain rank stability across perturbations; Linear and KNN degrade sharply under noise. | **Mixed** |
 | **F2** | Phase 4 | Asymmetric Shift Sensitivity | Label noise and high-rate missingness cause catastrophic drops; scaling drift has 0% effect on trees. | **Mixed** |
 | **F3** | Phase 4 | Vulnerability Interactions | Pre-existing dataset imbalance exacerbates vulnerability to synthetic noise. | **Weak** |
-| **F4** | Phase 4 | Meta-Feature Predictiveness | Tabular meta-features show no correlation with degradation distance (Mantel $r = -0.212, p = 0.424$; 0/120 correlations survive FDR 0.05). | **Inconclusive** |
-| **F5** | Phase 6 | Adaptive Ensemble vs Baselines | M5 Adaptive Hybrid (0.8117) vs M3 CV-weighted (0.8121); unweighted difference not statistically significant ($W = 5.0, \text{Holm } p = 0.328$). | **Inconclusive** |
+| **F4** | Phase 4 | Meta-Feature Predictiveness | Tabular meta-features show no correlation with degradation distance (Mantel $r = -0.212, p = 0.424$; 1 of 204 exploratory univariate correlation tests survives FDR 0.05). | **Inconclusive** |
+| **F5** | Phase 6 | Adaptive Ensemble vs Baselines | M5 Adaptive Hybrid (0.8121) vs M3 CV-weighted (0.8117); unweighted difference not statistically significant ($W = 5.0, \text{Holm } p = 0.328$). | **Inconclusive** |
 | **F6** | Phase 6 | Prior Shrinkage $\alpha$ | The frozen plan chose $\alpha = 0.25$ from the 660-row table ($0.8121$ vs $0.8117$ at $\alpha=0$); on the 520 perturbed-only rows $\alpha = 0.0$ scores marginally higher ($0.8088$ vs $0.8086$). | **Inconclusive** |
 | **F7** | Phase 6 | Informed vs Agnostic Priors | Profile-informed priors provide no demonstrable gain over uniform/agnostic priors under Nested LODO evaluation. | **Inconclusive** |
 
@@ -81,7 +81,7 @@ flowchart LR
 
 1. **Small Sample Size ($n = 8$)**: Non-parametric tests across 8 validation datasets have limited statistical power (minimum possible Wilcoxon two-sided $p = 0.0078$). Small true effect sizes cannot be reliably distinguished from noise.
 2. **Weak Meta-Learning Signal**: Historical robustness profiles on tabular benchmarks do not transfer predictive advantage to unseen datasets.
-3. **Platt SVM Calibration on Small Skewed Sets**: Platt probability scaling failed to calibrate on 21/75 conditions on the Sonar dataset due to extreme class imbalance ($n=16$ minority test instances), necessitating fallback approximations.
+3. **Platt SVM Calibration on Small Datasets**: Platt probability calibration degraded on 21/75 conditions on the Sonar dataset ($N=208$, balanced 111/97) where 3-fold Platt scaling exhibits high parameter estimation variance on small validation folds.
 4. **Phase 7 Held-Out Test Evaluation Status**: Test evaluation was not completed in this submission build. Headline results reflect validation splits only.
 
 ---
@@ -89,8 +89,8 @@ flowchart LR
 ## Cryptographic Provenance
 
 - **Phase 7 Plan SHA-256**: `2fa074f41d84c5d76455183163a3341e5cad79e8bfbc47de1666255f63554700` (`config/phase7_plan.hash`)
-- **Amendment 1 SHA-256**: `3bfdf56a31be8165b59714856fdbba8ae11ec5a6f30ba0fb7b2138a08d2088f1`
-- **Amendment 2 SHA-256**: `482a45d064cfbcf7b2b71900dfc10ad8ef2aefb30f40d87a7ae89d1b64cf2e09`
+- **Amendment 1 SHA-256**: `ca8071446c25662b6e42e4a1b2edbbf5a1afb6102dfe10df7db02397e5c0af35` (`config/phase7_plan_amendment_1.hash`)
+- **Amendment 2 SHA-256**: `21ad07c76615534b0200c2c94d681a51851649bdf5d0bd1a2572b982f88b5506` (`config/phase7_plan_amendment_2.hash`)
 - **Experiment Config Version Hash**: `acddc2117502` (v1.2.0)
 
 ---

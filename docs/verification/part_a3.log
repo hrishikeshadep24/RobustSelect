@@ -1,0 +1,26 @@
+COMMAND: python scripts/verify_part_a3.py
+UTC TIME: 2026-10-24T19:38:39.862514+00:00
+PYTHON: 3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]
+PYTEST: pytest 9.1.1
+NODE: v26.5.0
+VITE: 5.4.21
+VITEST: 1.6.1
+PLAYWRIGHT: not installed
+================================================================================
+=== AMENDMENT 1 ===
+Raw on disk SHA256: ca8071446c25662b6e42e4a1b2edbbf5a1afb6102dfe10df7db02397e5c0af35
+LF normalized SHA:  ca8071446c25662b6e42e4a1b2edbbf5a1afb6102dfe10df7db02397e5c0af35
+CRLF normalized SHA:008269051e252599abcf0ca0d8eb3a37c7d85ebe1df694e2cb620c6826ddc47c
+Stored in .hash:    ca8071446c25662b6e42e4a1b2edbbf5a1afb6102dfe10df7db02397e5c0af35
+Recorded in prompt: ca8071446c25662b6e42e4a1b2edbbf5a1afb6102dfe10df7db02397e5c0af35
+Matches stored:     True
+Matches recorded:   True
+
+=== AMENDMENT 2 ===
+Raw on disk SHA256: 21ad07c76615534b0200c2c94d681a51851649bdf5d0bd1a2572b982f88b5506
+LF normalized SHA:  21ad07c76615534b0200c2c94d681a51851649bdf5d0bd1a2572b982f88b5506
+CRLF normalized SHA:1f00070426e2ba39c99028f924aab8f49a2b1b65ca571657fd127b26322b69ad
+Stored in .hash:    21ad07c76615534b0200c2c94d681a51851649bdf5d0bd1a2572b982f88b5506
+Recorded in prompt: 21ad07c76615534b0200c2c94d681a51851508a8a47833075c742398d575c3ca
+Matches stored:     True
+Matches recorded:   False

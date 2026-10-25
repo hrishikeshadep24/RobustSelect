@@ -157,10 +157,11 @@ export const phase5Api = {
   getLodo: () => get<any>('/phase5/lodo'),
   getUnseen: () => get<any>('/phase5/unseen'),
   getKb: () => get<any>('/phase5/kb'),
-  recommend: async (formData: FormData) => {
+  recommend: async (formData: FormData, signal?: AbortSignal) => {
     const res = await fetch(`${BASE}/phase5/recommend`, {
       method: 'POST',
       body: formData,
+      signal,
     })
     if (!res.ok) {
       const err = await res.json().catch(() => ({ detail: res.statusText }))

@@ -39,7 +39,7 @@ export function Sidebar() {
   return (
     <aside
       className={cn(
-        'fixed left-0 top-0 h-screen z-30 flex flex-col transition-all duration-300',
+        'fixed left-0 top-0 h-screen z-30 hidden md:flex flex-col transition-all duration-300',
         'border-r border-sidebar-border',
         'bg-[hsl(var(--sidebar))]',
         sidebarCollapsed ? 'w-14' : 'w-64'

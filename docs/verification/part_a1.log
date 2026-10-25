@@ -1,0 +1,174 @@
+COMMAND: python scripts/verify_part_a1.py
+UTC TIME: 2026-10-24T19:36:41.355367+00:00
+PYTHON: 3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]
+PYTEST: pytest 9.1.1
+NODE: v26.5.0
+VITE: 5.4.21
+VITEST: 1.6.1
+PLAYWRIGHT: not installed
+================================================================================
+>>> git log --oneline --all --decorate -n 30
+374eef5 (HEAD -> master, tag: submission-v2) feat(product): redesign as RobustSelect product, add route splitting, full page suites, and a11y tests
+2491ce2 fix(method-adjacent): correct Phase 6 alpha tables, path resolution, API endpoints and test guards
+d908bc3 (tag: submission-v1) Add server API and weights latency benchmark script
+5c5e117 Step 4: Submission documentation - README.md, methodology.md, and code-generated results_summary.md
+7c949fb Step 3: Complete UI/UX redesign, dedicated pages for Phases 4/5/7, home overview, a11y, and screenshots
+1cc851f Step 2: Unified main.py CLI wiring, cached reporting, Phase 7 gate, API endpoints, packaging scripts
+feccf54 Step 1: Recompute Phase 6 tables for 660 and 520 rows, fix Wilcoxon tie handling, append deviations (i)-(k)
+5eb368a non-method
+af5f34c Quarantine unauthorized Phase 7 test evaluation run, append deviation (h), and record Plan Amendment 2
+1069493 Add Phase 7 Evaluation Plan Amendment 1 documenting persistent read-log, checkpointing, and parameter verification
+4d505a3 Implement Phase 7 evaluation engine, persistent test-read logging, security guards, unit tests, and audit deviations log
+391e01e Freeze Phase 7 evaluation plan and cryptographic hash
+417b7ea Scaffold monorepo and complete Phase 1 research foundation
+
+>>> git show --stat 2491ce2
+commit 2491ce290413cc319ba626c448b23c9f611fbdbc
+Author: Abhay Gunjal <abhaygunjal@example.com>
+Date:   Sun Oct 25 00:48:55 2026 +0530
+
+    fix(method-adjacent): correct Phase 6 alpha tables, path resolution, API endpoints and test guards
+
+ backend/app/api/v1/endpoints/phase5.py      |  65 +++++++++++++-
+ backend/app/api/v1/endpoints/phase7.py      |  34 +++++++-
+ backend/app/api/v1/router.py                |  20 +++++
+ backend/tests/test_audit_guards.py          | 124 +++++++++++++++++++++++++++
+ backend/tests/test_phase5_knowledge.py      |   4 +-
+ config/phase1_state.json                    |   2 +-
+ data/processed/dataset_characteristics.json | 126 ----------------------------
+ data/processed/dataset_selection.json       |  22 ++---
+ results/phase6/phase6_results.json          |  29 +++++--
+ scripts/fix_part0_data.py                   |  88 +++++++++++++++++++
+ 10 files changed, 362 insertions(+), 152 deletions(-)
+
+>>> git show --stat 374eef5
+commit 374eef5eec56375da79439a3d10e1b56ffb58d3e
+Author: Abhay Gunjal <abhaygunjal@example.com>
+Date:   Sun Oct 25 00:49:09 2026 +0530
+
+    feat(product): redesign as RobustSelect product, add route splitting, full page suites, and a11y tests
+
+ .gitignore                                        |    4 +
+ README.md                                         |   37 +-
+ docs/DEPLOY.md                                    |   86 ++
+ docs/methodology.md                               |   71 +-
+ docs/results_summary.md                           |   11 +-
+ docs/screenshots/about_desktop_dark.png           |  Bin 0 -> 22019 bytes
+ docs/screenshots/about_desktop_light.png          |  Bin 0 -> 22036 bytes
+ docs/screenshots/about_mobile_dark.png            |  Bin 0 -> 22875 bytes
+ docs/screenshots/about_mobile_light.png           |  Bin 0 -> 17530 bytes
+ docs/screenshots/benchmark_desktop_dark.png       |  Bin 0 -> 24273 bytes
+ docs/screenshots/benchmark_desktop_light.png      |  Bin 0 -> 23704 bytes
+ docs/screenshots/benchmark_mobile_dark.png        |  Bin 0 -> 16308 bytes
+ docs/screenshots/benchmark_mobile_light.png       |  Bin 0 -> 18053 bytes
+ docs/screenshots/datasets_desktop_dark.png        |  Bin 0 -> 23933 bytes
+ docs/screenshots/datasets_desktop_light.png       |  Bin 0 -> 23830 bytes
+ docs/screenshots/datasets_mobile_dark.png         |  Bin 0 -> 16259 bytes
+ docs/screenshots/datasets_mobile_light.png        |  Bin 0 -> 23149 bytes
+ docs/screenshots/ensemble_desktop_dark.png        |  Bin 0 -> 24071 bytes
+ docs/screenshots/ensemble_desktop_light.png       |  Bin 0 -> 24008 bytes
+ docs/screenshots/ensemble_mobile_dark.png         |  Bin 0 -> 17641 bytes
+ docs/screenshots/ensemble_mobile_light.png        |  Bin 0 -> 17823 bytes
+ docs/screenshots/evidence_desktop_dark.png        |  Bin 0 -> 24525 bytes
+ docs/screenshots/evidence_desktop_light.png       |  Bin 0 -> 24481 bytes
+ docs/screenshots/evidence_mobile_dark.png         |  Bin 0 -> 17983 bytes
+ docs/screenshots/evidence_mobile_light.png        |  Bin 0 -> 18166 bytes
+ docs/screenshots/home_desktop_dark.png            |  Bin 0 -> 23717 bytes
+ docs/screenshots/home_desktop_light.png           |  Bin 0 -> 23648 bytes
+ docs/screenshots/home_mobile_dark.png             |  Bin 0 -> 17327 bytes
+ docs/screenshots/home_mobile_light.png            |  Bin 0 -> 17495 bytes
+ docs/screenshots/insights_desktop_dark.png        |  Bin 0 -> 23866 bytes
+ docs/screenshots/insights_desktop_light.png       |  Bin 0 -> 24523 bytes
+ docs/screenshots/insights_mobile_dark.png         |  Bin 0 -> 18258 bytes
+ docs/screenshots/insights_mobile_light.png        |  Bin 0 -> 18390 bytes
+ docs/screenshots/method_desktop_dark.png          |  Bin 0 -> 24236 bytes
+ docs/screenshots/method_desktop_light.png         |  Bin 0 -> 24082 bytes
+ docs/screenshots/method_mobile_dark.png           |  Bin 0 -> 17496 bytes
+ docs/screenshots/method_mobile_light.png          |  Bin 0 -> 17645 bytes
+ docs/screenshots/recommender_desktop_dark.png     |  Bin 0 -> 23858 bytes
+ docs/screenshots/recommender_desktop_light.png    |  Bin 0 -> 23768 bytes
+ docs/screenshots/recommender_mobile_dark.png      |  Bin 0 -> 22840 bytes
+ docs/screenshots/recommender_mobile_light.png     |  Bin 0 -> 17564 bytes
+ docs/screenshots/robustness_desktop_dark.png      |  Bin 0 -> 23871 bytes
+ docs/screenshots/robustness_desktop_light.png     |  Bin 0 -> 23884 bytes
+ docs/screenshots/robustness_mobile_dark.png       |  Bin 0 -> 17624 bytes
+ docs/screenshots/robustness_mobile_light.png      |  Bin 0 -> 17743 bytes
+ frontend/index.html                               |   23 +-
+ frontend/public/manifest.json                     |   15 +
+ frontend/public/robots.txt                        |    3 +
+ frontend/public/robustselect.svg                  |    4 +
+ frontend/public/sitemap.xml                       |   53 +
+ frontend/src/App.tsx                              |   94 +-
+ frontend/src/a11y.test.ts                         |   33 +
+ frontend/src/components/common/ChartCard.tsx      |  103 ++
+ frontend/src/components/common/DataTable.tsx      |  215 ++++
+ frontend/src/components/common/EvidenceBadge.tsx  |   57 +
+ frontend/src/components/common/HonestyBanner.tsx  |    8 +-
+ frontend/src/components/common/PageHeader.tsx     |   77 ++
+ frontend/src/components/common/StatCard.tsx       |   59 ++
+ frontend/src/components/common/StateViews.tsx     |   85 ++
+ frontend/src/components/layout/CommandPalette.tsx |   43 +-
+ frontend/src/components/layout/Sidebar.tsx        |  240 +++--
+ frontend/src/components/layout/TopBar.tsx         |  113 +-
+ frontend/src/lib/api.ts                           |   25 +-
+ frontend/src/lib/constants.ts                     |   41 +-
+ frontend/src/pages/AboutPage.tsx                  |  113 ++
+ frontend/src/pages/BenchmarkPage.tsx              |  424 ++++++++
+ frontend/src/pages/DatasetsPage.tsx               |  277 +++++
+ frontend/src/pages/EnsemblePage.tsx               |  642 ++++++++++++
+ frontend/src/pages/EvidencePage.tsx               |  253 +++++
+ frontend/src/pages/HomePage.tsx                   |  217 ++--
+ frontend/src/pages/InsightsPage.tsx               |  405 +++++++
+ frontend/src/pages/MethodologyPage.tsx            |  169 +++
+ frontend/src/pages/NotFoundPage.tsx               |   36 +
+ frontend/src/pages/Phase1Page.tsx                 |  232 ----
+ frontend/src/pages/Phase2Page.tsx                 |  711 -------------
+ frontend/src/pages/Phase3Page.tsx                 |  616 -----------
+ frontend/src/pages/Phase4Page.tsx                 |  378 -------
+ frontend/src/pages/Phase5Page.tsx                 |  353 -------
+ frontend/src/pages/Phase6Page.tsx                 | 1165 ---------------------
+ frontend/src/pages/Phase7Page.tsx                 |  205 ----
+ frontend/src/pages/PhasePlaceholderPage.tsx       |   67 --
+ frontend/src/pages/RecommenderPage.tsx            |  440 ++++++++
+ frontend/src/pages/RobustnessPage.tsx             |  407 +++++++
+ frontend/tsconfig.tsbuildinfo                     |    2 +-
+ frontend/vite.config.js                           |   12 +
+ frontend/vite.config.ts                           |   12 +
+ scripts/benchmark_server.py                       |   48 +
+ scripts/capture_screenshots.py                    |  106 +-
+ scripts/check.ps1                                 |    2 +
+ scripts/generate_results_summary.py               |    9 +-
+ scripts/measure_server_and_apis.py                |   11 +-
+ 91 files changed, 4648 insertions(+), 4164 deletions(-)
+
+>>> git diff --name-status 391e01e HEAD -- config backend/app/services backend/app/knowledge backend/app/perturb
+A	backend/app/knowledge/__init__.py
+A	backend/app/knowledge/builder.py
+A	backend/app/knowledge/on_the_fly.py
+A	backend/app/knowledge/recommender.py
+A	backend/app/knowledge/unseen_prep.py
+A	backend/app/perturb/__init__.py
+A	backend/app/perturb/engine.py
+M	backend/app/services/dataset_loader.py
+M	backend/app/services/experiment_config.py
+A	backend/app/services/phase2_benchmark.py
+A	backend/app/services/phase3_robustness.py
+A	backend/app/services/phase4_analysis.py
+A	backend/app/services/phase6_ensemble.py
+A	backend/app/services/phase7_eval.py
+A	backend/app/services/splits.py
+A	config/archive/experiment_v1.0.0.yaml
+A	config/archive/experiment_v1.1.0.yaml
+M	config/experiment.yaml
+M	config/phase1_state.json
+A	config/phase7_plan_amendment_1.hash
+A	config/phase7_plan_amendment_1.yaml
+A	config/phase7_plan_amendment_2.hash
+A	config/phase7_plan_amendment_2.yaml
+
+>>> HASH VERIFICATION
+calc sha256:      2fa074f41d84c5d76455183163a3341e5cad79e8bfbc47de1666255f63554700
+stored in .hash:  2fa074f41d84c5d76455183163a3341e5cad79e8bfbc47de1666255f63554700
+expected sha256:  2fa074f41d84c5d76455183163a3341e5cad79e8bfbc47de1666255f63554700
+plan == .hash:    True
+calc == expected: True

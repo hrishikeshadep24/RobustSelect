@@ -1,24 +1,30 @@
 import React, { useState, useEffect, useMemo } from 'react'
-import { Sliders, Activity, Filter, Download, AlertTriangle, Layers } from 'lucide-react'
+import { Sliders, Activity, Filter, Download, AlertTriangle, Layers, Info, CheckCircle2 } from 'lucide-react'
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer
 } from 'recharts'
 import { phase3Api } from '@/lib/api'
-import { MODEL_COLORS, getModelColor, formatPct, formatScore } from '@/lib/constants'
+import { MODEL_COLORS, MODEL_NAMES, getModelColor, formatPct, formatScore } from '@/lib/constants'
 import { PageHeader } from '@/components/common/PageHeader'
 import { StatCard } from '@/components/common/StatCard'
 import { ChartCard } from '@/components/common/ChartCard'
-import { DataTable } from '@/components/common/DataTable'
 import { TooltipInfo } from '@/components/common/TooltipInfo'
 import { Skeleton, ErrorState } from '@/components/common/StateViews'
+
+const PERTURBATION_OPTIONS = [
+  { id: 'missing_mcar', label: 'Missing Values (MCAR)', desc: 'Random feature masking with median/mode imputation' },
+  { id: 'feature_noise', label: 'Gaussian Feature Noise', desc: 'Zero-mean additive noise scaled by feature std' },
+  { id: 'outlier', label: 'Extreme Outliers', desc: 'Injection of ±5σ extreme outlier values' },
+  { id: 'label_noise', label: 'Label Noise', desc: 'Random class flip corruption (5%, 10%, 20%)' },
+]
 
 export default function RobustnessPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [records, setRecords] = useState<any[]>([])
   const [selectedDataset, setSelectedDataset] = useState<string>('wine-quality')
-  const [selectedPerturbation, setSelectedPerturbation] = useState<string>('gaussian_noise')
-  const [severityFilter, setSeverityFilter] = useState<number>(2)
+  const [selectedPerturbation, setSelectedPerturbation] = useState<string>('missing_mcar')
+  const [severityFilter, setSeverityFilter] = useState<number>(0.10)
   const [metricMode, setMetricMode] = useState<'f1' | 'rel_drop'>('f1')
 
   useEffect(() => {
@@ -31,12 +37,11 @@ export default function RobustnessPage() {
         if (list.length > 0) {
           const firstDs = list[0].dataset
           if (firstDs) setSelectedDataset(firstDs)
-          const firstPert = list[0].perturbation
-          if (firstPert) setSelectedPerturbation(firstPert)
         }
       })
       .catch((err) => {
-        if (mounted) setError(err.message || 'Failed to load perturbation records')
+        if (!mounted) return
+        setError(err.message || 'Failed to load perturbation records')
       })
       .finally(() => {
         if (mounted) setLoading(false)
@@ -44,93 +49,120 @@ export default function RobustnessPage() {
     return () => { mounted = false }
   }, [])
 
-  // Unique datasets and perturbations
+  // Datasets from records
   const datasets = useMemo(() => {
     const set = new Set<string>()
     records.forEach((r) => r.dataset && set.add(r.dataset))
     return Array.from(set).sort()
   }, [records])
 
-  const perturbations = useMemo(() => {
-    const set = new Set<string>()
-    records.forEach((r) => r.perturbation && set.add(r.perturbation))
-    return Array.from(set).sort()
-  }, [records])
-
   const models = useMemo(() => {
     const set = new Set<string>()
     records.forEach((r) => r.model && set.add(r.model))
-    return Array.from(set)
+    return Array.from(set).sort()
   }, [records])
 
-  // Degradation curve data for selectedDataset + selectedPerturbation
-  // X: severity 0, 1, 2, 3, 4
+  // Is categorical-only dataset
+  const isCategorical = selectedDataset === 'mushroom' || selectedDataset === 'car-evaluation'
+  const isApplicable = !(isCategorical && (selectedPerturbation === 'feature_noise' || selectedPerturbation === 'outlier'))
+
+  // Available severities for current perturbation
+  const availableSeverities = useMemo(() => {
+    if (selectedPerturbation === 'label_noise') {
+      return [0.05, 0.10, 0.20]
+    }
+    return [0.05, 0.10, 0.20, 0.30]
+  }, [selectedPerturbation])
+
+  // Clamp severity if label_noise has no 30%
+  useEffect(() => {
+    if (selectedPerturbation === 'label_noise' && severityFilter > 0.20) {
+      setSeverityFilter(0.20)
+    }
+  }, [selectedPerturbation, severityFilter])
+
+  // Degradation curve points: clean (0%), 5%, 10%, 20%, 30%
   const curveData = useMemo(() => {
+    if (!isApplicable) return []
     const subset = records.filter(
       (r) => r.dataset === selectedDataset && r.perturbation === selectedPerturbation
     )
 
-    // Severities present: 1, 2, 3, 4 (and severity 0 is clean_f1)
-    const points: Array<Record<string, any>> = [
-      { severity: 0, severityLabel: '0 (Clean)' },
-      { severity: 1, severityLabel: 'Sev 1' },
-      { severity: 2, severityLabel: 'Sev 2' },
-      { severity: 3, severityLabel: 'Sev 3' },
-      { severity: 4, severityLabel: 'Sev 4' },
-    ]
-
-    models.forEach((m) => {
-      // baseline clean
-      const mRows = subset.filter((r) => r.model === m)
-      const cleanF1 = mRows.length > 0 ? mRows[0].clean_f1 : null
-      points[0][m] = metricMode === 'f1' ? cleanF1 : 0.0
-
-      for (let s = 1; s <= 4; s++) {
-        const row = mRows.find((r) => Number(r.severity) === s)
-        if (row) {
-          points[s][m] =
-            metricMode === 'f1'
-              ? Number(row.perturbed_f1.toFixed(4))
-              : Number((row.rel_drop * 100).toFixed(2))
-        } else {
-          points[s][m] = null
-        }
+    const severities = [0.0, ...availableSeverities]
+    return severities.map((sev) => {
+      const pt: Record<string, any> = {
+        severity: sev,
+        severityLabel: sev === 0 ? '0% (Clean)' : `${(sev * 100).toFixed(0)}%`,
       }
+
+      models.forEach((m) => {
+        const mRows = subset.filter((r) => r.model === m)
+        if (sev === 0) {
+          const cleanF1 = mRows.length > 0 ? mRows[0].clean_f1 : null
+          pt[m] = metricMode === 'f1' ? cleanF1 : 0.0
+        } else {
+          // Average across seeds for this severity
+          const matches = mRows.filter((r) => Math.abs(Number(r.severity) - sev) < 0.001)
+          if (matches.length > 0) {
+            const avgPertF1 = matches.reduce((acc, r) => acc + (r.perturbed_f1 ?? 0), 0) / matches.length
+            const avgRelDrop = matches.reduce((acc, r) => acc + (r.rel_drop ?? 0), 0) / matches.length
+            pt[m] = metricMode === 'f1' ? Number(avgPertF1.toFixed(4)) : Number((avgRelDrop * 100).toFixed(2))
+          } else {
+            pt[m] = null
+          }
+        }
+      })
+      return pt
     })
+  }, [records, selectedDataset, selectedPerturbation, models, metricMode, availableSeverities, isApplicable])
 
-    return points
-  }, [records, selectedDataset, selectedPerturbation, models, metricMode])
-
-  // Model comparison at the slider severity
+  // Snapshot table at chosen severityFilter
   const severityComparison = useMemo(() => {
+    if (!isApplicable) return []
     const subset = records.filter(
       (r) =>
         r.dataset === selectedDataset &&
         r.perturbation === selectedPerturbation &&
-        Number(r.severity) === severityFilter
+        Math.abs(Number(r.severity) - severityFilter) < 0.001
     )
 
-    return models.map((m) => {
-      const match = subset.find((r) => r.model === m)
+    const list = models.map((m) => {
+      const mRows = subset.filter((r) => r.model === m)
+      let clean_f1: number | null = null
+      let perturbed_f1: number | null = null
+      let rel_drop: number | null = null
+
+      if (mRows.length > 0) {
+        clean_f1 = mRows[0].clean_f1
+        perturbed_f1 = mRows.reduce((acc, r) => acc + (r.perturbed_f1 ?? 0), 0) / mRows.length
+        rel_drop = mRows.reduce((acc, r) => acc + (r.rel_drop ?? 0), 0) / mRows.length
+      }
+
       return {
         model: m,
-        clean_f1: match ? match.clean_f1 : null,
-        perturbed_f1: match ? match.perturbed_f1 : null,
-        rel_drop: match ? match.rel_drop : null,
+        clean_f1,
+        perturbed_f1,
+        rel_drop,
         color: getModelColor(m),
       }
-    }).sort((a, b) => (b.perturbed_f1 ?? 0) - (a.perturbed_f1 ?? 0))
-  }, [records, selectedDataset, selectedPerturbation, severityFilter, models])
+    })
+
+    // Sort by perturbed_f1 descending
+    list.sort((a, b) => (b.perturbed_f1 ?? 0) - (a.perturbed_f1 ?? 0))
+
+    // Assign rank 1 to 6
+    return list.map((item, idx) => ({
+      ...item,
+      rank: item.perturbed_f1 !== null ? idx + 1 : 'N/A',
+    }))
+  }, [records, selectedDataset, selectedPerturbation, severityFilter, models, isApplicable])
 
   if (loading) {
     return (
       <div className="space-y-6">
         <PageHeader title="Perturbation Lab" statusTag="cached" />
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <Skeleton className="h-24" />
-          <Skeleton className="h-24" />
-          <Skeleton className="h-24" />
-          <Skeleton className="h-24" />
+          <Skeleton className="h-24" /><Skeleton className="h-24" /><Skeleton className="h-24" /><Skeleton className="h-24" />
         </div>
         <Skeleton className="h-96" />
       </div>
@@ -146,14 +178,15 @@ export default function RobustnessPage() {
     )
   }
 
-  const mostRobust = severityComparison[0]
-  const leastRobust = severityComparison[severityComparison.length - 1]
+  const validComparison = severityComparison.filter(s => s.perturbed_f1 !== null)
+  const mostRobust = validComparison.length > 0 ? validComparison[0] : null
+  const leastRobust = validComparison.length > 0 ? validComparison[validComparison.length - 1] : null
 
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
       <PageHeader
         title="Perturbation Lab"
-        description="Systematic stress-testing of 6 model architectures under 6 controlled data corruptions across 4 standardized severity steps. Explore degradation curves and resilience hierarchies."
+        description="Systematic stress-testing of 6 model architectures under 4 controlled data corruptions across standardized severity tiers (5%, 10%, 20%, 30%). Explore empirical degradation curves and resilience hierarchies."
         statusTag="cached"
         breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Perturbation Lab' }]}
         actions={
@@ -194,11 +227,12 @@ export default function RobustnessPage() {
             <select
               value={selectedDataset}
               onChange={(e) => setSelectedDataset(e.target.value)}
+              aria-label="Knowledge Base Dataset"
               className="w-full px-3 py-1.5 rounded-lg border border-border bg-background text-xs font-mono text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
             >
               {datasets.map((d) => (
                 <option key={d} value={d}>
-                  {d}
+                  {d} {d === 'mushroom' || d === 'car-evaluation' ? '(categorical)' : ''}
                 </option>
               ))}
             </select>
@@ -206,16 +240,17 @@ export default function RobustnessPage() {
 
           <div>
             <label className="text-xs font-semibold text-muted-foreground block mb-1">
-              Corruption Type
+              Corruption Type (4 Types)
             </label>
             <select
               value={selectedPerturbation}
               onChange={(e) => setSelectedPerturbation(e.target.value)}
+              aria-label="Corruption Type"
               className="w-full px-3 py-1.5 rounded-lg border border-border bg-background text-xs font-mono text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
             >
-              {perturbations.map((p) => (
-                <option key={p} value={p}>
-                  {p}
+              {PERTURBATION_OPTIONS.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.label}
                 </option>
               ))}
             </select>
@@ -224,184 +259,219 @@ export default function RobustnessPage() {
           <div>
             <div className="flex items-center justify-between mb-1">
               <label className="text-xs font-semibold text-muted-foreground flex items-center gap-1">
-                <span>Severity Step</span>
-                <TooltipInfo definition="Severity scale from 1 (mild) to 4 (extreme) defined in experiment protocol." />
+                <span>Corruption Severity</span>
+                <TooltipInfo definition="Real percentage scale defined in experimental protocol. Label noise is evaluated up to 20%." />
               </label>
               <span className="font-mono text-xs font-bold text-primary">
-                Level {severityFilter}
+                {(severityFilter * 100).toFixed(0)}%
               </span>
             </div>
-            <input
-              type="range"
-              min={1}
-              max={4}
-              step={1}
-              value={severityFilter}
-              onChange={(e) => setSeverityFilter(Number(e.target.value))}
-              aria-label="Severity level slider"
-              className="w-full accent-primary h-2 bg-muted rounded-lg cursor-pointer"
-            />
-            <div className="flex justify-between text-[10px] text-muted-foreground font-mono mt-1">
-              <span>1 (Mild)</span>
-              <span>2 (Moderate)</span>
-              <span>3 (High)</span>
-              <span>4 (Extreme)</span>
+            <div className="flex items-center gap-2">
+              {availableSeverities.map((sev) => (
+                <button
+                  key={sev}
+                  type="button"
+                  onClick={() => setSeverityFilter(sev)}
+                  className={`flex-1 py-1.5 rounded-lg text-xs font-mono font-semibold transition-all ${
+                    Math.abs(severityFilter - sev) < 0.001
+                      ? 'bg-primary text-primary-foreground shadow-xs'
+                      : 'bg-muted/40 text-muted-foreground hover:bg-muted hover:text-foreground'
+                  }`}
+                >
+                  {(sev * 100).toFixed(0)}%
+                </button>
+              ))}
             </div>
+            {selectedPerturbation === 'label_noise' && (
+              <p className="text-[10px] text-muted-foreground mt-1">
+                Note: Label noise omits 30% severity to preserve minimum class separability.
+              </p>
+            )}
           </div>
         </div>
       </div>
+
+      {/* Categorical-only Guard Message */}
+      {!isApplicable && (
+        <div className="p-4 rounded-xl border border-amber-500/30 bg-amber-500/10 text-xs text-amber-600 dark:text-amber-400 space-y-1">
+          <div className="font-bold flex items-center gap-1.5">
+            <AlertTriangle size={15} />
+            <span>Perturbation Not Applicable (N/A)</span>
+          </div>
+          <p>
+            <strong>{selectedDataset}</strong> contains 0 continuous numeric features (it is purely categorical).
+            Continuous Gaussian feature noise and outlier injections cannot be applied to non-numeric attributes.
+            Please select <em>Missing Values (MCAR)</em> or <em>Label Noise</em> to view applicable stress tests for this dataset.
+          </p>
+        </div>
+      )}
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard
-          label={`Most Resilient (Sev ${severityFilter})`}
-          value={mostRobust?.model ?? '—'}
-          helperText={`F1: ${mostRobust?.perturbed_f1 ? mostRobust.perturbed_f1.toFixed(4) : '—'} (${mostRobust?.rel_drop ? (mostRobust.rel_drop * 100).toFixed(1) : '0'}% drop)`}
-          tooltip="Estimator that retained the highest score under selected perturbation and severity"
-        />
-        <StatCard
-          label={`Most Vulnerable (Sev ${severityFilter})`}
-          value={leastRobust?.model ?? '—'}
-          helperText={`F1: ${leastRobust?.perturbed_f1 ? leastRobust.perturbed_f1.toFixed(4) : '—'} (${leastRobust?.rel_drop ? (leastRobust.rel_drop * 100).toFixed(1) : '0'}% drop)`}
-          tooltip="Estimator that suffered the steepest performance degradation"
-        />
-        <StatCard
-          label="Total Cached Records"
-          value={records.length}
-          helperText="Available across 8 KB datasets"
-        />
-        <StatCard
-          label="Tested Perturbations"
-          value={perturbations.length}
-          helperText="Noise, missingness, outliers, label noise, scaling, drift"
-        />
-      </div>
+      {isApplicable && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <StatCard
+            label={`Most Resilient (${(severityFilter * 100).toFixed(0)}% Sev)`}
+            value={mostRobust?.model ? (MODEL_NAMES[mostRobust.model as keyof typeof MODEL_NAMES] || mostRobust.model) : 'N/A'}
+            helperText={mostRobust ? `F1: ${mostRobust.perturbed_f1 ? mostRobust.perturbed_f1.toFixed(3) : 'N/A'} (${mostRobust.rel_drop ? (mostRobust.rel_drop * 100).toFixed(1) : '0'}% drop)` : undefined}
+            tooltip="Estimator that retained the highest validation Macro-F1 under this perturbation and severity"
+          />
+          <StatCard
+            label={`Most Vulnerable (${(severityFilter * 100).toFixed(0)}% Sev)`}
+            value={leastRobust?.model ? (MODEL_NAMES[leastRobust.model as keyof typeof MODEL_NAMES] || leastRobust.model) : 'N/A'}
+            helperText={leastRobust ? `F1: ${leastRobust.perturbed_f1 ? leastRobust.perturbed_f1.toFixed(3) : 'N/A'} (${leastRobust.rel_drop ? (leastRobust.rel_drop * 100).toFixed(1) : '0'}% drop)` : undefined}
+            tooltip="Estimator that suffered the steepest performance degradation"
+          />
+          <StatCard
+            label="Total Evaluation Runs"
+            value="3,120"
+            helperText="6 models × 104 conditions × 5 seeds"
+          />
+          <StatCard
+            label="Controlled Perturbations"
+            value="4 Types"
+            helperText="MCAR, Gaussian noise, outliers, label noise"
+          />
+        </div>
+      )}
 
       {/* Degradation Chart */}
-      <ChartCard
-        title={`Degradation Profile: ${selectedDataset} · ${selectedPerturbation}`}
-        subtitle={
-          metricMode === 'f1'
-            ? 'Macro-F1 progression across clean baseline (0) to extreme severity (4)'
-            : 'Percentage relative drop compared to unperturbed baseline'
-        }
-        tooltip="Tracks how model performance drops as perturbation severity increases from 0 to 4."
-        legend={
-          <div className="flex flex-wrap items-center gap-3">
-            {models.map((m) => (
-              <span key={m} className="inline-flex items-center gap-1.5 font-medium">
-                <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: getModelColor(m) }} />
-                <span>{m}</span>
-              </span>
-            ))}
-          </div>
-        }
-        csvData={curveData}
-        csvFilename={`degradation-${selectedDataset}-${selectedPerturbation}.csv`}
-      >
-        <div className="h-80 w-full">
-          <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={curveData} margin={{ top: 20, right: 30, left: 10, bottom: 20 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.5} />
-              <XAxis dataKey="severityLabel" stroke="hsl(var(--muted-foreground))" fontSize={11} />
-              <YAxis
-                stroke="hsl(var(--muted-foreground))"
-                fontSize={11}
-                domain={metricMode === 'f1' ? [0, 1] : [0, 'auto']}
-              />
-              <Tooltip
-                contentStyle={{
-                  backgroundColor: 'hsl(var(--popover))',
-                  borderColor: 'hsl(var(--border))',
-                  color: 'hsl(var(--popover-foreground))',
-                  fontSize: '12px',
-                  borderRadius: '8px',
-                }}
-              />
+      {isApplicable && (
+        <ChartCard
+          title={`Degradation Profile: ${selectedDataset} · ${selectedPerturbation}`}
+          subtitle={
+            metricMode === 'f1'
+              ? 'Macro-F1 progression across clean baseline (0%) to extreme severity'
+              : 'Percentage relative drop compared to unperturbed baseline'
+          }
+          tooltip="Tracks how model performance drops as perturbation severity increases from 0% baseline."
+          legend={
+            <div className="flex flex-wrap items-center gap-3">
               {models.map((m) => (
-                <Line
-                  key={m}
-                  type="monotone"
-                  dataKey={m}
-                  stroke={getModelColor(m)}
-                  strokeWidth={2}
-                  dot={{ r: 4, fill: getModelColor(m) }}
-                  activeDot={{ r: 6 }}
-                />
+                <span key={m} className="inline-flex items-center gap-1.5 font-medium text-xs">
+                  <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: getModelColor(m) }} />
+                  <span>{MODEL_NAMES[m as keyof typeof MODEL_NAMES] || m}</span>
+                </span>
               ))}
-            </LineChart>
-          </ResponsiveContainer>
-        </div>
-      </ChartCard>
+            </div>
+          }
+          csvData={curveData}
+          csvFilename={`degradation-${selectedDataset}-${selectedPerturbation}.csv`}
+        >
+          <div className="h-80 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={curveData} margin={{ top: 20, right: 30, left: 10, bottom: 20 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.5} />
+                <XAxis dataKey="severityLabel" stroke="hsl(var(--muted-foreground))" fontSize={11} />
+                <YAxis
+                  stroke="hsl(var(--muted-foreground))"
+                  fontSize={11}
+                  domain={metricMode === 'f1' ? [0, 1] : [0, 'auto']}
+                />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: 'hsl(var(--popover))',
+                    borderColor: 'hsl(var(--border))',
+                    color: 'hsl(var(--popover-foreground))',
+                    fontSize: '12px',
+                    borderRadius: '8px',
+                  }}
+                />
+                {models.map((m) => (
+                  <Line
+                    key={m}
+                    type="monotone"
+                    dataKey={m}
+                    name={MODEL_NAMES[m as keyof typeof MODEL_NAMES] || m}
+                    stroke={getModelColor(m)}
+                    strokeWidth={2}
+                    dot={{ r: 4, fill: getModelColor(m) }}
+                    activeDot={{ r: 6 }}
+                  />
+                ))}
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        </ChartCard>
+      )}
 
       {/* Snapshot at Severity Table */}
-      <div className="space-y-3">
-        <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
-          <span>Model Comparison at Severity Level {severityFilter}</span>
-          <TooltipInfo definition="Direct side-by-side comparison of all 6 estimators at the active slider severity level." />
-        </h3>
+      {isApplicable && (
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+              <span>Model Hierarchy at {(severityFilter * 100).toFixed(0)}% Severity</span>
+              <TooltipInfo definition="Empirically computed metrics across all 5 seeds at the active slider severity level." />
+            </h3>
+          </div>
 
-        <div className="rounded-xl border border-border overflow-hidden bg-card">
-          <table className="w-full text-left border-collapse text-xs">
-            <thead className="bg-muted/70 text-muted-foreground font-semibold border-b border-border">
-              <tr>
-                <th className="px-4 py-3">Model</th>
-                <th className="px-4 py-3 text-right">Clean F1</th>
-                <th className="px-4 py-3 text-right">Perturbed F1</th>
-                <th className="px-4 py-3 text-right">Relative Drop (%)</th>
-                <th className="px-4 py-3 text-center">Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border/60 font-mono">
-              {severityComparison.map((row) => {
-                const dropPct = row.rel_drop !== null ? row.rel_drop * 100 : null
-                return (
-                  <tr key={row.model} className="hover:bg-muted/30 transition-colors">
-                    <td className="px-4 py-3 font-sans font-medium text-foreground">
-                      <span className="inline-flex items-center gap-2">
-                        <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: row.color }} />
-                        <span>{row.model}</span>
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-right text-muted-foreground">
-                      {row.clean_f1 !== null ? row.clean_f1.toFixed(4) : '—'}
-                    </td>
-                    <td className="px-4 py-3 text-right font-bold text-foreground">
-                      {row.perturbed_f1 !== null ? row.perturbed_f1.toFixed(4) : '—'}
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      {dropPct !== null ? (
-                        <span
-                          className={`px-2 py-0.5 rounded text-[11px] font-semibold ${
-                            dropPct < 5
-                              ? 'bg-emerald-500/10 text-emerald-400'
-                              : dropPct < 20
-                              ? 'bg-amber-500/10 text-amber-400'
-                              : 'bg-rose-500/10 text-rose-400'
-                          }`}
-                        >
-                          -{dropPct.toFixed(2)}%
+          <div className="rounded-xl border border-border overflow-hidden bg-card">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead className="bg-muted/70 text-muted-foreground font-semibold border-b border-border">
+                <tr>
+                  <th className="px-4 py-3">Rank</th>
+                  <th className="px-4 py-3">Model</th>
+                  <th className="px-4 py-3 text-right">Clean Macro-F1</th>
+                  <th className="px-4 py-3 text-right">Perturbed Macro-F1</th>
+                  <th className="px-4 py-3 text-right">Relative Drop (%)</th>
+                  <th className="px-4 py-3 text-center">Resilience Tier</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border/60 font-mono">
+                {severityComparison.map((row) => {
+                  const dropPct = row.rel_drop !== null ? row.rel_drop * 100 : null
+                  return (
+                    <tr key={row.model} className="hover:bg-muted/30 transition-colors">
+                      <td className="px-4 py-3 font-bold text-foreground">
+                        #{row.rank}
+                      </td>
+                      <td className="px-4 py-3 font-sans font-medium text-foreground">
+                        <span className="inline-flex items-center gap-2">
+                          <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: row.color }} />
+                          <span>{MODEL_NAMES[row.model as keyof typeof MODEL_NAMES] || row.model}</span>
                         </span>
-                      ) : (
-                        '—'
-                      )}
-                    </td>
-                    <td className="px-4 py-3 text-center font-sans">
-                      {dropPct !== null && dropPct < 5 ? (
-                        <span className="text-emerald-400 text-[11px] font-medium">Robust</span>
-                      ) : dropPct !== null && dropPct < 20 ? (
-                        <span className="text-amber-400 text-[11px] font-medium">Moderate</span>
-                      ) : (
-                        <span className="text-rose-400 text-[11px] font-medium">Degraded</span>
-                      )}
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
+                      </td>
+                      <td className="px-4 py-3 text-right text-muted-foreground">
+                        {row.clean_f1 !== null ? formatScore(row.clean_f1, 4) : 'N/A'}
+                      </td>
+                      <td className="px-4 py-3 text-right font-bold text-foreground">
+                        {row.perturbed_f1 !== null ? formatScore(row.perturbed_f1, 4) : 'N/A'}
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        {dropPct !== null ? (
+                          <span
+                            className={`px-2 py-0.5 rounded text-[11px] font-semibold ${
+                              dropPct < 5
+                                ? 'bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 font-bold'
+                                : dropPct < 20
+                                ? 'bg-amber-500/10 text-amber-800 dark:text-amber-300 font-bold'
+                                : 'bg-rose-500/10 text-rose-800 dark:text-rose-300 font-bold'
+                            }`}
+                          >
+                            -{dropPct.toFixed(2)}%
+                          </span>
+                        ) : (
+                          'N/A'
+                        )}
+                      </td>
+                      <td className="px-4 py-3 text-center font-sans">
+                        {dropPct !== null && dropPct < 5 ? (
+                          <span className="text-emerald-800 dark:text-emerald-300 text-[11px] font-semibold">Robust</span>
+                        ) : dropPct !== null && dropPct < 20 ? (
+                          <span className="text-amber-800 dark:text-amber-300 text-[11px] font-semibold">Moderate</span>
+                        ) : dropPct !== null ? (
+                          <span className="text-rose-800 dark:text-rose-300 text-[11px] font-semibold">Degraded</span>
+                        ) : (
+                          'N/A'
+                        )}
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   )
 }

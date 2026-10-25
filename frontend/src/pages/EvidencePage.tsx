@@ -83,12 +83,12 @@ export default function EvidencePage() {
       {/* Mandatory Test Evaluation Status Banner */}
       <div className="p-5 rounded-2xl border border-amber-500/30 bg-amber-500/10 space-y-2">
         <div className="flex items-center gap-2">
-          <Lock size={18} className="text-amber-400" />
-          <h3 className="text-sm font-bold text-amber-300 uppercase tracking-wider font-mono">
+          <Lock size={18} className="text-amber-600 dark:text-amber-400" />
+          <h3 className="text-sm font-bold text-amber-900 dark:text-amber-300 uppercase tracking-wider font-mono">
             Test Evaluation Status: NOT COMPLETED
           </h3>
         </div>
-        <p className="text-xs text-amber-200/90 leading-relaxed font-sans">
+        <p className="text-xs text-amber-900 dark:text-amber-200/90 leading-relaxed font-sans">
           Test evaluation was not completed. A partial evaluation (820 of 950 conditions, 50 split reads) started after a user GO and is sealed in quarantine with SHA256s; no metric was inspected. The headline results are validation-only. test_read_counter = 0 refers to this process only.
         </p>
       </div>
@@ -129,9 +129,9 @@ export default function EvidencePage() {
             <h3 className="text-base font-bold text-foreground">Cryptographic Plan Integrity</h3>
           </div>
           <span className={`text-xs font-mono font-bold flex items-center gap-1.5 px-2.5 py-1 rounded-full border ${
-            hashesMatch ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30' : 'bg-rose-500/10 text-rose-400 border-rose-500/30'
+            hashesMatch ? 'bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border-emerald-500/30' : 'bg-rose-500/10 text-rose-800 dark:text-rose-300 border-rose-500/30'
           }`}>
-            <span className={`w-1.5 h-1.5 rounded-full ${hashesMatch ? 'bg-emerald-400' : 'bg-rose-400'}`} />
+            <span className={`w-1.5 h-1.5 rounded-full ${hashesMatch ? 'bg-emerald-500' : 'bg-rose-500'}`} />
             {hashesMatch ? 'Plan Hash Verified Match' : 'HASH MISMATCH'}
           </span>
         </div>
@@ -215,13 +215,13 @@ export default function EvidencePage() {
           <ul className="list-disc pl-5 space-y-1 text-[11px]">
             <li><strong>Deviation (a):</strong> Phase 1 parameter grid locked with version hash acddc2117502.</li>
             <li><strong>Deviation (h):</strong> Previous test evaluation was triggered following an explicit user "GO" directive; sealed in quarantine.</li>
-            <li><strong>Deviation (j):</strong> Sonar SVM small-sample calibration fallback under extreme class imbalance.</li>
+            <li><strong>Deviation (j):</strong> Sonar SVM calibration limitation (21 of 75 conditions with calibrated Macro-F1 below half of hard-label F1 due to small sample size N=208).</li>
             <li><strong>Deviation (l):</strong> Test evaluation not completed; headline findings reported as validation-only.</li>
           </ul>
         </div>
 
         {showDeviations && data?.deviations_markdown && (
-          <div className="mt-4 p-4 rounded-xl bg-card border border-border font-mono text-[11px] text-foreground overflow-x-auto max-h-96 whitespace-pre-wrap leading-relaxed">
+          <div className="mt-4 p-4 rounded-xl bg-card border border-border font-mono text-[11px] text-foreground overflow-x-auto max-h-96 whitespace-pre-wrap leading-relaxed" tabIndex={0} role="region" aria-label="Deviations log">
             {data.deviations_markdown}
           </div>
         )}
@@ -236,7 +236,7 @@ export default function EvidencePage() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 text-xs font-mono">
           <div className="p-3 rounded-lg border border-border bg-muted/20">
             <div className="text-muted-foreground text-[11px]">Active Process Counter</div>
-            <div className="text-lg font-bold text-emerald-400">test_read_counter = 0</div>
+            <div className="text-lg font-bold text-emerald-800 dark:text-emerald-300">test_read_counter = 0</div>
           </div>
           <div className="p-3 rounded-lg border border-border bg-muted/20">
             <div className="text-muted-foreground text-[11px]">Quarantined Reads Logged</div>
@@ -244,7 +244,7 @@ export default function EvidencePage() {
           </div>
           <div className="p-3 rounded-lg border border-border bg-muted/20">
             <div className="text-muted-foreground text-[11px]">Metrics Inspected</div>
-            <div className="text-lg font-bold text-emerald-400">0 (Zero Inspected)</div>
+            <div className="text-lg font-bold text-emerald-800 dark:text-emerald-300">0 (Zero Inspected)</div>
           </div>
         </div>
       </div>

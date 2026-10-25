@@ -17,7 +17,7 @@ export function TooltipInfo({ term, text, definition, className, children }: Too
 
   return (
     <span className={cn('relative inline-flex items-center gap-1 group', className)}>
-      {children ? <span>{children}</span> : term ? <span>{term}</span> : null}
+      {children && <span>{children}</span>}
       <button
         type="button"
         aria-label={`Definition of ${displayTitle || 'term'}`}

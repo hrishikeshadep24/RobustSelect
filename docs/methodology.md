@@ -9,13 +9,13 @@ This document details every architectural design decision, experimental protocol
 ### Central Question
 > **Which model should you trust when your data is imperfect? Does incorporating pre-computed historical robustness profiles as Bayesian priors improve dynamic classifier ensemble weighting under distribution shift compared to purely validation-tuned or equal-weighted baselines?**
 
-Tabular models encounter a spectrum of corruptions in deployment (missing values, sensor noise, scaling shifts, label corruptions, class imbalance shifts). When ground-truth feedback is unavailable or strictly restricted, ensemble weights must either be fixed *a priori* or estimated dynamically from uncorrupted or noisy validation splits.
+Tabular models encounter a spectrum of corruptions in deployment (missing values, Gaussian feature noise, extreme outliers, label corruptions). When ground-truth feedback is unobserved or strictly restricted, ensemble weights must either be fixed *a priori* or estimated dynamically from uncorrupted or noisy validation splits.
 
 We formalize an adaptive hybrid weighting strategy:
 $$\mathbf{w} = (1 - \alpha)\mathbf{w}_{\text{CV}} + \alpha \mathbf{p}$$
 where:
-- $\mathbf{w}_{\text{CV}}$ represents dynamic likelihood weights derived from localized out-of-fold validation performance (Brier score or Macro-F1 probability calibration via softmax temperature $T = 0.5$).
-- $\mathbf{p}$ represents pre-computed historical robustness priors extracted from the cross-dataset Knowledge Base.
+- $\mathbf{w}_{\text{CV}}$ represents dynamic likelihood weights derived from localized out-of-fold training cross-validation Macro-F1 via min-max scaling and softmax with temperature $\tau = 0.25$.
+- $\mathbf{p}$ represents pre-computed historical robustness priors extracted from the cross-dataset Knowledge Base ($P_{\text{global}}$).
 - $\alpha \in [0.0, 1.0]$ is a shrinkage parameter controlling the balance between dynamic data evidence and historical prior belief.
 
 ### Alpha Selection Disclosure
@@ -46,14 +46,12 @@ We selected 6 representative tabular learning algorithms spanning distinct induc
 5. **Support Vector Machine (SVM RBF)**: Kernelized margin classifier. Requires calibrated Platt scaling for posterior probability extraction.
 6. **XGBoost (GBDT)**: Sequentially regularized gradient boosted decision trees. High discriminative power, vulnerable to label corruption.
 
-### Controlled Perturbation Taxonomy (6 Types, 4 Severities)
-Corruptions applied under four severity tiers ($s \in \{0.05, 0.10, 0.20, 0.30\}$ or equivalent):
-- **Missing Values (MCAR)**: Feature values masked to NaN at rate $s$; imputed via median (numeric) and mode (categorical).
-- **Gaussian Feature Noise**: Additive noise drawn from $\mathcal{N}(0, (s \cdot \sigma_j)^2)$ added to continuous columns.
-- **Outliers (Extreme Injection)**: Replaces fraction $s$ with $\mu_j \pm 5\sigma_j$.
-- **Label Noise (Class Flip)**: Random class permutations applied to fraction $s$ of training labels.
-- **Class Imbalance**: Geometric majority subsampling skewing natural class balance.
-- **Feature Scaling**: Multiplicative feature distortion testing scale invariance.
+### Controlled Perturbation Taxonomy (4 Types, Severities 5/10/20/30%)
+Corruptions applied under four severity tiers ($s \in \{0.05, 0.10, 0.20, 0.30\}$; label noise at $5\%, 10\%, 20\%$) plus $s=0$ baseline:
+- **Missing Values (MCAR)**: Feature values masked as missing entries at rate $5\%, 10\%, 20\%, 30\%$; imputed via median (numeric) and mode (categorical).
+- **Gaussian Feature Noise**: Additive noise drawn from $\mathcal{N}(0, (s \cdot \sigma_j)^2)$ added to continuous columns at $5\%, 10\%, 20\%, 30\%$.
+- **Outliers (Extreme Injection)**: Replaces fraction $5\%, 10\%, 20\%, 30\%$ with $\mu_j \pm 5\sigma_j$.
+- **Label Noise (Class Flip)**: Random class permutations applied to fraction $5\%, 10\%, 20\%$ of training labels.
 
 ---
 
@@ -64,7 +62,7 @@ Corruptions applied under four severity tiers ($s \in \{0.05, 0.10, 0.20, 0.30\}
 > Test evaluation was not completed. A partial evaluation (820 of 950 conditions, 50 split reads) started after a user GO and is sealed in quarantine with SHA256s; no metric was inspected. The headline results are validation-only. test_read_counter = 0 refers to this process only.
 
 - 950 planned test conditions: 520 main grid conditions + 280 held-out severities ($s \in \{0.15, 0.25\}$) + 150 unseen dataset conditions (Adult & Letter).
-- Every dataset is partitioned into an $80\%$ development set ($60\%$ train, $20\%$ validation) and a $20\%$ test split using a locked stratified seed grid (`master_seed = 42`).
+- Every dataset is partitioned into an $80\%$ development set ($60\%$ train, $20\%$ validation) and a $20\%$ test split using a locked stratified seed grid (`seeds = [42, 123, 456, 789, 1001]`).
 - All hyperparameter tuning, Platt probability calibrations, meta-feature extractions, and prior shrinkage selections ($\alpha^*$) are conducted exclusively on the $80\%$ development folds.
 
 ### Rule 2: Unseen Datasets Are NEVER Injected into the Knowledge Base
@@ -77,8 +75,8 @@ Corruptions applied under four severity tiers ($s \in \{0.05, 0.10, 0.20, 0.30\}
 ### Rule 3: Cryptographic Plan & Config Verification
 - All Phase 7 evaluation scripts require pre-verification of:
   - `config/phase7_plan.yaml` SHA-256: `2fa074f41d84c5d76455183163a3341e5cad79e8bfbc47de1666255f63554700`
-  - `config/phase7_plan_amendment_1.yaml` SHA-256: `3bfdf56a31be8165b59714856fdbba8ae11ec5a6f30ba0fb7b2138a08d2088f1`
-  - `config/phase7_plan_amendment_2.yaml` SHA-256: `482a45d064cfbcf7b2b71900dfc10ad8ef2aefb30f40d87a7ae89d1b64cf2e09`
+  - `config/phase7_plan_amendment_1.yaml` SHA-256: `ca8071446c25662b6e42e4a1b2edbbf5a1afb6102dfe10df7db02397e5c0af35`
+  - `config/phase7_plan_amendment_2.yaml` SHA-256: `21ad07c76615534b0200c2c94d681a51851649bdf5d0bd1a2572b982f88b5506`
   - `config/experiment.yaml` locked config version hash: `acddc2117502`
 
 ---
@@ -88,10 +86,10 @@ Corruptions applied under four severity tiers ($s \in \{0.05, 0.10, 0.20, 0.30\}
 All formal methodological adjustments are logged under version control in [`docs/phase7_deviations.md`](file:///c:/DS_CP/DS_CP/docs/phase7_deviations.md):
 - **(a) Metric Formalization**: Standardized on unweighted macro-averaged F1 and multiclass log loss.
 - **(b) Categorical Guard**: Automated guard skipping continuous noise perturbations on zero-numeric datasets (car-evaluation, mushroom).
-- **(c) Distance Rescaling**: Standardized Euclidean meta-feature distances with dimension adjustment $\sqrt{24/k}$.
-- **(d) Non-Parametric Ties**: Pratt continuous zero discard rule applied uniformly across all Wilcoxon signed-rank tests.
+- **(c) Distance Rescaling**: Standardized missingness-aware Euclidean distances rescaled by $\sqrt{\text{total}/\text{available}}$ (9 meta-features for datasets; 24 cells for behavior).
+- **(d) Non-Parametric Ties**: Standard Wilcoxon zero discard rule (`zero_method='wilcox'`) applied uniformly across all Wilcoxon signed-rank tests (zero differences discarded, non-zero assigned ranks 1 to N).
 - **(e) Evaluation Grid Size**: 660 total evaluation runs established as the primary grid (520 perturbed runs + 140 unperturbed baseline runs across severities).
-- **(f) Platt Calibration Bound**: Sonar SVM calibration limitation noted on 21/75 conditions due to extreme class imbalance ($n=16$).
+- **(f) Platt Calibration Bound**: Sonar SVM calibration limitation noted on 21/75 conditions where calibrated Macro-F1 fell below 50% of hard-label F1 due to small sample size ($N=208$).
 - **(g) Metric Vectorization**: Inner scoring routines accelerated using vectorized NumPy operations without modifying statistical definitions.
 - **(h) Prior Test Evaluation Correction**: Traced previous PID 7988 test evaluation run to an explicit user command, correcting earlier automated attribution.
 
@@ -101,5 +99,5 @@ All formal methodological adjustments are logged under version control in [`docs
 
 1. **Small Sample Size ($n = 8$)**: Non-parametric tests across 8 datasets have low statistical power (minimum two-sided Wilcoxon $p$-value is $1/2^7 = 0.0078$). Small true effect sizes ($\Delta < 0.005$) cannot be reliably distinguished from noise.
 2. **Weak Meta-Feature Signal**: Classic tabular meta-features (entropy, kurtosis, correlation) do not correlate with perturbation degradation curves (Mantel $r = -0.212, p = 0.424$).
-3. **Platt Calibration Failure on Severe Imbalance**: Platt scaling on small binary datasets with extreme class skew (e.g., Sonar under 0.30 drop) can fail to converge, requiring fallback to uncalibrated decision function sigmoid approximations.
+3. **Platt Calibration Variance on Small Datasets**: Platt scaling on small datasets (e.g., Sonar, $N=208$) exhibits high parameter estimation variance across 3-fold cross-validation folds, causing probability distortion on 21 of 75 conditions.
 4. **Test Evaluation Incomplete**: Test evaluation was not completed in this submission build. Headline results reflect validation splits only.

@@ -135,6 +135,9 @@ export function DataTable<T extends Record<string, any>>({
       <div
         className="rounded-xl border border-border overflow-hidden bg-card"
         style={{ maxHeight, overflowY: 'auto' }}
+        tabIndex={0}
+        role="region"
+        aria-label="Data table"
       >
         <table className="w-full text-left border-collapse text-xs">
           <thead className="sticky top-0 bg-muted/80 backdrop-blur-sm border-b border-border z-10 font-semibold text-muted-foreground">

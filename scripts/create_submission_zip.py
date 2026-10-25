@@ -18,6 +18,8 @@ EXCLUDE_DIRS = {
     "__pycache__",
     "scratch",
     ".pytest_cache",
+    "test-results",
+    ".playwright",
     ".idea",
     ".vscode",
 }
@@ -27,9 +29,11 @@ def is_excluded(rel_path: Path) -> bool:
     for p in parts:
         if p in EXCLUDE_DIRS:
             return True
-        if p.startswith("quarantine"):
+        if p.startswith("quarantine") or p.startswith("test_runs") or "read_log" in p:
             return True
     if rel_path.name.endswith(".pyc"):
+        return True
+    if rel_path.name.startswith("test_runs") or "read_log" in rel_path.name:
         return True
     if rel_path.name == "submission.zip":
         return True

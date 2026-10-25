@@ -19,7 +19,7 @@ const BANNER_CONFIG: Record<HonestyBannerType, { title: string; defaultMsg: stri
   },
   'low-power': {
     title: 'Low Statistical Power (n = 8 Datasets)',
-    defaultMsg: 'Sample size of 8 datasets limits statistical power for non-parametric tests (Wilcoxon, Kendall W). Non-significant p-values indicate absence of evidence, not proof of the null hypothesis.',
+    defaultMsg: 'Sample size of 8 datasets limits statistical power for non-parametric tests (Wilcoxon, Kendall W). Non-significant p-values indicate absence of evidence, not proof of zero effect.',
     icon: AlertTriangle,
     colorClass: 'border-amber-500/40 bg-amber-500/10 text-amber-900 dark:text-amber-200',
   },

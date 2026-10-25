@@ -23,7 +23,7 @@ const ROUTE_TITLES: Record<string, string> = {
 
 export function TopBar({ jobs = [] }: { jobs?: Job[] }) {
   const location = useLocation()
-  const { theme, setTheme, phase1State, setPhase1State } = useAppStore()
+  const { theme, setTheme, phase1State, setPhase1State, sidebarCollapsed } = useAppStore()
   const [showThemeMenu, setShowThemeMenu] = useState(false)
   const [cmdOpen, setCmdOpen] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
@@ -40,8 +40,10 @@ export function TopBar({ jobs = [] }: { jobs?: Job[] }) {
   return (
     <>
       <header
-        className="fixed top-0 right-0 left-0 h-14 z-20 border-b border-border bg-background/80 backdrop-blur-md flex items-center px-4 gap-3"
-        style={{ paddingLeft: 'calc(var(--sidebar-width, 256px) + 16px)' }}
+        className={cn(
+          "fixed top-0 right-0 left-0 h-14 z-20 border-b border-border bg-background/80 backdrop-blur-md flex items-center px-4 gap-3 transition-all duration-300 pl-4",
+          sidebarCollapsed ? "md:pl-[72px]" : "md:pl-[272px]"
+        )}
       >
         {/* Mobile menu toggle */}
         <button

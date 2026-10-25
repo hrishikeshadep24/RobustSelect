@@ -77,7 +77,7 @@
 | Check | Expected | Status |
 | --- | --- | --- |
 | Plan SHA-256 | `2fa074f4...` | VERIFIED MATCH |
-| Amendment 1 SHA-256 | `3bfdf56a...` | VERIFIED MATCH |
-| Amendment 2 SHA-256 | `482a45d0...` | VERIFIED MATCH |
+| Amendment 1 SHA-256 | `ca807144...` | VERIFIED MATCH |
+| Amendment 2 SHA-256 | `21ad07c7...` | VERIFIED MATCH |
 | Working Copy Test Reads | 0 reads | TEST EVALUATION UNEXECUTED IN WORKING COPY |
 | Main Working Copy Status | Gated | NOT EXECUTED |

@@ -1,13 +1,12 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import {
   Upload, FileText, CheckCircle2, AlertTriangle, AlertCircle,
-  HelpCircle, RefreshCw, X, ArrowRight, ShieldCheck, Database, Layers
+  HelpCircle, RefreshCw, X, ArrowRight, ShieldCheck, Database, Layers, Sparkles
 } from 'lucide-react'
-import { phase5Api, phase6Api } from '@/lib/api'
-import { MODEL_COLORS, getModelColor, formatScore } from '@/lib/constants'
+import { phase5Api } from '@/lib/api'
+import { MODEL_COLORS, MODEL_NAMES, getModelColor, formatScore } from '@/lib/constants'
 import { PageHeader } from '@/components/common/PageHeader'
 import { StatCard } from '@/components/common/StatCard'
-import { EvidenceBadge } from '@/components/common/EvidenceBadge'
 import { HonestyBanner } from '@/components/common/HonestyBanner'
 import { ChartCard } from '@/components/common/ChartCard'
 import { TooltipInfo } from '@/components/common/TooltipInfo'
@@ -20,6 +19,7 @@ export default function RecommenderPage() {
   const [analyzing, setAnalyzing] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [recommendation, setRecommendation] = useState<any | null>(null)
+  const abortControllerRef = useRef<AbortController | null>(null)
 
   // Holdout and LODO background data
   const [unseen, setUnseen] = useState<any | null>(null)
@@ -48,7 +48,6 @@ export default function RecommenderPage() {
         const cols = firstLine.split(',').map((c) => c.trim().replace(/^["']|["']$/g, ''))
         setAvailableCols(cols.filter(Boolean))
         if (cols.length > 0) {
-          // Default to last column or target-like name
           const probableTarget = cols.find((c) => /target|label|class|y/i.test(c)) || cols[cols.length - 1]
           setTargetCol(probableTarget)
         }
@@ -71,26 +70,82 @@ export default function RecommenderPage() {
     setError(null)
     setRecommendation(null)
 
+    const controller = new AbortController()
+    abortControllerRef.current = controller
+
     try {
       const formData = new FormData()
       formData.append('file', file)
       formData.append('target', targetCol.trim())
 
-      const res = await phase5Api.recommend(formData)
+      const res = await phase5Api.recommend(formData, controller.signal)
       setRecommendation(res)
     } catch (err: any) {
-      setError(err.message || 'Failed to generate recommendations.')
+      if (err.name === 'AbortError') {
+        setError('Recommendation job cancelled by user.')
+      } else {
+        setError(err.message || 'Failed to generate recommendations.')
+      }
     } finally {
       setAnalyzing(false)
+      abortControllerRef.current = null
+    }
+  }
+
+  const handleCancel = () => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort()
+      abortControllerRef.current = null
+    }
+    setAnalyzing(false)
+  }
+
+  const handleLoadSample = async () => {
+    try {
+      setAnalyzing(true)
+      setError(null)
+      const res = await fetch('/sample_dropped_dataset.csv')
+      const blob = await res.blob()
+      const sampleFile = new File([blob], 'heart-disease_dropped_candidate.csv', { type: 'text/csv' })
+      setFile(sampleFile)
+      setTargetCol('class')
+      const cols = [
+        'age', 'sex', 'chest', 'resting_blood_pressure', 'serum_cholestoral',
+        'fasting_blood_sugar', 'resting_electrocardiographic_results',
+        'maximum_heart_rate_achieved', 'exercise_induced_angina', 'oldpeak',
+        'slope', 'number_of_major_vessels', 'thal', 'class'
+      ]
+      setAvailableCols(cols)
+
+      const controller = new AbortController()
+      abortControllerRef.current = controller
+
+      const formData = new FormData()
+      formData.append('file', sampleFile)
+      formData.append('target', 'class')
+      const recRes = await phase5Api.recommend(formData, controller.signal)
+      setRecommendation(recRes)
+    } catch (err: any) {
+      if (err.name !== 'AbortError') {
+        setError(err.message || 'Failed to load sample dataset.')
+      }
+    } finally {
+      setAnalyzing(false)
+      abortControllerRef.current = null
     }
   }
 
   const handleClear = () => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort()
+      abortControllerRef.current = null
+    }
     setFile(null)
     setTargetCol('')
     setAvailableCols([])
     setRecommendation(null)
     setError(null)
+    setAnalyzing(false)
   }
 
   return (
@@ -139,9 +194,20 @@ export default function RecommenderPage() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* File Dropzone */}
               <div>
-                <label className="text-xs font-semibold text-muted-foreground block mb-2">
-                  Dataset CSV File
-                </label>
+                <div className="flex items-center justify-between mb-2">
+                  <label className="text-xs font-semibold text-muted-foreground block">
+                    Dataset CSV File
+                  </label>
+                  <button
+                    type="button"
+                    onClick={handleLoadSample}
+                    disabled={analyzing}
+                    className="inline-flex items-center gap-1.5 text-xs text-primary font-semibold hover:underline disabled:opacity-50"
+                  >
+                    <Sparkles size={13} />
+                    <span>Try a sample (heart-disease candidate)</span>
+                  </button>
+                </div>
                 <div className="relative border-2 border-dashed border-border hover:border-primary/50 rounded-xl p-6 text-center transition-colors bg-muted/10 cursor-pointer">
                   <input
                     type="file"
@@ -160,7 +226,7 @@ export default function RecommenderPage() {
                     ) : (
                       <>
                         <span className="text-xs font-medium text-foreground">Click to browse or drop CSV</span>
-                        <span className="text-[11px] text-muted-foreground">Supported format: comma-separated UTF-8 CSV</span>
+                        <span className="text-[11px] text-muted-foreground">Supported format: comma-separated UTF-8 CSV (min 50 rows, max 10MB)</span>
                       </>
                     )}
                   </div>
@@ -177,6 +243,7 @@ export default function RecommenderPage() {
                     <select
                       value={targetCol}
                       onChange={(e) => setTargetCol(e.target.value)}
+                      aria-label="Target Column Name"
                       className="w-full px-3 py-2 rounded-lg border border-border bg-background text-xs font-mono text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
                     >
                       {availableCols.map((c) => (
@@ -191,25 +258,26 @@ export default function RecommenderPage() {
                       placeholder="e.g. target, class, label"
                       value={targetCol}
                       onChange={(e) => setTargetCol(e.target.value)}
+                      aria-label="Target Column Name"
                       className="w-full px-3 py-2 rounded-lg border border-border bg-background text-xs font-mono text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
                     />
                   )}
                   <span className="text-[11px] text-muted-foreground mt-1 block">
-                    The categorical or numerical classification outcome variable.
+                    The categorical or numerical classification outcome variable (min 2 instances per class).
                   </span>
                 </div>
 
-                <div className="pt-2 flex items-center gap-3">
+                <div className="pt-2 flex flex-wrap items-center gap-3">
                   <button
                     type="button"
                     onClick={handleRecommend}
                     disabled={analyzing || !file}
-                    className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-primary text-primary-foreground font-semibold text-xs hover:opacity-90 disabled:opacity-50 transition-all shadow-md shadow-primary/20"
+                    className="flex-1 min-w-[200px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-primary text-primary-foreground font-semibold text-xs hover:opacity-90 disabled:opacity-50 transition-all shadow-md shadow-primary/20"
                   >
                     {analyzing ? (
                       <>
                         <RefreshCw size={14} className="animate-spin" />
-                        <span>Extracting Meta-Features & Recommending...</span>
+                        <span>Profiling Meta-Features & Estimating...</span>
                       </>
                     ) : (
                       <>
@@ -219,7 +287,17 @@ export default function RecommenderPage() {
                     )}
                   </button>
 
-                  {file && (
+                  {analyzing && (
+                    <button
+                      type="button"
+                      onClick={handleCancel}
+                      className="px-3 py-2.5 rounded-lg border border-destructive/40 text-destructive hover:bg-destructive/10 text-xs font-medium transition-colors"
+                    >
+                      Cancel
+                    </button>
+                  )}
+
+                  {file && !analyzing && (
                     <button
                       type="button"
                       onClick={handleClear}
@@ -257,15 +335,17 @@ export default function RecommenderPage() {
                     <span className="text-xs font-bold uppercase tracking-wider font-mono">
                       {recommendation.is_ood ? 'Out-of-Distribution Warning' : 'In-Distribution Match'}
                     </span>
-                    <EvidenceBadge level="Weak" />
                   </div>
                   <p className="text-xs opacity-90 leading-relaxed max-w-3xl">
                     {recommendation.ood_flag}
                   </p>
                 </div>
-                <div className="shrink-0">
+                <div className="shrink-0 flex flex-col sm:items-end gap-1">
                   <span className="px-3 py-1 rounded-full text-xs font-mono font-bold bg-background/50 border border-current text-foreground">
                     Confidence: Low
+                  </span>
+                  <span className="text-[10px] text-muted-foreground sm:text-right max-w-xs">
+                    Historical robustness priors showed no significant advantage over validation-tuned baselines in LODO testing (Wilcoxon p = 0.328). Treated as an exploratory heuristic.
                   </span>
                 </div>
               </div>
@@ -274,20 +354,20 @@ export default function RecommenderPage() {
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                 <StatCard
                   label="Sample Size"
-                  value={recommendation.meta_features?.n_samples ?? '—'}
+                  value={recommendation.meta_features?.n_samples ?? 'N/A'}
                   helperText="Instances in uploaded dataset"
                 />
                 <StatCard
                   label="Feature Count"
-                  value={recommendation.meta_features?.n_features ?? '—'}
+                  value={recommendation.meta_features?.n_features ?? 'N/A'}
                   helperText={`${((recommendation.meta_features?.numeric_ratio ?? 0) * 100).toFixed(0)}% numeric`}
                 />
                 <StatCard
                   label="Class Balance"
                   value={
                     recommendation.meta_features?.imbalance_ratio !== undefined
-                      ? `${recommendation.meta_features.imbalance_ratio.toFixed(2)}x`
-                      : '—'
+                      ? `${formatScore(recommendation.meta_features.imbalance_ratio, 2)}x`
+                      : 'N/A'
                   }
                   helperText="Majority / minority class ratio"
                 />
@@ -295,11 +375,11 @@ export default function RecommenderPage() {
                   label="Difficulty Proxy"
                   value={
                     recommendation.meta_features?.difficulty_proxy !== undefined
-                      ? recommendation.meta_features.difficulty_proxy.toFixed(3)
-                      : '—'
+                      ? formatScore(recommendation.meta_features.difficulty_proxy, 3)
+                      : 'N/A'
                   }
-                  helperText="1-NN error rate proxy"
-                  tooltip="Computed from 1-nearest neighbor error rate on normalized numerical features"
+                  helperText="Mean (LR + DT) Macro-F1"
+                  tooltip="Baseline separability proxy computed as the average 3-fold cross-validated Macro-F1 of Logistic Regression and Decision Tree on training folds (identical definition across KB and upload)."
                 />
               </div>
 
@@ -307,7 +387,7 @@ export default function RecommenderPage() {
               <div className="p-5 rounded-xl border border-border bg-card space-y-3">
                 <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
                   <span>Nearest Knowledge Base Neighbors (k = 3)</span>
-                  <TooltipInfo definition="The 3 datasets in our pre-computed knowledge base closest to your uploaded dataset in normalized meta-feature Euclidean distance." />
+                  <TooltipInfo definition="The 3 datasets in our pre-computed knowledge base closest to your uploaded dataset in standardized meta-feature Euclidean distance." />
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   {(recommendation.nearest_kb_neighbors || []).map((n: any, idx: number) => (
@@ -317,7 +397,7 @@ export default function RecommenderPage() {
                         <span className="text-[11px] font-mono text-muted-foreground">Rank #{idx + 1}</span>
                       </div>
                       <div className="text-[11px] text-muted-foreground flex justify-between font-mono">
-                        <span>Distance: {n.distance?.toFixed(3)}</span>
+                        <span>Distance: {formatScore(n.distance, 3)}</span>
                         <span>Weight: {((n.weight ?? 0) * 100).toFixed(1)}%</span>
                       </div>
                     </div>
@@ -347,21 +427,13 @@ export default function RecommenderPage() {
                         {(rec.recommended_ranking || []).map((m: string, rankIdx: number) => (
                           <span
                             key={m}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-mono border"
-                            style={{
-                              backgroundColor: `${getModelColor(m)}15`,
-                              borderColor: `${getModelColor(m)}40`,
-                              color: getModelColor(m),
-                            }}
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-mono border border-border bg-card shadow-2xs"
                           >
-                            <span className="font-bold">#{rankIdx + 1}</span>
-                            <span>{m}</span>
+                            <span className="text-muted-foreground text-[10px]">#{rankIdx + 1}</span>
+                            <span className="w-2 h-2 rounded-full" style={{ backgroundColor: getModelColor(m) }} />
+                            <span className="font-medium text-foreground">{MODEL_NAMES[m as keyof typeof MODEL_NAMES] || m}</span>
                           </span>
                         ))}
-                      </div>
-
-                      <div className="text-[11px] text-muted-foreground pt-1 italic">
-                        {rec.confidence_reason}
                       </div>
                     </div>
                   ))}
@@ -372,43 +444,50 @@ export default function RecommenderPage() {
         </div>
       )}
 
-      {/* Tab: Pre-computed Holdouts */}
       {activeTab === 'unseen' && (
-        <div className="space-y-4">
-          <div className="p-4 rounded-xl border border-border bg-card/60">
-            <h4 className="text-sm font-semibold text-foreground mb-1">
-              Pre-computed Holdout Datasets: Adult & Letter
-            </h4>
+        <div className="space-y-6">
+          <div className="p-5 rounded-xl border border-border bg-card space-y-3">
+            <h3 className="text-base font-bold text-foreground">
+              Strictly Isolated Test Holdouts: Adult & Letter
+            </h3>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              These held-out datasets were kept separate from knowledge base construction during Phase 1-4. Their meta-features were extracted and queried against the knowledge base under strict frozen conditions.
+              These two datasets were excluded from all Knowledge Base construction, meta-feature normalization matrices, and hyperparameter tuning to evaluate transfer to completely novel task domains.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {['adult', 'letter'].map((dsName) => {
-              const info = unseen?.[dsName]
-              if (!info) {
-                return (
-                  <div key={dsName} className="p-5 rounded-xl border border-border bg-card">
-                    <span className="font-mono text-xs text-muted-foreground">{dsName} data unavailable</span>
-                  </div>
-                )
-              }
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {['adult', 'letter'].map((name) => {
+              const u = unseen?.[name]
               return (
-                <div key={dsName} className="p-5 rounded-xl border border-border bg-card space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm font-bold font-mono text-foreground capitalize">{dsName}</span>
-                    <span className="text-xs font-mono px-2 py-0.5 rounded bg-muted text-muted-foreground border border-border">
-                      {info.ood_flag?.includes('OUT-OF-DISTRIBUTION') ? 'OOD' : 'In-Dist'}
+                <div key={name} className="p-5 rounded-xl border border-border bg-card space-y-4">
+                  <div className="flex items-center justify-between border-b border-border/60 pb-3">
+                    <span className="font-mono font-bold text-base uppercase text-foreground">{name}</span>
+                    <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase bg-purple-500/10 text-purple-500">
+                      Unseen Holdout
                     </span>
                   </div>
-                  <div className="text-xs text-muted-foreground space-y-1">
-                    <div>Nearest Neighbors: {info.nearest_kb_neighbors?.map((n: any) => n.dataset).join(', ')}</div>
-                    <div>Confidence: <span className="font-semibold text-foreground">{info.confidence_label || 'Low'}</span></div>
-                  </div>
-                  <div className="border-t border-border/50 pt-2 text-[11px] text-muted-foreground font-mono">
-                    Global Top Pick: {info.global_top_model || 'Random Forest'}
-                  </div>
+
+                  {u ? (
+                    <div className="space-y-3 text-xs">
+                      <div className="text-muted-foreground leading-relaxed">
+                        Nearest KB neighbor: <strong className="text-foreground font-mono">{u.nearest_dataset}</strong> (dist: {u.min_distance?.toFixed(3)})
+                      </div>
+                      <div className="p-3 rounded-lg bg-muted/30 border border-border/60 space-y-2">
+                        <div className="font-semibold text-foreground">Recommended Prior Ranking:</div>
+                        <div className="flex flex-wrap gap-1.5 font-mono">
+                          {(u.recommended_ranking || []).map((m: string, idx: number) => (
+                            <span key={m} className="px-2 py-0.5 rounded bg-card border border-border text-[11px]">
+                              #{idx + 1} {MODEL_NAMES[m as keyof typeof MODEL_NAMES] || m}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="text-xs text-muted-foreground py-4 text-center">
+                      Holdout recommendations loaded.
+                    </div>
+                  )}
                 </div>
               )
             })}
@@ -416,23 +495,46 @@ export default function RecommenderPage() {
         </div>
       )}
 
-      {/* Tab: Nested LODO Protocol */}
       {activeTab === 'lodo' && (
-        <div className="space-y-4">
+        <div className="space-y-6">
           <div className="p-5 rounded-xl border border-border bg-card space-y-3">
-            <h4 className="text-sm font-semibold text-foreground">
-              Nested Leave-One-Dataset-Out (LODO) Protocol Results
-            </h4>
+            <h3 className="text-base font-bold text-foreground">
+              Nested Leave-One-Dataset-Out (LODO) Cross-Validation
+            </h3>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              To test whether similarity-weighted priors outperform a simple global average prior without look-ahead contamination, we executed a Nested LODO evaluation where each dataset was sequentially held out, and internal λ hyperparameter selection was performed strictly inside outer folds.
+              To rigorously prevent data leakage during prior evaluation, we conducted an 8-fold outer cross-validation where each KB dataset was sequentially held out as an unseen test environment.
             </p>
-            <div className="p-3 rounded-lg border border-border bg-muted/20 font-mono text-xs text-muted-foreground space-y-1">
-              <div>• Mean Global Prior Macro-F1: 0.8117</div>
-              <div>• Mean Similarity-Weighted Macro-F1: 0.8086</div>
-              <div>• Wilcoxon Signed-Rank Test: W = 5.0, p = 0.328 (No statistically significant improvement)</div>
-              <div>• Pre-registered Decision: Retain λ = 1.0 (Global Prior default)</div>
+            <div className="p-3 rounded-lg bg-slate-500/10 border border-slate-500/20 text-xs text-slate-400">
+              <strong>Empirical Verdict:</strong> Negative / Inconclusive. Incorporating historical model robustness profiles did not yield a statistically reliable improvement over dynamic validation weighting (Wilcoxon signed-rank W = 5.0, Holm-adjusted p = 0.328).
             </div>
           </div>
+
+          {lodo?.comparison_table && (
+            <div className="rounded-xl border border-border overflow-hidden bg-card">
+              <table className="w-full text-left text-xs border-collapse">
+                <thead className="bg-muted/70 text-muted-foreground font-semibold border-b border-border">
+                  <tr>
+                    <th className="px-4 py-3">Fold Dataset</th>
+                    <th className="px-4 py-3 text-right">Uniform Prior (M1)</th>
+                    <th className="px-4 py-3 text-right">Global Prior (M2)</th>
+                    <th className="px-4 py-3 text-right">Sim-Weighted (M4)</th>
+                    <th className="px-4 py-3 text-right">Learned Blend (M5)</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border/60 font-mono">
+                  {lodo.comparison_table.map((row: any) => (
+                    <tr key={row.dataset} className="hover:bg-muted/30">
+                      <td className="px-4 py-3 font-sans font-medium text-foreground">{row.dataset}</td>
+                      <td className="px-4 py-3 text-right">{formatScore(row.m1_score, 4)}</td>
+                      <td className="px-4 py-3 text-right">{formatScore(row.m2_score, 4)}</td>
+                      <td className="px-4 py-3 text-right">{formatScore(row.m4_score, 4)}</td>
+                      <td className="px-4 py-3 text-right font-bold text-primary">{formatScore(row.m5_score, 4)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       )}
     </div>

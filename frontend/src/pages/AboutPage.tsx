@@ -1,15 +1,15 @@
 import React, { useState } from 'react'
 import {
-  Info, Users, Sparkles, BookOpen, Copy, Check, Shield, Code, GitBranch
+  Info, Users, Sparkles, BookOpen, Copy, Check, Shield
 } from 'lucide-react'
 import { PageHeader } from '@/components/common/PageHeader'
 
 const BIBTEX_CITATION = `@software{robustselect2026,
-  title   = {RobustSelect: Bayesian Prior Ensembling Under Systematic Tabular Distribution Shifts},
-  author  = {Research Team & Contributors},
+  title   = {RobustSelect: Which model should you trust when your data is imperfect?},
+  author  = {[to be filled]},
   year    = {2026},
-  version = {2.0.0},
-  url     = {https://github.com/robustselect/robustselect}
+  version = {submission-v3},
+  url     = {[to be filled]}
 }`
 
 export default function AboutPage() {
@@ -25,38 +25,45 @@ export default function AboutPage() {
     <div className="space-y-6 animate-in fade-in duration-300">
       <PageHeader
         title="About RobustSelect"
-        description="A research platform for benchmarking tabular model resilience under synthetic perturbations and evaluating Bayesian prior ensemble weighting."
+        description="A controlled research platform benchmarking tabular algorithm resilience under systematic perturbations."
         breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'About' }]}
       />
 
       {/* Hero Card */}
       <div className="p-6 sm:p-8 rounded-2xl border border-border bg-gradient-to-br from-card via-card/90 to-muted/30 space-y-4">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono bg-primary/10 text-primary border border-primary/20">
-          <span>RobustSelect · Version 2.0.0</span>
+        <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
+          <span className="px-3 py-1 rounded-full bg-primary/10 text-primary border border-primary/20">
+            Platform Tag: submission-v3
+          </span>
+          <span className="px-3 py-1 rounded-full bg-muted text-muted-foreground border border-border">
+            Experiment Config: v1.2.0 (locked: acddc2117502)
+          </span>
         </div>
         <h2 className="text-2xl sm:text-3xl font-extrabold text-foreground">
           Which model should you trust when your data is imperfect?
         </h2>
         <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-3xl">
-          RobustSelect provides a controlled benchmark comparing 6 tabular learning algorithms across 8 knowledge-base and 2 held-out datasets under 6 systematically injected corruptions. We investigate whether historical degradation rankings can serve as informative Bayesian priors for adaptive ensemble weighting when ground-truth test labels are inaccessible.
+          RobustSelect provides a controlled benchmark comparing 6 tabular learning algorithms across 8 knowledge-base and 2 held-out datasets under 4 systematically injected corruptions (missing MCAR, Gaussian feature noise, extreme outliers, and label noise). We investigate whether historical degradation rankings can serve as informative Bayesian priors for adaptive ensemble weighting when ground-truth test labels are inaccessible.
         </p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* Research Team Placeholder */}
+        {/* Research Team / Authors */}
         <div className="p-6 rounded-2xl border border-border bg-card space-y-4">
           <div className="flex items-center gap-2">
             <Users size={20} className="text-primary" />
-            <h3 className="text-base font-bold text-foreground">Research Team & Authors</h3>
+            <h3 className="text-base font-bold text-foreground">Authors & Project Metadata</h3>
           </div>
           <div className="space-y-2 text-xs text-muted-foreground leading-relaxed">
             <p>
-              Developed as an open-source reproducibility study adhering to the Open Science Framework (OSF) pre-registration guidelines.
+              Metadata configured in <code className="px-1.5 py-0.5 rounded bg-muted font-mono">config/project.yaml</code>:
             </p>
-            <div className="p-3.5 rounded-xl border border-border bg-muted/20 space-y-1 font-mono">
-              <div className="text-foreground font-semibold">Principal Investigator: Research Team</div>
-              <div>Affiliation: Computational Data Intelligence Group</div>
-              <div>Contact: <span className="text-primary">research@robustselect.org</span></div>
+            <div className="p-3.5 rounded-xl border border-border bg-muted/20 space-y-1.5 font-mono text-xs">
+              <div><span className="text-muted-foreground">Author / Principal:</span> <span className="text-foreground">[to be filled]</span></div>
+              <div><span className="text-muted-foreground">Affiliation:</span> <span className="text-foreground">[to be filled]</span></div>
+              <div><span className="text-muted-foreground">Contact:</span> <span className="text-foreground">[to be filled]</span></div>
+              <div><span className="text-muted-foreground">Repository:</span> <span className="text-foreground">[to be filled]</span></div>
+              <div><span className="text-muted-foreground">License:</span> <span className="text-foreground">[to be filled]</span></div>
             </div>
           </div>
         </div>
@@ -68,12 +75,12 @@ export default function AboutPage() {
             <h3 className="text-base font-bold text-foreground">AI-Assistance Disclosure</h3>
           </div>
           <p className="text-xs text-muted-foreground leading-relaxed">
-            In accordance with international publication guidelines, we disclose that an agentic coding assistant was employed during software construction for code generation, frontend component implementation, automated test suites, and documentation packaging.
+            Built with an AI coding assistant. The Phase 7 evaluation plan was frozen and hashed before any test evaluation code ran. A partial test evaluation occurred after a user GO and is sealed in quarantine with SHA256 cryptographic verification; no test metric was inspected.
           </p>
-          <div className="p-3.5 rounded-xl border border-border bg-muted/20 text-xs text-muted-foreground space-y-1">
-            <div>• <strong>Experimental Design & Hypotheses:</strong> Authored and frozen by researchers.</div>
-            <div>• <strong>Pre-registration & Verification:</strong> Hash-locked prior to code execution.</div>
-            <div>• <strong>Verification & Integrity:</strong> Cryptographically verified via SHA-256 digests.</div>
+          <div className="p-3 rounded-xl border border-border bg-muted/20 text-xs text-muted-foreground font-mono space-y-1 break-all">
+            <div>• Platform Version: submission-v3</div>
+            <div>• Phase 7 Plan Hash: 2fa074f41d84c5d76455183163a3341e5cad79e8bfbc47de1666255f63554700</div>
+            <div>• Quarantined Runs: 820 conditions (50 reads sealed)</div>
           </div>
         </div>
       </div>
@@ -89,11 +96,11 @@ export default function AboutPage() {
             onClick={handleCopyCitation}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-muted/50 hover:bg-muted text-xs font-medium text-foreground transition-colors"
           >
-            {copied ? <Check size={13} className="text-emerald-400" /> : <Copy size={13} />}
+            {copied ? <Check size={13} className="text-emerald-700 dark:text-emerald-300" /> : <Copy size={13} />}
             <span>{copied ? 'Copied' : 'Copy BibTeX'}</span>
           </button>
         </div>
-        <pre className="p-4 rounded-xl bg-muted/30 border border-border font-mono text-xs text-foreground overflow-x-auto leading-relaxed">
+        <pre className="p-4 rounded-xl bg-muted/30 border border-border font-mono text-xs text-foreground overflow-x-auto leading-relaxed" tabIndex={0} role="region" aria-label="BibTeX citation">
           {BIBTEX_CITATION}
         </pre>
       </div>
@@ -102,10 +109,10 @@ export default function AboutPage() {
       <div className="p-6 rounded-2xl border border-border bg-card space-y-2">
         <div className="flex items-center gap-2">
           <Shield size={18} className="text-primary" />
-          <h3 className="text-base font-bold text-foreground">Open Source License</h3>
+          <h3 className="text-base font-bold text-foreground">Project Licensing</h3>
         </div>
         <p className="text-xs text-muted-foreground leading-relaxed">
-          Released under the <strong>MIT License</strong>. Free for academic and commercial use with attribution. All experimental logs, plan hashes, and verification routines are publicly inspectable.
+          License: <span className="font-mono text-foreground">[to be filled]</span>. All experimental configurations, plan hashes, validation result parquet files, and test audit verification routines are inspectable within this repository.
         </p>
       </div>
     </div>

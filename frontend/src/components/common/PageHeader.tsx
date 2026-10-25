@@ -52,11 +52,11 @@ export function PageHeader({
               <span
                 className={`text-[11px] font-mono uppercase tracking-wider px-2 py-0.5 rounded border ${
                   statusTag === 'validation'
-                    ? 'bg-blue-500/10 text-blue-400 border-blue-500/30'
+                    ? 'bg-blue-500/10 text-blue-800 dark:text-blue-300 border-blue-500/30'
                     : statusTag === 'cached'
-                    ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
+                    ? 'bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border-emerald-500/30'
                     : statusTag === 'not executed'
-                    ? 'bg-amber-500/10 text-amber-400 border-amber-500/30'
+                    ? 'bg-amber-500/10 text-amber-800 dark:text-amber-300 border-amber-500/30'
                     : 'bg-muted text-muted-foreground border-border'
                 }`}
               >

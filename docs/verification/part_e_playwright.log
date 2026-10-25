@@ -1,0 +1,63 @@
+COMMAND: npx playwright test
+UTC TIME: 2026-10-24T20:58:00.727096+00:00
+PYTHON: 3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]
+PYTEST: pytest 9.1.1
+NODE: v26.5.0
+VITE: 5.4.21
+VITEST: 1.6.1
+PLAYWRIGHT: 1.64.1
+================================================================================
+
+Running 47 tests using 1 worker
+
+  ok  1 [chromium] â€º e2e\verification.spec.ts:35:9 â€º RobustSelect E2E Real-Browser Verification Suite â€º Route / @ 1440px [light] (3.0s)
+  ok  2 [chromium] â€º e2e\verification.spec.ts:35:9 â€º RobustSelect E2E Real-Browser Verification Suite â€º Route / @ 1440px [dark] (2.5s)
+  ok  3 [chromium] â€º e2e\verification.spec.ts:35:9 â€º RobustSelect E2E Real-Browser Verification Suite â€º Route / @ 375px [light] (2.4s)
+  ok  4 [chromium] â€º e2e\verification.spec.ts:35:9 â€º RobustSelect E2E Real-Browser Verification Suite â€º Route / @ 375px [dark] (2.8s)
+  ok  5 [chromium] â€º e2e\verification.spec.ts:35:9 â€º RobustSelect E2E Real-Browser Verification Suite â€º Route /datasets @ 1440px [light] (2.7s)
+  ok  6 [chromium] â€º e2e\verification.spec.ts:35:9 â€º RobustSelect E2E Real-Browser Verification Suite â€º Route /datasets @ 1440px [dark] (2.7s)
+  ok  7 [chromium] â€º e2e\verification.spec.ts:35:9 â€º RobustSelect E2E Real-Browser Verification Suite â€º Route /datasets @ 375px [light] (2.6s)
+  ok  8 [chromium] â€º e2e\verification.spec.ts:35:9 â€º RobustSelect E2E Real-Browser Verification Suite â€º Route /datasets @ 375px [dark] (2.4s)
+  ok  9 [chromium] â€º e2e\verification.spec.ts:35:9 â€º RobustSelect E2E Real-Browser Verification Suite â€º Route /benchmark @ 1440px [light] (2.6s)
+  ok 10 [chromium] â€º e2e\verification.spec.ts:35:9 â€º RobustSelect E2E Real-Browser Verification Suite â€º Route /benchmark @ 1440px [dark] (2.7s)
+  ok 11 [chromium] â€º e2e\verification.spec.ts:35:9 â€º RobustSelect E2E Real-Browser Verification Suite â€º Route /benchmark @ 375px [light] (2.8s)
+  ok 12 [chromium] â€º e2e\verification.spec.ts:35:9 â€º RobustSelect E2E Real-Browser Verification Suite â€º Route /benchmark @ 375px [dark] (2.3s)
+  ok 13 [chromium] â€º e2e\verification.spec.ts:35:9 â€º RobustSelect E2E Real-Browser Verification Suite â€º Route /robustness @ 1440px [light] (2.9s)
+  ok 14 [chromium] â€º e2e\verification.spec.ts:35:9 â€º RobustSelect E2E Real-Browser Verification Suite â€º Route /robustness @ 1440px [dark] (3.0s)
+  ok 15 [chromium] â€º e2e\verification.spec.ts:35:9 â€º RobustSelect E2E Real-Browser Verification Suite â€º Route /robustness @ 375px [light] (2.6s)
+  ok 16 [chromium] â€º e2e\verification.spec.ts:35:9 â€º RobustSelect E2E Real-Browser Verification Suite â€º Route /robustness @ 375px [dark] (2.2s)
+  ok 17 [chromium] â€º e2e\verification.spec.ts:35:9 â€º RobustSelect E2E Real-Browser Verification Suite â€º Route /insights @ 1440px [light] (2.2s)
+  ok 18 [chromium] â€º e2e\verification.spec.ts:35:9 â€º RobustSelect E2E Real-Browser Verification Suite â€º Route /insights @ 1440px [dark] (2.3s)
+  ok 19 [chromium] â€º e2e\verification.spec.ts:35:9 â€º RobustSelect E2E Real-Browser Verification Suite â€º Route /insights @ 375px [light] (2.4s)
+  ok 20 [chromium] â€º e2e\verification.spec.ts:35:9 â€º RobustSelect E2E Real-Browser Verification Suite â€º Route /insights @ 375px [dark] (2.4s)
+  ok 21 [chromium] â€º e2e\verification.spec.ts:35:9 â€º RobustSelect E2E Real-Browser Verification Suite â€º Route /recommender @ 1440px [light] (2.4s)
+  ok 22 [chromium] â€º e2e\verification.spec.ts:35:9 â€º RobustSelect E2E Real-Browser Verification Suite â€º Route /recommender @ 1440px [dark] (2.5s)
+  ok 23 [chromium] â€º e2e\verification.spec.ts:35:9 â€º RobustSelect E2E Real-Browser Verification Suite â€º Route /recommender @ 375px [light] (2.4s)
+  ok 24 [chromium] â€º e2e\verification.spec.ts:35:9 â€º RobustSelect E2E Real-Browser Verification Suite â€º Route /recommender @ 375px [dark] (2.4s)
+  ok 25 [chromium] â€º e2e\verification.spec.ts:35:9 â€º RobustSelect E2E Real-Browser Verification Suite â€º Route /ensemble @ 1440px [light] (2.8s)
+  ok 26 [chromium] â€º e2e\verification.spec.ts:35:9 â€º RobustSelect E2E Real-Browser Verification Suite â€º Route /ensemble @ 1440px [dark] (2.5s)
+  ok 27 [chromium] â€º e2e\verification.spec.ts:35:9 â€º RobustSelect E2E Real-Browser Verification Suite â€º Route /ensemble @ 375px [light] (2.1s)
+  ok 28 [chromium] â€º e2e\verification.spec.ts:35:9 â€º RobustSelect E2E Real-Browser Verification Suite â€º Route /ensemble @ 375px [dark] (1.9s)
+  ok 29 [chromium] â€º e2e\verification.spec.ts:35:9 â€º RobustSelect E2E Real-Browser Verification Suite â€º Route /evidence @ 1440px [light] (2.2s)
+  ok 30 [chromium] â€º e2e\verification.spec.ts:35:9 â€º RobustSelect E2E Real-Browser Verification Suite â€º Route /evidence @ 1440px [dark] (2.5s)
+  ok 31 [chromium] â€º e2e\verification.spec.ts:35:9 â€º RobustSelect E2E Real-Browser Verification Suite â€º Route /evidence @ 375px [light] (2.4s)
+  ok 32 [chromium] â€º e2e\verification.spec.ts:35:9 â€º RobustSelect E2E Real-Browser Verification Suite â€º Route /evidence @ 375px [dark] (2.2s)
+  ok 33 [chromium] â€º e2e\verification.spec.ts:35:9 â€º RobustSelect E2E Real-Browser Verification Suite â€º Route /method @ 1440px [light] (2.6s)
+  ok 34 [chromium] â€º e2e\verification.spec.ts:35:9 â€º RobustSelect E2E Real-Browser Verification Suite â€º Route /method @ 1440px [dark] (2.5s)
+  ok 35 [chromium] â€º e2e\verification.spec.ts:35:9 â€º RobustSelect E2E Real-Browser Verification Suite â€º Route /method @ 375px [light] (2.4s)
+  ok 36 [chromium] â€º e2e\verification.spec.ts:35:9 â€º RobustSelect E2E Real-Browser Verification Suite â€º Route /method @ 375px [dark] (2.5s)
+  ok 37 [chromium] â€º e2e\verification.spec.ts:35:9 â€º RobustSelect E2E Real-Browser Verification Suite â€º Route /about @ 1440px [light] (2.3s)
+  ok 38 [chromium] â€º e2e\verification.spec.ts:35:9 â€º RobustSelect E2E Real-Browser Verification Suite â€º Route /about @ 1440px [dark] (2.0s)
+  ok 39 [chromium] â€º e2e\verification.spec.ts:35:9 â€º RobustSelect E2E Real-Browser Verification Suite â€º Route /about @ 375px [light] (2.4s)
+  ok 40 [chromium] â€º e2e\verification.spec.ts:35:9 â€º RobustSelect E2E Real-Browser Verification Suite â€º Route /about @ 375px [dark] (2.0s)
+  ok 41 [chromium] â€º e2e\verification.spec.ts:154:3 â€º RobustSelect E2E Real-Browser Verification Suite â€º Page-Specific: Benchmark top model matches facts.json (1.3s)
+  ok 42 [chromium] â€º e2e\verification.spec.ts:160:3 â€º RobustSelect E2E Real-Browser Verification Suite â€º Page-Specific: Perturbation Lab severity buttons update model table (1.9s)
+  ok 43 [chromium] â€º e2e\verification.spec.ts:170:3 â€º RobustSelect E2E Real-Browser Verification Suite â€º Page-Specific: Ensemble Studio slider changes weights and sum is 1.0000 in DOM (1.6s)
+  ok 44 [chromium] â€º e2e\verification.spec.ts:184:3 â€º RobustSelect E2E Real-Browser Verification Suite â€º Page-Specific: Recommender rejects world_population.csv with friendly message (1.8s)
+  ok 45 [chromium] â€º e2e\verification.spec.ts:212:3 â€º RobustSelect E2E Real-Browser Verification Suite â€º Page-Specific: Recommender accepts sample dataset button and generates results (2.2s)
+  ok 46 [chromium] â€º e2e\verification.spec.ts:227:3 â€º RobustSelect E2E Real-Browser Verification Suite â€º Page-Specific: Legacy /phase/3 redirects to /robustness (561ms)
+  ok 47 [chromium] â€º e2e\verification.spec.ts:233:3 â€º RobustSelect E2E Real-Browser Verification Suite â€º Page-Specific: Unknown route renders 404 page (651ms)
+
+  47 passed (1.8m)
+npm notice run datasense-frontend@0.1.0 npx
+npm notice run playwright test

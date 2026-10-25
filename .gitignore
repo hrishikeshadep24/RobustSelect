@@ -27,6 +27,9 @@ Thumbs.db
 # Scratch directory
 scratch/
 quarantine*/
+results/phase7/quarantine*/
 submission.zip
 data/processed/*.parquet
+test-results/
+*.tsbuildinfo
 

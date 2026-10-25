@@ -1,0 +1,527 @@
+COMMAND: python scripts/verify_part_b3.py
+UTC TIME: 2026-10-24T19:58:42.358083+00:00
+PYTHON: 3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]
+PYTEST: pytest 9.1.1
+NODE: v26.5.0
+VITE: 5.4.21
+VITEST: 1.6.1
+PLAYWRIGHT: not installed
+================================================================================
+=== REAL API ENDPOINTS KEYS AND SAMPLE ROW VERIFICATION ===
+
+--- Datasets: Characteristics ---
+URL: /datasets/characteristics [GET] (HTTP 200)
+Top-level keys (2): ['datasets', 'total']
+Sample payload structure:
+{
+  "datasets": [
+    {
+      "name": "...",
+      "n_samples": "...",
+      "n_features": "...",
+      "n_numeric": "...",
+      "n_categorical": "...",
+      "...": "+22 more keys"
+    },
+    "... +19 more items"
+  ],
+  "total": 20
+}
+
+--- Datasets: Selection ---
+URL: /datasets/selection [GET] (HTTP 200)
+Top-level keys (7): ['selected_names', 'knowledge_base', 'unseen', 'ranked_candidates', 'coverage_report', 'n_selected', 'n_candidates']
+Sample payload structure:
+{
+  "selected_names": [
+    "wine-quality",
+    "... +9 more items"
+  ],
+  "knowledge_base": [
+    "wine-quality",
+    "... +7 more items"
+  ],
+  "unseen": [
+    "adult",
+    "... +1 more items"
+  ],
+  "ranked_candidates": [
+    {
+      "name": "...",
+      "kept": "...",
+      "forced_keep": "...",
+      "forced_drop": "...",
+      "nearest_kept_neighbor": "...",
+      "...": "+3 more keys"
+    },
+    "... +19 more items"
+  ],
+  "coverage_report": {
+    "dimensions": [
+      "...",
+      "... +7 more items"
+    ],
+    "warnings": [],
+    "n_binary": 6,
+    "n_multiclass": 4,
+    "n_imbalanced": 4,
+    "...": "+6 more keys"
+  },
+  "...": "+2 more keys"
+}
+
+--- Benchmark: Phase 2 Results ---
+URL: /phase2/results [GET] (HTTP 200)
+Top-level keys (2): ['records', 'total']
+Sample payload structure:
+{
+  "records": [
+    {
+      "dataset": "...",
+      "model": "...",
+      "seed": "...",
+      "val_accuracy": "...",
+      "val_precision_macro": "...",
+      "...": "+11 more keys"
+    },
+    "... +239 more items"
+  ],
+  "total": 240
+}
+
+--- Benchmark: Phase 2 Aggregated Matrix ---
+URL: /phase2/aggregated [GET] (HTTP 200)
+Top-level keys (8): ['records', 'dataset_summaries', 'model_summaries', 'friedman', 'total_runs', 'total_wins', 'sum_of_mean_ranks', 'updated_at']
+Sample payload structure:
+{
+  "records": [
+    {
+      "dataset": "...",
+      "model": "...",
+      "n_seeds": "...",
+      "mean_val_f1": "...",
+      "std_val_f1": "...",
+      "...": "+12 more keys"
+    },
+    "... +47 more items"
+  ],
+  "dataset_summaries": [
+    {
+      "dataset": "...",
+      "best_model": "...",
+      "best_f1": "...",
+      "worst_model": "...",
+      "worst_f1": "...",
+      "...": "+3 more keys"
+    },
+    "... +7 more items"
+  ],
+  "model_summaries": [
+    {
+      "model": "...",
+      "mean_rank": "...",
+      "win_count": "...",
+      "average_f1": "...",
+      "ranks_per_dataset": "..."
+    },
+    "... +5 more items"
+  ],
+  "friedman": {
+    "statistic": 14.0,
+    "p_value": 0.01560941610026691,
+    "significant": true,
+    "interpretation": "Statistically significant difference among model performances (Q=14.00, p=1.5609e-02 < 0.05). The models exhibit distinct baseline performance profiles across these datasets.",
+    "models_tested": [
+      "...",
+      "... +5 more items"
+    ],
+    "...": "+2 more keys"
+  },
+  "total_runs": 240,
+  "...": "+3 more keys"
+}
+
+--- Perturbation Lab: Phase 3 Aggregated ---
+URL: /phase3/aggregated [GET] (HTTP 200)
+Top-level keys (4): ['summary_records', 'friedman_by_perturbation', 'total_runs', 'updated_at']
+Sample payload structure:
+{
+  "summary_records": [
+    {
+      "dataset": "...",
+      "perturbation": "...",
+      "model": "...",
+      "clean_f1_mean": "...",
+      "mean_perturbed_f1": "...",
+      "...": "+7 more keys"
+    },
+    "... +167 more items"
+  ],
+  "friedman_by_perturbation": {
+    "feature_noise": {
+      "statistic": "...",
+      "p_value": "...",
+      "degrees_of_freedom": "...",
+      "n_blocks": "...",
+      "n_models": "...",
+      "...": "+6 more keys"
+    },
+    "label_noise": {
+      "statistic": "...",
+      "p_value": "...",
+      "degrees_of_freedom": "...",
+      "n_blocks": "...",
+      "n_models": "...",
+      "...": "+6 more keys"
+    },
+    "missing_mcar": {
+      "statistic": "...",
+      "p_value": "...",
+      "degrees_of_freedom": "...",
+      "n_blocks": "...",
+      "n_models": "...",
+      "...": "+6 more keys"
+    },
+    "outlier": {
+      "statistic": "...",
+      "p_value": "...",
+      "degrees_of_freedom": "...",
+      "n_blocks": "...",
+      "n_models": "...",
+      "...": "+6 more keys"
+    }
+  },
+  "total_runs": 3120,
+  "updated_at": "2026-10-24T11:45:42.162906+00:00"
+}
+
+--- Insights: Phase 4 Summary Findings ---
+URL: /phase4/summary [GET] (HTTP 200)
+Top-level keys (7): ['datasets_per_perturbation', 'tertile_thresholds', 'n_profiles', 'consistency_summary', 'correlations_summary', 'mantel_summary', 'findings']
+Sample payload structure:
+{
+  "datasets_per_perturbation": {
+    "missing_mcar": {
+      "n_datasets": "...",
+      "datasets": "..."
+    },
+    "feature_noise": {
+      "n_datasets": "...",
+      "datasets": "..."
+    },
+    "outlier": {
+      "n_datasets": "...",
+      "datasets": "..."
+    },
+    "label_noise": {
+      "n_datasets": "...",
+      "datasets": "..."
+    }
+  },
+  "tertile_thresholds": {
+    "pooled": {
+      "T1_low_medium": "...",
+      "T2_medium_high": "..."
+    },
+    "per_perturbation": {
+      "missing_mcar": "...",
+      "feature_noise": "...",
+      "outlier": "...",
+      "label_noise": "..."
+    }
+  },
+  "n_profiles": 24,
+  "consistency_summary": {
+    "missing_mcar": {
+      "n_datasets": "...",
+      "kendalls_w": "...",
+      "mean_pairwise_spearman": "...",
+      "min_loo_rho": "...",
+      "full_ranking": "..."
+    },
+    "feature_noise": {
+      "n_datasets": "...",
+      "kendalls_w": "...",
+      "mean_pairwise_spearman": "...",
+      "min_loo_rho": "...",
+      "full_ranking": "..."
+    },
+    "outlier": {
+      "n_datasets": "...",
+      "kendalls_w": "...",
+      "mean_pairwise_spearman": "...",
+      "min_loo_rho": "...",
+      "full_ranking": "..."
+    },
+    "label_noise": {
+      "n_datasets": "...",
+      "kendalls_w": "...",
+      "mean_pairwise_spearman": "...",
+      "min_loo_rho": "...",
+      "full_ranking": "..."
+    }
+  },
+  "correlations_summary": {
+    "n_tests": 204,
+    "n_significant_fdr_05": 1,
+    "top_correlation": {
+      "model": "...",
+      "perturbation": "...",
+      "meta_feature": "...",
+      "n_datasets": "...",
+      "spearman_rho": "...",
+      "...": "+4 more keys"
+    },
+    "fdr_hit_loo": {
+      "model": "...",
+      "perturbation": "...",
+      "meta_feature": "...",
+      "full_rho": "...",
+      "full_p_perm": "...",
+      "...": "+4 more keys"
+    }
+  },
+  "...": "+2 more keys"
+}
+
+--- Insights: Robustness Profiles ---
+URL: /phase4/profiles [GET] (HTTP 200)
+Top-level keys (3): ['thresholds', 'profiles', 'dataset_level_records']
+Sample payload structure:
+{
+  "thresholds": {
+    "pooled": {
+      "T1_low_medium": "...",
+      "T2_medium_high": "..."
+    },
+    "per_perturbation": {
+      "missing_mcar": "...",
+      "feature_noise": "...",
+      "outlier": "...",
+      "label_noise": "..."
+    }
+  },
+  "profiles": [
+    {
+      "perturbation": "...",
+      "model": "...",
+      "n_datasets": "...",
+      "mean_degradation": "...",
+      "ci_lower_95": "...",
+      "...": "+9 more keys"
+    },
+    "... +23 more items"
+  ],
+  "dataset_level_records": [
+    {
+      "dataset": "...",
+      "perturbation": "...",
+      "model": "...",
+      "clean_f1": "...",
+      "degradation": "...",
+      "...": "+5 more keys"
+    },
+    "... +167 more items"
+  ]
+}
+
+--- Insights: Correlations ---
+URL: /phase4/correlations [GET] (HTTP 200)
+Top-level keys (5): ['n_tests_total', 'n_significant_fdr_05', 'top10_correlations', 'fdr_hit_leave_one_out', 'all_tests']
+Sample payload structure:
+{
+  "n_tests_total": 204,
+  "n_significant_fdr_05": 1,
+  "top10_correlations": [
+    {
+      "model": "...",
+      "perturbation": "...",
+      "meta_feature": "...",
+      "n_datasets": "...",
+      "spearman_rho": "...",
+      "...": "+4 more keys"
+    },
+    "... +9 more items"
+  ],
+  "fdr_hit_leave_one_out": {
+    "model": "Random Forest",
+    "perturbation": "label_noise",
+    "meta_feature": "imbalance_ratio",
+    "full_rho": 1.0,
+    "full_p_perm": 5e-05,
+    "...": "+4 more keys"
+  },
+  "all_tests": [
+    {
+      "model": "...",
+      "perturbation": "...",
+      "meta_feature": "...",
+      "n_datasets": "...",
+      "spearman_rho": "...",
+      "...": "+4 more keys"
+    },
+    "... +203 more items"
+  ]
+}
+
+--- Insights: Similarity / Mantel ---
+URL: /phase4/similarity [GET] (HTTP 200)
+Top-level keys (11): ['datasets', 'meta_distance_matrix', 'behaviour_distance_matrix', 'pca_variance_ratio', 'pca_total_variance_explained', 'pca_common_features_used', 'pca_dropped_features', 'mantel_test', 'sensitivity_comparison', 'conclusion_changed', 'severity_trajectories']
+Sample payload structure:
+{
+  "datasets": [
+    "wine-quality",
+    "... +7 more items"
+  ],
+  "meta_distance_matrix": [
+    [
+      "...",
+      "... +7 more items"
+    ],
+    "... +7 more items"
+  ],
+  "behaviour_distance_matrix": [
+    [
+      "...",
+      "... +7 more items"
+    ],
+    "... +7 more items"
+  ],
+  "pca_variance_ratio": [
+    0.4642,
+    "... +1 more items"
+  ],
+  "pca_total_variance_explained": 0.6809,
+  "...": "+6 more keys"
+}
+
+--- Recommender: LODO Verdict ---
+URL: /phase5/lodo [GET] (HTTP 200)
+Top-level keys (7): ['comparison_table', 'paired_tests', 'verdict', 'verdict_status', 'per_perturbation', 'outer_folds', 'overall_metrics']
+Sample payload structure:
+{
+  "comparison_table": [
+    {
+      "method": "...",
+      "spearman_rho": "...",
+      "kendall_tau": "...",
+      "top1_hit_rate": "...",
+      "top2_hit_rate": "..."
+    },
+    "... +4 more items"
+  ],
+  "paired_tests": [
+    {
+      "comparison": "...",
+      "folds_won": "...",
+      "mean_difference": "...",
+      "paired_differences": "...",
+      "wilcoxon_stat": "...",
+      "...": "+3 more keys"
+    },
+    "... +1 more items"
+  ],
+  "verdict": "No evidence that similarity improves on a global prior (absence of evidence). P_global achieved mean Spearman rho = +0.1306 (wins vs P_sim: 3/8, vs P_blend: 2/8). Neither P_sim (rho = +0.1884, 5/8 wins) nor P_blend (rho = +0.1898, 5/8 wins) met the pre-registered decision rule (mean Spearman superiority AND >= 6/8 fold wins; ties are not wins). Note: n = 8 outer folds is low statistical power (Wilcoxon p_Holm = 0.7500 for P_sim, 0.7500 for P_blend).",
+  "verdict_status": "no_evidence_similarity_improves",
+  "per_perturbation": {
+    "missing_mcar": {
+      "P_global": "...",
+      "P_sim": "...",
+      "P_blend": "..."
+    },
+    "feature_noise": {
+      "P_global": "...",
+      "P_sim": "...",
+      "P_blend": "..."
+    },
+    "outlier": {
+      "P_global": "...",
+      "P_sim": "...",
+      "P_blend": "..."
+    },
+    "label_noise": {
+      "P_global": "...",
+      "P_sim": "...",
+      "P_blend": "..."
+    }
+  },
+  "...": "+2 more keys"
+}
+
+--- Recommender: Phase 5 Summary ---
+URL: /phase5/summary [GET] (HTTP 200)
+Top-level keys (10): ['n_rows', 'n_conditions', 'n_datasets', 'datasets', 'severities', 'models', 'perturbations', 'isolation_verified', 'heldout_severities_verified', 'source_p3']
+Sample payload structure:
+{
+  "n_rows": 624,
+  "n_conditions": 104,
+  "n_datasets": 8,
+  "datasets": [
+    "banknote",
+    "... +7 more items"
+  ],
+  "severities": [
+    0.05,
+    "... +3 more items"
+  ],
+  "...": "+5 more keys"
+}
+
+--- Ensemble: Phase 6 Results ---
+URL: /phase6/results [GET] (HTTP 200)
+Top-level keys (18): ['status', 'n_datasets', 'n_conditions', 'runtime_seconds', 'svm_calibration_table', 'svm_overall', 'lodo_alpha_stars', 'lodo_informed_alpha_stars', 'validation_tuned_alphas', 'dataset_summary', 'paired_tests', 'pert_breakdown', 'sev_breakdown', 'fail_cases', 'verdict', 'verdict_statement', 'findings', 'leakage_panel']
+Sample payload structure:
+{
+  "status": "completed",
+  "n_datasets": 8,
+  "n_conditions": 660,
+  "runtime_seconds": 98.52,
+  "svm_calibration_table": [
+    {
+      "dataset": "...",
+      "n_conditions": "...",
+      "p3_hard_f1": "...",
+      "calibrated_f1": "...",
+      "mean_diff": "...",
+      "...": "+2 more keys"
+    },
+    "... +7 more items"
+  ],
+  "...": "+13 more keys"
+}
+
+--- Ensemble: Recompute Weights ---
+URL: /phase6/weights [POST] (HTTP 200)
+Top-level keys (13): ['dataset', 'perturbation', 'severity', 'alpha', 'formula', 'prior_source', 'prior_mode', 'is_low_spread', 'models', 'metrics', 'baselines', 'compute_time_ms', 'meets_latency_sla']
+Sample payload structure:
+{
+  "dataset": "banknote",
+  "perturbation": "missing_mcar",
+  "severity": 0.1,
+  "alpha": 0.5,
+  "formula": "linear",
+  "...": "+8 more keys"
+}
+
+--- Evidence: Status and Hashes ---
+URL: /evidence/status [GET] (HTTP 200)
+Top-level keys (11): ['status', 'plan_frozen', 'plan_version', 'plan_hash_recorded', 'plan_hash_computed', 'plan_hash_matches', 'amendments', 'deviations_markdown', 'results', 'methods_evaluated', 'decision_rule']
+Sample payload structure:
+{
+  "status": "not executed",
+  "plan_frozen": true,
+  "plan_version": "1.0.0",
+  "plan_hash_recorded": "2fa074f41d84c5d76455183163a3341e5cad79e8bfbc47de1666255f63554700",
+  "plan_hash_computed": "2fa074f41d84c5d76455183163a3341e5cad79e8bfbc47de1666255f63554700",
+  "...": "+6 more keys"
+}
+
+--- Methodology: Content ---
+URL: /methodology [GET] (HTTP 200)
+Top-level keys (1): ['content']
+Sample payload structure:
+{
+  "content": "# Experimental Methodology & Governance Framework\n\nThis document details every architectural design decision, experimental protocol rule, leakage prevention mechanism, and formal limitation of the **RobustSelect** research platform.\n\n---\n\n## 1. Research Question & Formal Objective\n\n### Central Question\n> **Which model should you trust when your data is imperfect? Does incorporating pre-computed historical robustness profiles as Bayesian priors improve dynamic classifier ensemble weighting under distribution shift compared to purely validation-tuned or equal-weighted baselines?**\n\nTabular models encounter a spectrum of corruptions in deployment (missing values, Gaussian feature noise, extreme outliers, label corruptions). When ground-truth feedback is unavailable or strictly restricted, ensemble weights must either be fixed *a priori* or estimated dynamically from uncorrupted or noisy validation splits.\n\nWe formalize an adaptive hybrid weighting strategy:\n$$\\mathbf{w} = (1 - \\alpha)\\mathbf{w}_{\\text{CV}} + \\alpha \\mathbf{p}$$\nwhere:\n- $\\mathbf{w}_{\\text{CV}}$ represents dynamic likelihood weights derived from localized out-of-fold training cross-validation Macro-F1 via min-max scaling and softmax with temperature $\\tau = 0.25$.\n- $\\mathbf{p}$ represents pre-computed historical robustness priors extracted from the cross-dataset Knowledge Base ($P_{\\text{global}}$).\n- $\\alpha \\in [0.0, 1.0]$ is a shrinkage parameter controlling the balance between dynamic data evidence and historical prior belief.\n\n### Alpha Selection Disclosure\n- **660-Row Table (Primary Plan Grid)**: Evaluated across all 660 conditions (including baseline severity-0 conditions). Unweighted mean Macro-F1 scores:\n  - $\\alpha = 0.00$: `0.8117`\n  - $\\alpha = 0.25$: `0.8121` (**argmax $\\alpha^* = 0.25$**, as pre-registered in the Phase 7 frozen plan)\n  - $\\alpha = 0.50$: `0.8119`\n  - $\\alpha = 0.75$: `0.8116`\n  - $\\alpha = 1.00$: `0.8089`\n- **520-Row Table (Perturbed Only)**: Evaluated strictly on perturbed conditions ($s > 0$). Unweighted mean Macro-F1 scores:\n  - $\\alpha = 0.00$: `0.8088` (**argmax $\\alpha^* = 0.0$**)\n  - $\\alpha = 0.25$: `0.8086`\n  - $\\alpha = 0.50$: `0.8082`\n  - $\\alpha = 0.75$: `0.8062`\n  - $\\alpha = 1.00$: `0.8033`\n- **Methodological Disclosure**: The frozen plan chose $\\alpha = 0.25$ from the primary 660-row validation table; on the 520 perturbed-only rows, $\\alpha = 0.0$ (pure dynamic CV likelihood weighting) scores marginally higher by $+0.0002$.\n\n---\n\n## 2. Model Selection & Perturbation Design\n\n### Candidate Estimators (6 Models)\nWe selected 6 representative tabular learning algorithms spanning distinct inductive biases:\n1. **Logistic Regression (LR)**: Linear decision boundary with $L_2$ regularization. Highly sensitive to feature scale and localized noise.\n2. **K-Nearest Neighbors (KNN)**: Non-parametric instance-based classifier. Sensitive to feature scale and noisy distance metrics.\n3. **Decision Tree (DT)**: Interpretable greedy axis-aligned tree. Moderately robust to monotonic shifts, susceptible to variance.\n4. **Random Forest (RF)**: Bagged non-linear decision trees. Invariant to monotonic scaling, highly resilient across missingness and noise.\n5. **Support Vector Machine (SVM RBF)**: Kernelized margin classifier. Requires calibrated Platt scaling for posterior probability extraction.\n6. **XGBoost (GBDT)**: Sequentially regularized gradient boosted decision trees. High discriminative power, vulnerable to label corruption.\n\n### Controlled Perturbation Taxonomy (4 Types, Severities 5/10/20/30%)\nCorruptions applied under four severity tiers ($s \\in \\{0.05, 0.10, 0.20, 0.30\\}$; label noise at $5\\%, 10\\%, 20\\%$) plus $s=0$ baseline:\n- **Missing Values (MCAR)**: Feature values masked to NaN at rate $5\\%, 10\\%, 20\\%, 30\\%$; imputed via median (numeric) and mode (categorical).\n- **Gaussian Feature Noise**: Additive noise drawn from $\\mathcal{N}(0, (s \\cdot \\sigma_j)^2)$ added to continuous columns at $5\\%, 10\\%, 20\\%, 30\\%$.\n- **Outliers (Extreme Injection)**: Replaces fraction $5\\%, 10\\%, 20\\%, 30\\%$ with $\\mu_j \\pm 5\\sigma_j$.\n- **Label Noise (Class Flip)**: Random class permutations applied to fraction $5\\%, 10\\%, 20\\%$ of training labels.\n\n---\n\n## 3. Strict Experimental Governance Rules\n\n### Rule 1: Phase 7 Test Set Isolation & Status Disclosure\n> **Mandatory Status Disclosure**:\n> Test evaluation was not completed. A partial evaluation (820 of 950 conditions, 50 split reads) started after a user GO and is sealed in quarantine with SHA256s; no metric was inspected. The headline results are validation-only. test_read_counter = 0 refers to this process only.\n\n- 950 planned test conditions: 520 main grid conditions + 280 held-out severities ($s \\in \\{0.15, 0.25\\}$) + 150 unseen dataset conditions (Adult & Letter).\n- Every dataset is partitioned into an $80\\%$ development set ($60\\%$ train, $20\\%$ validation) and a $20\\%$ test split using a locked stratified seed grid (`seeds = [42, 123, 456, 789, 1001]`).\n- All hyperparameter tuning, Platt probability calibrations, meta-feature extractions, and prior shrinkage selections ($\\alpha^*$) are conducted exclusively on the $80\\%$ development folds.\n\n### Rule 2: Unseen Datasets Are NEVER Injected into the Knowledge Base\n- Phase 5 evaluates prior transfer using a strict **Nested Leave-One-Dataset-Out (LODO)** protocol across 8 validation datasets:\n  - Outer fold: One dataset $D_{\\text{test}}$ is completely held out.\n  - Inner folds: Hyperparameters and prior blending weights ($\\lambda^*$) are optimized on the remaining 7 datasets.\n  - The Knowledge Base and meta-feature standardization matrices exclude $D_{\\text{test}}$ entirely.\n- Descriptive holdout datasets (**Adult** and **Letter**) are never incorporated into Knowledge Base training sets.\n\n### Rule 3: Cryptographic Plan & Config Verification\n- All Phase 7 evaluation scripts require pre-verification of:\n  - `config/phase7_plan.yaml` SHA-256: `2fa074f41d84c5d76455183163a3341e5cad79e8bfbc47de1666255f63554700`\n  - `config/phase7_plan.yaml` SHA-256: `2fa074f41d84c5d76455183163a3341e5cad79e8bfbc47de1666255f63554700`\n  - `config/phase7_plan_amendment_1.yaml` SHA-256: `ca8071446c25662b6e42e4a1b2edbbf5a1afb6102dfe10df7db02397e5c0af35`\n  - `config/phase7_plan_amendment_2.yaml` SHA-256: `21ad07c76615534b0200c2c94d681a51851649bdf5d0bd1a2572b982f88b5506`\n  - `config/experiment.yaml` locked config version hash: `acddc2117502`\n\n---\n\n## 4. Summary of Tracked Deviations\n\nAll formal methodological adjustments are logged under version control in [`docs/phase7_deviations.md`](file:///c:/DS_CP/DS_CP/docs/phase7_deviations.md):\n- **(a) Metric Formalization**: Standardized on unweighted macro-averaged F1 and multiclass log loss.\n- **(b) Categorical Guard**: Automated guard skipping continuous noise perturbations on zero-numeric datasets (car-evaluation, mushroom).\n- **(c) Distance Rescaling**: Standardized NaN-aware Euclidean distances rescaled by $\\sqrt{\\text{total}/\\text{available}}$ (9 meta-features for datasets; 24 cells for behavior).\n- **(d) Non-Parametric Ties**: Standard Wilcoxon zero discard rule (`zero_method='wilcox'`) applied uniformly across all Wilcoxon signed-rank tests (zero differences discarded, non-zero assigned ranks 1 to N).\n- **(e) Evaluation Grid Size**: 660 total evaluation runs established as the primary grid (520 perturbed runs + 140 unperturbed baseline runs across severities).\n- **(f) Platt Calibration Bound**: Sonar SVM calibration limitation noted on 21/75 conditions where calibrated Macro-F1 fell below 50% of hard-label F1 due to small sample size ($N=208$).\n- **(g) Metric Vectorization**: Inner scoring routines accelerated using vectorized NumPy operations without modifying statistical definitions.\n- **(h) Prior Test Evaluation Correction**: Traced previous PID 7988 test evaluation run to an explicit user command, correcting earlier automated attribution.\n\n---\n\n## 5. Limitations\n\n1. **Small Sample Size ($n = 8$)**: Non-parametric tests across 8 datasets have low statistical power (minimum two-sided Wilcoxon $p$-value is $1/2^7 = 0.0078$). Small true effect sizes ($\\Delta < 0.005$) cannot be reliably distinguished from noise.\n2. **Weak Meta-Feature Signal**: Classic tabular meta-features (entropy, kurtosis, correlation) do not correlate with perturbation degradation curves (Mantel $r = -0.212, p = 0.424$).\n3. **Platt Calibration Variance on Small Datasets**: Platt scaling on small datasets (e.g., Sonar, $N=208$) exhibits high parameter estimation variance across 3-fold cross-validation folds, causing probability distortion on 21 of 75 conditions.\n4. **Test Evaluation Incomplete**: Test evaluation was not completed in this submission build. Headline results reflect validation splits only.\n"
+}
+
+[CONFIRMED] All page endpoints returned valid JSON with expected contract keys.

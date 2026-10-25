@@ -1,0 +1,396 @@
+COMMAND: python scripts/verify_part_a2.py
+UTC TIME: 2026-10-24T19:37:10.074559+00:00
+PYTHON: 3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]
+PYTEST: pytest 9.1.1
+NODE: v26.5.0
+VITE: 5.4.21
+VITEST: 1.6.1
+PLAYWRIGHT: not installed
+================================================================================
+>>> git diff d908bc3..2491ce2 -- config/phase1_state.json
+diff --git a/config/phase1_state.json b/config/phase1_state.json
+index 5f23fc9..233e430 100644
+--- a/config/phase1_state.json
++++ b/config/phase1_state.json
+@@ -1,6 +1,6 @@
+ {
+   "locked": true,
+-  "config_version": "75ec55e233ee",
++  "config_version": "acddc2117502",
+   "locked_at": "2026-10-23T09:50:23.589912+00:00",
+   "git_commit": "417b7ea",
+   "checklist": {
+
+>>> git diff d908bc3..2491ce2 -- data/processed/dataset_selection.json
+diff --git a/data/processed/dataset_selection.json b/data/processed/dataset_selection.json
+index 6168f0e..547b1b8 100644
+--- a/data/processed/dataset_selection.json
++++ b/data/processed/dataset_selection.json
+@@ -1,25 +1,25 @@
+ {
+   "selected_names": [
+-    "wine-quality",
++    "banknote",
+     "mushroom",
++    "letter",
++    "sonar",
++    "car-evaluation",
++    "wine-quality",
+     "churn",
+-    "glass",
+     "adult",
+-    "sonar",
+-    "letter",
+     "optdigits",
+-    "banknote",
+-    "car-evaluation"
++    "glass"
+   ],
+   "knowledge_base": [
+-    "wine-quality",
++    "banknote",
+     "mushroom",
+-    "churn",
+-    "glass",
+     "sonar",
++    "car-evaluation",
++    "wine-quality",
++    "churn",
+     "optdigits",
+-    "banknote",
+-    "car-evaluation"
++    "glass"
+   ],
+   "unseen": [
+     "adult",
+
+>>> git diff d908bc3..2491ce2 -- data/processed/dataset_characteristics.json
+diff --git a/data/processed/dataset_characteristics.json b/data/processed/dataset_characteristics.json
+index 701af3c..866abf2 100644
+--- a/data/processed/dataset_characteristics.json
++++ b/data/processed/dataset_characteristics.json
+@@ -7,10 +7,6 @@
+     "n_categorical": 12,
+     "numeric_ratio": 0.1429,
+     "n_classes": 2,
+-    "class_distribution": {
+-      "<=50K": 37155,
+-      ">50K": 11687
+-    },
+     "imbalance_ratio": 3.1792,
+     "normalized_class_entropy": 0.7938,
+     "missing_pct_overall": 0.0095,
+@@ -44,10 +40,6 @@
+     "n_categorical": 13,
+     "numeric_ratio": 0.35,
+     "n_classes": 2,
+-    "class_distribution": {
+-      "good": 700,
+-      "bad": 300
+-    },
+     "imbalance_ratio": 2.3333,
+     "normalized_class_entropy": 0.8813,
+     "missing_pct_overall": 0.0,
+@@ -79,10 +71,6 @@
+     "n_categorical": 0,
+     "numeric_ratio": 1.0,
+     "n_classes": 2,
+-    "class_distribution": {
+-      "benign": 458,
+-      "malignant": 241
+-    },
+     "imbalance_ratio": 1.9004,
+     "normalized_class_entropy": 0.9293,
+     "missing_pct_overall": 0.0025,
+@@ -115,10 +103,6 @@
+     "n_categorical": 0,
+     "numeric_ratio": 1.0,
+     "n_classes": 2,
+-    "class_distribution": {
+-      "tested_negative": 500,
+-      "tested_positive": 268
+-    },
+     "imbalance_ratio": 1.8657,
+     "normalized_class_entropy": 0.9331,
+     "missing_pct_overall": 0.0,
+@@ -151,10 +135,6 @@
+     "n_categorical": 0,
+     "numeric_ratio": 1.0,
+     "n_classes": 2,
+-    "class_distribution": {
+-      "absent": 150,
+-      "present": 120
+-    },
+     "imbalance_ratio": 1.25,
+     "normalized_class_entropy": 0.9911,
+     "missing_pct_overall": 0.0,
+@@ -186,10 +166,6 @@
+     "n_categorical": 0,
+     "numeric_ratio": 1.0,
+     "n_classes": 2,
+-    "class_distribution": {
+-      "0": 2788,
+-      "1": 1813
+-    },
+     "imbalance_ratio": 1.5378,
+     "normalized_class_entropy": 0.9674,
+     "missing_pct_overall": 0.0,
+@@ -221,10 +197,6 @@
+     "n_categorical": 0,
+     "numeric_ratio": 1.0,
+     "n_classes": 2,
+-    "class_distribution": {
+-      "g": 225,
+-      "b": 126
+-    },
+     "imbalance_ratio": 1.7857,
+     "normalized_class_entropy": 0.9418,
+     "missing_pct_overall": 0.0,
+@@ -257,10 +229,6 @@
+     "n_categorical": 0,
+     "numeric_ratio": 1.0,
+     "n_classes": 2,
+-    "class_distribution": {
+-      "Mine": 111,
+-      "Rock": 97
+-    },
+     "imbalance_ratio": 1.1443,
+     "normalized_class_entropy": 0.9967,
+     "missing_pct_overall": 0.0,
+@@ -292,10 +260,6 @@
+     "n_categorical": 0,
+     "numeric_ratio": 1.0,
+     "n_classes": 2,
+-    "class_distribution": {
+-      "1": 762,
+-      "2": 610
+-    },
+     "imbalance_ratio": 1.2492,
+     "normalized_class_entropy": 0.9911,
+     "missing_pct_overall": 0.0,
+@@ -327,14 +291,6 @@
+     "n_categorical": 0,
+     "numeric_ratio": 1.0,
+     "n_classes": 6,
+-    "class_distribution": {
+-      "5": 681,
+-      "6": 638,
+-      "7": 199,
+-      "4": 53,
+-      "8": 18,
+-      "3": 10
+-    },
+     "imbalance_ratio": 68.1,
+     "normalized_class_entropy": 0.6612,
+     "missing_pct_overall": 0.0,
+@@ -366,10 +322,6 @@
+     "n_categorical": 9,
+     "numeric_ratio": 0.4375,
+     "n_classes": 2,
+-    "class_distribution": {
+-      "1": 39922,
+-      "2": 5289
+-    },
+     "imbalance_ratio": 7.5481,
+     "normalized_class_entropy": 0.5206,
+     "missing_pct_overall": 0.0,
+@@ -403,10 +355,6 @@
+     "n_categorical": 22,
+     "numeric_ratio": 0.0,
+     "n_classes": 2,
+-    "class_distribution": {
+-      "e": 4208,
+-      "p": 3916
+-    },
+     "imbalance_ratio": 1.0746,
+     "normalized_class_entropy": 0.9991,
+     "missing_pct_overall": 0.0139,
+@@ -438,10 +386,6 @@
+     "n_categorical": 6,
+     "numeric_ratio": 0.0,
+     "n_classes": 2,
+-    "class_distribution": {
+-      "P": 1210,
+-      "N": 518
+-    },
+     "imbalance_ratio": 2.3359,
+     "normalized_class_entropy": 0.881,
+     "missing_pct_overall": 0.0,
+@@ -473,18 +417,6 @@
+     "n_categorical": 0,
+     "numeric_ratio": 1.0,
+     "n_classes": 10,
+-    "class_distribution": {
+-      "3": 572,
+-      "1": 571,
+-      "4": 568,
+-      "7": 566,
+-      "9": 562,
+-      "5": 558,
+-      "6": 558,
+-      "2": 557,
+-      "0": 554,
+-      "8": 554
+-    },
+     "imbalance_ratio": 1.0325,
+     "normalized_class_entropy": 1.0,
+     "missing_pct_overall": 0.0,
+@@ -516,34 +448,6 @@
+     "n_categorical": 0,
+     "numeric_ratio": 1.0,
+     "n_classes": 26,
+-    "class_distribution": {
+-      "U": 813,
+-      "D": 805,
+-      "P": 803,
+-      "T": 796,
+-      "M": 792,
+-      "A": 789,
+-      "X": 787,
+-      "Y": 786,
+-      "N": 783,
+-      "Q": 783,
+-      "F": 775,
+-      "G": 773,
+-      "E": 768,
+-      "B": 766,
+-      "V": 764,
+-      "L": 761,
+-      "R": 758,
+-      "I": 755,
+-      "O": 753,
+-      "W": 752,
+-      "S": 748,
+-      "J": 747,
+-      "K": 739,
+-      "C": 736,
+-      "H": 734,
+-      "Z": 734
+-    },
+     "imbalance_ratio": 1.1076,
+     "normalized_class_entropy": 0.9999,
+     "missing_pct_overall": 0.0,
+@@ -576,14 +480,6 @@
+     "n_categorical": 0,
+     "numeric_ratio": 1.0,
+     "n_classes": 6,
+-    "class_distribution": {
+-      "1.": 1531,
+-      "7.": 1508,
+-      "3.": 1356,
+-      "5.": 707,
+-      "2.": 703,
+-      "4.": 625
+-    },
+     "imbalance_ratio": 2.4496,
+     "normalized_class_entropy": 0.9607,
+     "missing_pct_overall": 0.0,
+@@ -615,12 +511,6 @@
+     "n_categorical": 0,
+     "numeric_ratio": 1.0,
+     "n_classes": 4,
+-    "class_distribution": {
+-      "bus": 218,
+-      "saab": 217,
+-      "opel": 212,
+-      "van": 199
+-    },
+     "imbalance_ratio": 1.0955,
+     "normalized_class_entropy": 0.9995,
+     "missing_pct_overall": 0.0,
+@@ -652,14 +542,6 @@
+     "n_categorical": 0,
+     "numeric_ratio": 1.0,
+     "n_classes": 6,
+-    "class_distribution": {
+-      "build wind non-float": 76,
+-      "build wind float": 70,
+-      "headlamps": 29,
+-      "vehic wind float": 17,
+-      "containers": 13,
+-      "tableware": 9
+-    },
+     "imbalance_ratio": 8.4444,
+     "normalized_class_entropy": 0.842,
+     "missing_pct_overall": 0.0,
+@@ -693,10 +575,6 @@
+     "n_categorical": 0,
+     "numeric_ratio": 1.0,
+     "n_classes": 2,
+-    "class_distribution": {
+-      "1": 3818,
+-      "2": 1586
+-    },
+     "imbalance_ratio": 2.4073,
+     "normalized_class_entropy": 0.8732,
+     "missing_pct_overall": 0.0,
+@@ -729,10 +607,6 @@
+     "n_categorical": 4,
+     "numeric_ratio": 0.8,
+     "n_classes": 2,
+-    "class_distribution": {
+-      "0": 4293,
+-      "1": 707
+-    },
+     "imbalance_ratio": 6.0721,
+     "normalized_class_entropy": 0.5879,
+     "missing_pct_overall": 0.0,
+
+>>> git diff d908bc3..2491ce2 -- results/phase6/phase6_results.json
+diff --git a/results/phase6/phase6_results.json b/results/phase6/phase6_results.json
+index d9ed1fd..bf27f40 100644
+--- a/results/phase6/phase6_results.json
++++ b/results/phase6/phase6_results.json
+@@ -332,14 +332,14 @@
+       "comparison": "Method 5 vs Method 3 (CV-Weighted alpha=0)",
+       "baseline_col": "m3_cv_weighted",
+       "dataset_diffs": [
+-        -0.001214,
+-        -5.8e-05,
++        -0.000156,
++        -0.00822,
+         -0.007631,
+         0.0,
+-        0.000661,
++        -5.8e-05,
+         4.5e-05,
+-        -0.000156,
+-        -0.00822
++        0.000661,
++        -0.001214
+       ],
+       "dataset_diffs_4dec": [
+         -0.0012,
+@@ -363,8 +363,19 @@
+       "ties": 1,
+       "wilcoxon_stat": 5.0,
+       "raw_p": 0.1562,
+-      "holm_p": 0.3281,
+-      "evidence": "Inconclusive"
++      "holm_p": 0.3125,
++      "evidence": "Inconclusive",
++      "dataset_diffs_full_precision": {
++        "banknote": -0.00015578947368422025,
++        "car-evaluation": -0.008220000000000005,
++        "churn": -0.00763052631578931,
++        "glass": 0.0,
++        "mushroom": -5.7777777777823225e-05,
++        "optdigits": 4.526315789477042e-05,
++        "sonar": 0.0006610526315788956,
++        "wine-quality": -0.0012136842105263668
++      },
++      "tie_handling": "zero_method='wilcox' (glass=0.0 discarded, ranks 1-7 assigned; optdigits=+0.000045, sonar=+0.000661 positive sum W=5.0)"
+     },
+     {
+       "comparison": "Method 5 vs Method 4 (Historical Only)",
+@@ -1050,5 +1061,7 @@
+     "alpha_0.75": 0.8062,
+     "alpha_1.0": 0.8033
+   },
+-  "primary_version": "660_rows_including_severity_0"
++  "primary_version": "660_rows_including_severity_0",
++  "argmax_alpha_660": 0.25,
++  "argmax_alpha_520": 0.0
+ }
+\ No newline at end of file
+

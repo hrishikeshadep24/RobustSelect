@@ -1,0 +1,80 @@
+COMMAND: python scripts/verify_part_a4.py
+UTC TIME: 2026-10-24T19:41:33.701473+00:00
+PYTHON: 3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]
+PYTEST: pytest 9.1.1
+NODE: v26.5.0
+VITE: 5.4.21
+VITEST: 1.6.1
+PLAYWRIGHT: not installed
+================================================================================
+>>> git add --renormalize config
+
+>>> git ls-files --eol config
+i/lf    w/crlf  attr/text eol=lf      	config/archive/experiment_v1.0.0.yaml
+i/lf    w/crlf  attr/text eol=lf      	config/archive/experiment_v1.1.0.yaml
+i/lf    w/lf    attr/text eol=lf      	config/experiment.yaml
+i/lf    w/crlf  attr/text eol=lf      	config/phase1_state.json
+i/lf    w/lf    attr/text eol=lf      	config/phase7_plan.hash
+i/lf    w/lf    attr/text eol=lf      	config/phase7_plan.yaml
+i/none  w/none  attr/text eol=lf      	config/phase7_plan_amendment_1.hash
+i/lf    w/lf    attr/text eol=lf      	config/phase7_plan_amendment_1.yaml
+i/lf    w/crlf  attr/text eol=lf      	config/phase7_plan_amendment_2.hash
+i/lf    w/lf    attr/text eol=lf      	config/phase7_plan_amendment_2.yaml
+
+Cloning to temp dir: C:\Users\Admin\AppData\Local\Temp\fresh_clone_test_i6rmn0a2
+>>> git clone . "C:\Users\Admin\AppData\Local\Temp\fresh_clone_test_i6rmn0a2"
+STDERR: Cloning into 'C:\Users\Admin\AppData\Local\Temp\fresh_clone_test_i6rmn0a2'...
+done.
+Updating files:  57% (554/966)
+Updating files:  58% (561/966)
+Updating files:  59% (570/966)
+Updating files:  60% (580/966)
+Updating files:  61% (590/966)
+Updating files:  62% (599/966)
+Updating files:  63% (609/966)
+Updating files:  64% (619/966)
+Updating files:  65% (628/966)
+Updating files:  66% (638/966)
+Updating files:  67% (648/966)
+Updating files:  68% (657/966)
+Updating files:  69% (667/966)
+Updating files:  70% (677/966)
+Updating files:  71% (686/966)
+Updating files:  72% (696/966)
+Updating files:  73% (706/966)
+Updating files:  74% (715/966)
+Updating files:  75% (725/966)
+Updating files:  76% (735/966)
+Updating files:  77% (744/966)
+Updating files:  78% (754/966)
+Updating files:  79% (764/966)
+Updating files:  80% (773/966)
+Updating files:  81% (783/966)
+Updating files:  82% (793/966)
+Updating files:  83% (802/966)
+Updating files:  84% (812/966)
+Updating files:  85% (822/966)
+Updating files:  86% (831/966)
+Updating files:  87% (841/966)
+Updating files:  88% (851/966)
+Updating files:  89% (860/966)
+Updating files:  90% (870/966)
+Updating files:  91% (880/966)
+Updating files:  92% (889/966)
+Updating files:  93% (899/966)
+Updating files:  94% (909/966)
+Updating files:  95% (918/966)
+Updating files:  96% (928/966)
+Updating files:  97% (938/966)
+Updating files:  98% (947/966)
+Updating files:  99% (957/966)
+Updating files: 100% (966/966)
+Updating files: 100% (966/966), done.
+
+Verifying hashes in fresh clone (with .gitattributes enforced in repo):
+Plan: calc=2fa074f41d84c5d76455183163a3341e5cad79e8bfbc47de1666255f63554700 stored=2fa074f41d84c5d76455183163a3341e5cad79e8bfbc47de1666255f63554700 MATCH=True
+Amendment 1: calc=ca8071446c25662b6e42e4a1b2edbbf5a1afb6102dfe10df7db02397e5c0af35 stored=ca8071446c25662b6e42e4a1b2edbbf5a1afb6102dfe10df7db02397e5c0af35 MATCH=True
+Amendment 2: calc=21ad07c76615534b0200c2c94d681a51851649bdf5d0bd1a2572b982f88b5506 stored=21ad07c76615534b0200c2c94d681a51851649bdf5d0bd1a2572b982f88b5506 MATCH=True
+
+Fresh clone hash verification: ALL PASS
+Note: cleanup failed: [WinError 5] Access is denied: 'C:\\Users\\Admin\\AppData\\Local\\Temp\\fresh_clone_test_i6rmn0a2\\.git\\objects\\00\\13bb7cf2d675e8de9e2c89e07cb4f1dedf8ba4'

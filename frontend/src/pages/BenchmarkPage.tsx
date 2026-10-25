@@ -4,7 +4,7 @@ import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, Cell
 } from 'recharts'
 import { phase2Api } from '@/lib/api'
-import { MODEL_COLORS, getModelColor, formatScore } from '@/lib/constants'
+import { MODEL_COLORS, MODEL_NAMES, getModelColor, formatScore } from '@/lib/constants'
 import { PageHeader } from '@/components/common/PageHeader'
 import { StatCard } from '@/components/common/StatCard'
 import { ChartCard } from '@/components/common/ChartCard'
@@ -32,7 +32,8 @@ export default function BenchmarkPage() {
     Promise.all([phase2Api.getResults(), phase2Api.getAggregated()])
       .then(([res, agg]) => {
         if (!mounted) return
-        setRecords(res.records || [])
+        const recs = Array.isArray(agg) ? agg : (agg?.records || res?.records || [])
+        setRecords(recs)
         setAggregated(agg)
       })
       .catch((err) => {
@@ -151,7 +152,7 @@ export default function BenchmarkPage() {
     <div className="space-y-6 animate-in fade-in duration-300">
       <PageHeader
         title="Clean Model Benchmark"
-        description="Baseline unperturbed performance evaluation across 8 knowledge-base datasets using stratified 5-fold cross-validation. Every cell reflects ground-truth experimental results."
+        description="Baseline unperturbed performance evaluation across 8 knowledge-base datasets using a 60/20/20 stratified split across 5 random seeds. Every cell reflects ground-truth validation metrics."
         statusTag="validation"
         breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Benchmark' }]}
         actions={
@@ -192,7 +193,7 @@ export default function BenchmarkPage() {
         <StatCard
           label="Knowledge Base Datasets"
           value={datasets.length || 8}
-          helperText="5-fold stratified cross-validation"
+          helperText="60/20/20 split × 5 seeds"
         />
         <StatCard
           label="Total Clean Runs"
@@ -204,10 +205,10 @@ export default function BenchmarkPage() {
       {/* Model Legend */}
       <div className="flex flex-wrap items-center gap-3 p-3 rounded-lg border border-border bg-card/40 text-xs text-muted-foreground">
         <span className="font-semibold text-foreground">Models:</span>
-        {Object.entries(MODEL_COLORS).map(([name, col]) => (
-          <span key={name} className="inline-flex items-center gap-1.5 font-medium">
+        {Object.entries(MODEL_COLORS).map(([id, col]) => (
+          <span key={id} className="inline-flex items-center gap-1.5 font-medium">
             <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: col }} />
-            <span>{name}</span>
+            <span>{MODEL_NAMES[id as keyof typeof MODEL_NAMES] || id}</span>
           </span>
         ))}
       </div>
@@ -243,7 +244,7 @@ export default function BenchmarkPage() {
       {/* Heatmap View */}
       {viewMode === 'heatmap' && (
         <div className="space-y-6">
-          <div className="rounded-xl border border-border overflow-x-auto bg-card">
+          <div className="rounded-xl border border-border overflow-x-auto bg-card" tabIndex={0} role="region" aria-label="Benchmark metrics table">
             <table className="w-full text-left border-collapse text-xs">
               <thead className="bg-muted/70 text-muted-foreground font-semibold border-b border-border">
                 <tr>
@@ -274,28 +275,24 @@ export default function BenchmarkPage() {
                             <span
                               className={`px-2 py-1 rounded inline-block text-[11px] font-semibold ${
                                 isBest
-                                  ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+                                  ? 'bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30 font-bold'
                                   : 'bg-muted/50 text-foreground'
                               }`}
                             >
                               {val.toFixed(4)}
                             </span>
                           ) : (
-                            <span className="text-muted-foreground">unavailable</span>
+                            <span className="text-muted-foreground">N/A</span>
                           )}
                         </td>
                       )
                     })}
                     <td className="px-4 py-3 text-right font-medium">
                       <span
-                        className="px-2 py-0.5 rounded text-[11px] font-semibold inline-flex items-center gap-1 border"
-                        style={{
-                          backgroundColor: `${getModelColor(row._bestModel)}15`,
-                          borderColor: `${getModelColor(row._bestModel)}40`,
-                          color: getModelColor(row._bestModel),
-                        }}
+                        className="px-2 py-0.5 rounded text-[11px] font-semibold inline-flex items-center gap-1.5 border border-border bg-card text-foreground"
                       >
-                        <Award size={11} />
+                        <span className="w-2 h-2 rounded-full" style={{ backgroundColor: getModelColor(row._bestModel) }} />
+                        <Award size={11} className="text-primary" />
                         {row._bestModel}
                       </span>
                     </td>
