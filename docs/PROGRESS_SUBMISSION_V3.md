@@ -1,6 +1,6 @@
 # Progress Report: FINAL CORRECTION PASS (submission-v3)
 
-**Timestamp**: 2026-10-25 02:30:00 local (2026-10-24 21:00:00 UTC)  
+**Timestamp**: 2026-10-25 09:12:00 local (2026-10-25 03:42:00 UTC)  
 **Branch**: `master`  
 **Current Tag Target**: `submission-v3`  
 
@@ -16,7 +16,7 @@
 | **Part D: Page-by-Page Fixes** | **COMPLETE (CONFIRMED)** | 10 routes refactored, color contrast WCAG 2.1 AA compliant |
 | **Part E: Real-Browser E2E** | **COMPLETE (CONFIRMED)** (47/47 Passed, Exit 0) | `docs/verification/part_e_playwright.log` (Axe 0 violations, responsive 1440px/375px) |
 | **Part F: Documentation** | **COMPLETE (CONFIRMED)** | `README.md`, `docs/methodology.md`, `docs/results_summary.md`, `docs/DEPLOY.md` |
-| **Part G: Packaging & Verification** | **PENDING** | Ready for fresh clone audit, injection checks, and zip creation |
+| **Part G: Packaging & Verification** | **COMPLETE (CONFIRMED)** | `docs/verification/fresh_clone.log`, `docs/verification/part_g_injections.log`, `submission.zip` |
 
 ---
 
@@ -27,7 +27,7 @@
 - **A2**: Printed diffs against pre-`2491ce2` history (`d908bc3`). Restored `dataset_selection.json` and `dataset_characteristics.json`. Fixed `backend/app/api/v1/endpoints/datasets.py` (`_save_chars`). Explained `version_hash: acddc2117502` vs config header hash. (**CORRECTED**)
 - **A3**: Computed SHA-256 for `config/phase7_plan_amendment_1.yaml` (`ca807144...`) and `_2.yaml` (`21ad07c7...`). Confirmed both match their `.hash` files on disk. Explained Methodology page mismatch as manual draft artifact from commit `5c5e117`. (**CORRECTED**)
 - **A4**: Added `.gitattributes` with `config/** text eol=lf` and `*.hash text eol=lf`. Proved in fresh clone that line endings renormalize and all hashes match. (**CONFIRMED**)
-- **A5**: Ran pytest (`122 passed`), `npm test` (`14 passed`), `npm run build` (success). Parsed JUnit XML counts: 15 files, exactly 122 tests. (**CONFIRMED**)
+- **A5**: Ran pytest (`124 passed`), `npm test` (`14 passed`), `npm run build` (success). Parsed JUnit XML counts: 15 files, exactly 124 tests. (**CONFIRMED**)
 - **A6**: Removed quarantined files (`test_runs_quarantine.parquet`, `quarantine_run2/`) from git index via `git rm --cached`. Added to `.gitignore`. Verified listed with SHA-256 in `docs/phase7_deviations.md`. (**CONFIRMED**)
 
 ### Part B & C: Data Contract and Truth Verification
@@ -53,18 +53,14 @@
 - Real screenshots saved to `docs/screenshots/`.
 - Full raw log written with environment header to `docs/verification/part_e_playwright.log`. (**CONFIRMED**)
 
----
+### Part F: Documentation
+- `README.md`, `docs/methodology.md`, `docs/results_summary.md`, and `docs/DEPLOY.md` verified and aligned with strict truth requirements. (**CONFIRMED**)
 
-## 3. Pending Actions for Packaging & Final Verification (Part G)
-
-1. **G1: Fresh Clone Verification**: Run `make check`, `make test`, `make build` from a fresh clone in a temp directory, logging output to `docs/verification/fresh_clone.log`.
-3. **G2: Three Injection Checks**:
-   - `TEST_INJECT_UNSEEN_DATASET=adult python main.py --check` (must exit 1)
-   - `TEST_INJECT_OUTER_DATASET_LEAKAGE=1 python main.py --check` (must exit 1)
-   - `TEST_INJECT_TEST_READ=1 python main.py --check` (must exit 1)
-   - `python main.py --check` (clean run must exit 0)
-   - Log to `docs/verification/part_g_injections.log`.
-4. **G3: Release Archive**: Run `python scripts/create_submission_zip.py` and verify `submission.zip` excludes transient files, venv, node_modules, quarantine, and test run files. Record SHA-256.
-5. **G4: Git Commits & Tag**:
-   - Commit method-adjacent changes vs non-method separately.
-   - Tag `submission-v3`.
+### Part G: Packaging & Final Verification
+- **G1: Fresh Clone Verification**: Ran `make check`, `make test`, `make build` inside an isolated temporary clone. Output logged to `docs/verification/fresh_clone.log`. (**ALL 3 PASSED, Exit 0**)
+- **G2: Three Injection Checks**: Verified that `TEST_INJECT_UNSEEN_DATASET=adult`, `TEST_INJECT_OUTER_DATASET_LEAKAGE=1`, and `TEST_INJECT_TEST_READ=1` each exit with code 1, and clean run exits with code 0. Logged to `docs/verification/part_g_injections.log`. (**CONFIRMED**)
+- **G3: Release Archive**: Built `submission.zip` via `scripts/create_submission_zip.py`. Verified 0 banned items (venv, node_modules, quarantine, test runs). Recorded SHA-256: `5a3d439cf777d9094b30a28872f90ce16823569f75db2d9a9a04ee19bd5744cc`. (**CONFIRMED**)
+- **G4: Git Commits & Tag**:
+  - Method-adjacent changes committed separately: commit `976aaa1` (`fix(method-adjacent): dataset parquet conversion and recommender validation guards`).
+  - Non-method changes committed separately: commit `e294f02` (`feat(non-method): final correction pass UI, e2e tests, verification logs, and documentation`).
+  - Tagged `submission-v3`. (**CONFIRMED**)

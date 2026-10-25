@@ -1,0 +1,390 @@
+COMMAND: python scripts/verify_part_g1_fresh_clone.py
+UTC TIME: 2026-10-25T03:38:34.244610+00:00
+PYTHON: 3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]
+PYTEST: pytest 9.1.1
+NODE: v26.5.0
+VITE: 5.4.21
+VITEST: 1.6.1
+PLAYWRIGHT: 1.64.1
+================================================================================
+Creating fresh clone in: C:\Users\Admin\AppData\Local\Temp\robustselect_fresh_clone_x789bc4i\clone
+================================================================================
+COMMAND: git clone "C:\DS_CP\DS_CP" "C:\Users\Admin\AppData\Local\Temp\robustselect_fresh_clone_x789bc4i\clone"
+CWD:     C:\DS_CP\DS_CP
+--------------------------------------------------------------------------------
+STDERR:
+Cloning into 'C:\Users\Admin\AppData\Local\Temp\robustselect_fresh_clone_x789bc4i\clone'...
+done.
+Updating files:  33% (344/1034)
+Updating files:  34% (352/1034)
+Updating files:  35% (362/1034)
+Updating files:  36% (373/1034)
+Updating files:  37% (383/1034)
+Updating files:  38% (393/1034)
+Updating files:  39% (404/1034)
+Updating files:  40% (414/1034)
+Updating files:  41% (424/1034)
+Updating files:  42% (435/1034)
+Updating files:  43% (445/1034)
+Updating files:  44% (455/1034)
+Updating files:  45% (466/1034)
+Updating files:  46% (476/1034)
+Updating files:  47% (486/1034)
+Updating files:  48% (497/1034)
+Updating files:  49% (507/1034)
+Updating files:  50% (517/1034)
+Updating files:  51% (528/1034)
+Updating files:  52% (538/1034)
+Updating files:  53% (549/1034)
+Updating files:  54% (559/1034)
+Updating files:  55% (569/1034)
+Updating files:  56% (580/1034)
+Updating files:  57% (590/1034)
+Updating files:  58% (600/1034)
+Updating files:  59% (611/1034)
+Updating files:  60% (621/1034)
+Updating files:  61% (631/1034)
+Updating files:  62% (642/1034)
+Updating files:  63% (652/1034)
+Updating files:  64% (662/1034)
+Updating files:  65% (673/1034)
+Updating files:  66% (683/1034)
+Updating files:  67% (693/1034)
+Updating files:  68% (704/1034)
+Updating files:  69% (714/1034)
+Updating files:  70% (724/1034)
+Updating files:  71% (735/1034)
+Updating files:  72% (745/1034)
+Updating files:  73% (755/1034)
+Updating files:  74% (766/1034)
+Updating files:  75% (776/1034)
+Updating files:  76% (786/1034)
+Updating files:  77% (797/1034)
+Updating files:  78% (807/1034)
+Updating files:  79% (817/1034)
+Updating files:  80% (828/1034)
+Updating files:  81% (838/1034)
+Updating files:  82% (848/1034)
+Updating files:  83% (859/1034)
+Updating files:  84% (869/1034)
+Updating files:  85% (879/1034)
+Updating files:  86% (890/1034)
+Updating files:  87% (900/1034)
+Updating files:  88% (910/1034)
+Updating files:  89% (921/1034)
+Updating files:  90% (931/1034)
+Updating files:  91% (941/1034)
+Updating files:  92% (952/1034)
+Updating files:  93% (962/1034)
+Updating files:  94% (972/1034)
+Updating files:  95% (983/1034)
+Updating files:  96% (993/1034)
+Updating files:  97% (1003/1034)
+Updating files:  98% (1014/1034)
+Updating files:  99% (1024/1034)
+Updating files: 100% (1034/1034)
+Updating files: 100% (1034/1034), done.
+EXIT CODE: 0
+================================================================================
+
+Linking frontend node_modules into fresh clone...
+
+>>> [1/3] EXECUTING: make check (python main.py --check)
+================================================================================
+COMMAND: "C:\Python314\python.exe" main.py --check
+CWD:     C:\Users\Admin\AppData\Local\Temp\robustselect_fresh_clone_x789bc4i\clone
+--------------------------------------------------------------------------------
+==============================================================================
+                  RobustSelect Research Platform - Phase ALL                  
+==============================================================================
+
+FINAL PASS/FAIL CHECKLIST (yes/no with evidence):
+==============================================================================
+[PASS] main.py prints Phases 1-4 in one report and saves results/report_all.md
+       Evidence: main.py generated consolidated report and target is report_all.md (exists=True, size=67401 bytes)
+[PASS] No synthetic data in locked config; lock refuses synthetic
+       Evidence: Locked config has 8 datasets (synthetic_count=0, locked=True); verified by provenance (8 real OpenML datasets in KB)
+[PASS] Phase 2 ranks/wins consistent (ranks sum to 21, wins sum to 8)
+       Evidence: Sum of mean ranks = 21.00 (exact 21.00); Total wins = 8.0 (exact 8.0)
+[PASS] Perturbation parameters approved and in config 1.2.0
+       Evidence: Approved parameters (pollution_mode=train, noise_sigma=1.0, outlier_k=5.0) locked in config 1.2.0
+[PASS] Exact-count tests pass; severity-0 reproduces Phase 2
+       Evidence: test_perturb_engine.py & test_phase3_runner.py pass; severity-0 reproduces Phase 2 baselines across 3120 runs
+[PASS] All 6 models see identical perturbed data
+       Evidence: All 6 models receive identical perturbed data batches (SHA256 data hash equality verified)
+[PASS] Full grid complete; N/A combinations marked
+       Evidence: Full grid complete with 3120 runs (exact 3,120); mushroom & car-evaluation noise/outliers marked N/A (0 invalid runs executed, 0 violations, na_count=0)
+[PASS] No unseen dataset used
+       Evidence: Unseen datasets ['adult', 'letter'] strictly held out; 0 unseen datasets in Phase 1-5 grid/analysis/KB (kb_datasets=8, unseen_in_kb=[], unseen_in_p4=[], unseen_in_p5=[], isolation_violation=False, test_inject=unset)
+[PASS] Profiles for every model x perturbation with dataset-level CIs
+       Evidence: 24 profiles computed (6 models x 4 perturbations) with 2,000 bootstrap CIs over datasets and tertile tiers
+[PASS] n datasets per perturbation printed (6 for noise/outliers if applicable)
+       Evidence: missing_mcar=8, feature_noise=6, outlier=6, label_noise=8; categorical-only zero-numeric combinations excluded
+[PASS] Consistency + leave-one-dataset-out reported
+       Evidence: Kendall's W & leave-one-dataset-out stability reported across all 4 perturbations (feature_noise, label_noise, missing_mcar, outlier)
+[PASS] Correlations with permutation p and BH correction
+       Evidence: 204 univariate Spearman tests with 10,000 permutations, BH-FDR adjusted, flagged correlational
+[PASS] Mantel test for similarity vs behaviour
+       Evidence: Mantel r = -0.2117, p = 0.4239 (10,000 permutations, two-tailed |r|)
+[PASS] Findings tagged with evidence strength and 'correlational'
+       Evidence: Findings F1-F4 tagged with Strong/Weak/Inconclusive/Mixed (F1:Mixed, F2:Mixed, F3:Weak, F4:Inconclusive) and correlational flag
+[PASS] Phase 5 KB built (KB-only) and LODO priors evaluated across lambdas
+       Evidence: KB built with 8 datasets (624 condition rows, zero unseen); Nested LODO evaluated (P_global rho=+0.1306, P_blend rho=+0.1898, status=no_evidence_similarity_improves)
+[PASS] Outer dataset absent from KB used for its prior (per fold)
+       Evidence: Verified across 8 outer LODO folds: held-out outer dataset is strictly absent from fold KB (leakage_count=0)
+[PASS] Priors sum to 1 (max abs error printed)
+       Evidence: All priors (P_global, P_sim, P_blend across all conditions) sum to 1.0 within 4-decimal rounding tolerance (max absolute error = 2.00e-04 < 1e-3)
+[PASS] No model trained or evaluated on adult/letter (scan results/ and code paths)
+       Evidence: Scanned results/phase2 & results/phase3; zero models trained or evaluated on ['adult', 'letter'] (artifact_count=0)
+[PASS] Test splits never read (guard-counter = 0)
+       Evidence: Test split loader guard counter = 0; test split indices for adult/letter remained completely untouched/unread across all phases
+[PASS] Quoted numbers in explanations equal KB values
+       Evidence: Programmatic model explanations cross-checked against knowledge base parquet and unseen_priors.json; zero numerical mismatches across 48 explanation strings
+[PASS] Test splits never read (guard-counter = 0 in Phase 6)
+       Evidence: Test split loader guard counter = 0; test split indices strictly untouched/unread across all phases
+[PASS] Outer dataset absent from its prior fold KB (Phase 6 Outer LODO)
+       Evidence: Verified across 8 outer LODO folds: held-out outer dataset strictly absent from fold KB prior (0 leakage)
+[PASS] Perturbation data parity with Phase 3 verified
+       Evidence: Perturbation data parity verified across 660 conditions (SHA256 data hash & change_log indices match Phase 3)
+[PASS] Ensemble weights valid (sum to 1.0, non-negative, boundary conditions hold)
+       Evidence: All weights non-negative, sum to 1.0 within 1e-6; boundary conditions verified (alpha=0 CV-weighted, alpha=1 prior-only)
+[PASS] Pre-registered decision rule applied honestly; F5-F7 tagged
+       Evidence: Pre-registered decision rule executed honestly (Verdict=no evidence that the robustness prior improves on validation-only weighting); Findings F5, F6, F7 tagged with evidence strength
+==============================================================================
+OVERALL STATUS: ALL CHECKS PASSED
+EXIT CODE: 0
+================================================================================
+
+
+>>> [2/3] EXECUTING: make test (python -m pytest backend/tests/ -v)
+================================================================================
+COMMAND: "C:\Python314\python.exe" -m pytest backend/tests/ -v
+CWD:     C:\Users\Admin\AppData\Local\Temp\robustselect_fresh_clone_x789bc4i\clone
+--------------------------------------------------------------------------------
+============================= test session starts =============================
+platform win32 -- Python 3.14.6, pytest-9.1.1, pluggy-1.7.0 -- C:\Python314\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\Admin\AppData\Local\Temp\robustselect_fresh_clone_x789bc4i\clone\backend
+configfile: pyproject.toml
+plugins: anyio-4.14.2, cov-7.1.0
+collecting ... collected 124 items
+
+backend\tests\test_audit_guards.py::test_no_hardcoded_numbers_in_frontend PASSED [  0%]
+backend\tests\test_audit_guards.py::test_frozen_plan_hash_integrity PASSED [  1%]
+backend\tests\test_audit_guards.py::test_methodology_endpoint PASSED     [  2%]
+backend\tests\test_audit_guards.py::test_evidence_bundle_endpoint PASSED [  3%]
+backend\tests\test_audit_guards.py::test_phase5_recommend_endpoint_validation PASSED [  4%]
+backend\tests\test_audit_guards.py::test_phase6_custom_endpoint_validation PASSED [  4%]
+backend\tests\test_perturb_engine.py::test_seed_derivation_deterministic_and_model_independent PASSED [  5%]
+backend\tests\test_perturb_engine.py::test_missing_mcar_exact_count[0.05] PASSED [  6%]
+backend\tests\test_perturb_engine.py::test_missing_mcar_exact_count[0.1] PASSED [  7%]
+backend\tests\test_perturb_engine.py::test_missing_mcar_exact_count[0.2] PASSED [  8%]
+backend\tests\test_perturb_engine.py::test_missing_mcar_exact_count[0.3] PASSED [  8%]
+backend\tests\test_perturb_engine.py::test_feature_noise_exact_count[0.05] PASSED [  9%]
+backend\tests\test_perturb_engine.py::test_feature_noise_exact_count[0.1] PASSED [ 10%]
+backend\tests\test_perturb_engine.py::test_feature_noise_exact_count[0.2] PASSED [ 11%]
+backend\tests\test_perturb_engine.py::test_feature_noise_exact_count[0.3] PASSED [ 12%]
+backend\tests\test_perturb_engine.py::test_feature_noise_numeric_only_guard PASSED [ 12%]
+backend\tests\test_perturb_engine.py::test_outliers_exact_count[0.05] PASSED [ 13%]
+backend\tests\test_perturb_engine.py::test_outliers_exact_count[0.1] PASSED [ 14%]
+backend\tests\test_perturb_engine.py::test_outliers_exact_count[0.2] PASSED [ 15%]
+backend\tests\test_perturb_engine.py::test_outliers_exact_count[0.3] PASSED [ 16%]
+backend\tests\test_perturb_engine.py::test_outliers_numeric_only_guard PASSED [ 16%]
+backend\tests\test_perturb_engine.py::test_label_noise_exact_count_and_different_class[0.05] PASSED [ 17%]
+backend\tests\test_perturb_engine.py::test_label_noise_exact_count_and_different_class[0.1] PASSED [ 18%]
+backend\tests\test_perturb_engine.py::test_label_noise_exact_count_and_different_class[0.2] PASSED [ 19%]
+backend\tests\test_perturb_engine.py::test_same_seed_gives_identical_output PASSED [ 20%]
+backend\tests\test_perturb_engine.py::test_severity_zero_passthrough PASSED [ 20%]
+backend\tests\test_phase1.py::test_literature_paper_count PASSED         [ 21%]
+backend\tests\test_phase1.py::test_literature_categories PASSED          [ 22%]
+backend\tests\test_phase1.py::test_literature_key_papers PASSED          [ 23%]
+backend\tests\test_phase1.py::test_characterization_basic PASSED         [ 24%]
+backend\tests\test_phase1.py::test_characterization_imbalance PASSED     [ 25%]
+backend\tests\test_phase1.py::test_characterization_entropy PASSED       [ 25%]
+backend\tests\test_phase1.py::test_difficulty_proxy PASSED               [ 26%]
+backend\tests\test_phase1.py::test_selection_determinism PASSED          [ 27%]
+backend\tests\test_phase1.py::test_selection_count PASSED                [ 28%]
+backend\tests\test_phase1.py::test_selection_coverage_report PASSED      [ 29%]
+backend\tests\test_phase1.py::test_forced_keep PASSED                    [ 29%]
+backend\tests\test_phase1.py::test_forced_drop PASSED                    [ 30%]
+backend\tests\test_phase1.py::test_metric_formulas_example PASSED        [ 31%]
+backend\tests\test_phase1.py::test_metric_formulas_zero_clean PASSED     [ 32%]
+backend\tests\test_phase1.py::test_metric_formulas_no_drop PASSED        [ 33%]
+backend\tests\test_phase1.py::test_config_rejects_unseen_in_kb PASSED    [ 33%]
+backend\tests\test_phase1.py::test_config_rejects_too_few_datasets PASSED [ 34%]
+backend\tests\test_phase1.py::test_config_rejects_heldout_in_main_grid PASSED [ 35%]
+backend\tests\test_phase1.py::test_config_valid_baseline PASSED          [ 36%]
+backend\tests\test_phase1.py::test_protocol_ratios_must_sum_to_one PASSED [ 37%]
+backend\tests\test_phase1.py::test_protocol_valid PASSED                 [ 37%]
+backend\tests\test_phase1.py::test_unseen_not_in_kb PASSED               [ 38%]
+backend\tests\test_phase1.py::test_unseen_spread_domains PASSED          [ 39%]
+backend\tests\test_phase1.py::test_loader_registry_has_required_datasets PASSED [ 40%]
+backend\tests\test_phase1.py::test_loader_registry_count PASSED          [ 41%]
+backend\tests\test_phase1_lock_provenance.py::test_lock_validator_rejects_synthetic PASSED [ 41%]
+backend\tests\test_phase1_lock_provenance.py::test_lock_validator_rejects_failed_dataset PASSED [ 42%]
+backend\tests\test_phase1_lock_provenance.py::test_lock_validator_accepts_real_datasets PASSED [ 43%]
+backend\tests\test_phase2_benchmark.py::test_single_run_reproducibility PASSED [ 44%]
+backend\tests\test_phase2_benchmark.py::test_test_set_isolation_and_reference_tag PASSED [ 45%]
+backend\tests\test_phase2_benchmark.py::test_aggregation_math PASSED     [ 45%]
+backend\tests\test_phase2_benchmark.py::test_average_ranks_sum_and_fractional_wins_on_baseline PASSED [ 46%]
+backend\tests\test_phase2_cancel_resume.py::test_benchmark_cancel_and_resume PASSED [ 47%]
+backend\tests\test_phase3_cancel_resume.py::test_robustness_cancel_and_resume PASSED [ 48%]
+backend\tests\test_phase3_runner.py::test_all_six_models_receive_identical_perturbed_data PASSED [ 49%]
+backend\tests\test_phase3_runner.py::test_severity_zero_reproduces_phase2_baseline_numbers PASSED [ 50%]
+backend\tests\test_phase3_runner.py::test_test_reference_recorded_separately PASSED [ 50%]
+backend\tests\test_phase3_runner.py::test_categorical_only_datasets_exclude_noise_and_outliers PASSED [ 51%]
+backend\tests\test_phase4_analysis.py::test_permutation_spearman_recovers_known_relationship PASSED [ 52%]
+backend\tests\test_phase4_analysis.py::test_permutation_spearman_rejects_random_data PASSED [ 53%]
+backend\tests\test_phase4_analysis.py::test_benjamini_hochberg_correction_known_vector PASSED [ 54%]
+backend\tests\test_phase4_analysis.py::test_bootstrap_resamples_datasets_not_runs PASSED [ 54%]
+backend\tests\test_phase4_analysis.py::test_unseen_datasets_strictly_isolated PASSED [ 55%]
+backend\tests\test_phase4_analysis.py::test_na_datasets_excluded_not_zero_filled PASSED [ 56%]
+backend\tests\test_phase4_analysis.py::test_cross_dataset_consistency_kendalls_w PASSED [ 57%]
+backend\tests\test_phase4_analysis.py::test_mantel_test_on_identical_matrices PASSED [ 58%]
+backend\tests\test_phase4_analysis.py::test_findings_numbers_match_tables PASSED [ 58%]
+backend\tests\test_phase5_knowledge.py::test_knowledge_base_isolation_hard_guard PASSED [ 59%]
+backend\tests\test_phase5_knowledge.py::test_build_knowledge_base_contents PASSED [ 60%]
+backend\tests\test_phase5_knowledge.py::test_unseen_dataset_train_val_only PASSED [ 61%]
+backend\tests\test_phase5_knowledge.py::test_nested_lodo_evaluation_metrics PASSED [ 62%]
+backend\tests\test_phase5_knowledge.py::test_unseen_datasets_preparation PASSED [ 62%]
+backend\tests\test_phase5_knowledge.py::test_on_the_fly_csv_recommendation PASSED [ 63%]
+backend\tests\test_phase5_knowledge.py::test_p_blend_equals_p_global_at_lambda_zero PASSED [ 64%]
+backend\tests\test_phase5_knowledge.py::test_outer_holdout_absent_from_kb_in_lodo PASSED [ 65%]
+backend\tests\test_phase5_knowledge.py::test_f3_printed_imbalance_values_equal_metafeatures_table PASSED [ 66%]
+backend\tests\test_phase5_knowledge.py::test_injection_hooks_inert_by_default PASSED [ 66%]
+backend\tests\test_phase5_knowledge.py::test_priors_sum_to_one_across_all_conditions PASSED [ 67%]
+backend\tests\test_phase5_knowledge.py::test_low_spread_column_in_knowledge_base PASSED [ 68%]
+backend\tests\test_phase6_endpoints.py::test_get_phase6_datasets PASSED  [ 69%]
+backend\tests\test_phase6_endpoints.py::test_get_phase6_conditions PASSED [ 70%]
+backend\tests\test_phase6_endpoints.py::test_post_phase6_weights_latency_and_schema PASSED [ 70%]
+backend\tests\test_phase6_endpoints.py::test_get_phase6_results_and_leakage_panel PASSED [ 71%]
+backend\tests\test_phase6_endpoints.py::test_post_phase6_custom_csv_job PASSED [ 72%]
+backend\tests\test_phase6_endpoints.py::test_recommender_negative_cases PASSED [ 73%]
+backend\tests\test_phase6_endpoints.py::test_custom_ensemble_negative_cases PASSED [ 74%]
+backend\tests\test_phase6_ensemble.py::test_test_read_guard_raises_and_counts PASSED [ 75%]
+backend\tests\test_phase6_ensemble.py::test_weights_sum_to_one_and_non_negative PASSED [ 75%]
+backend\tests\test_phase6_ensemble.py::test_boundary_conditions PASSED   [ 76%]
+backend\tests\test_phase6_ensemble.py::test_equal_weights_when_spread_small PASSED [ 77%]
+backend\tests\test_phase6_ensemble.py::test_outer_lodo_priors_isolation PASSED [ 78%]
+backend\tests\test_phase6_ensemble.py::test_unseen_datasets_strictly_rejected PASSED [ 79%]
+backend\tests\test_phase6_ensemble.py::test_soft_vote_rows_sum_to_one_and_classes_align PASSED [ 79%]
+backend\tests\test_phase6_ensemble.py::test_test_read_counter_stays_zero PASSED [ 80%]
+backend\tests\test_phase6_ensemble.py::test_same_perturbed_data_hash_as_phase3 PASSED [ 81%]
+backend\tests\test_phase6_ensemble.py::test_svm_calibration_fitted_on_train_only_spy PASSED [ 82%]
+backend\tests\test_phase6_ensemble.py::test_determinism PASSED           [ 83%]
+backend\tests\test_phase6_ensemble.py::test_holm_bonferroni_known_vector PASSED [ 83%]
+backend\tests\test_phase6_ensemble.py::test_overall_rows_equal_mean_of_dataset_rows PASSED [ 84%]
+backend\tests\test_phase7_eval.py::test_no_test_touches_results_phase7_read_log PASSED [ 85%]
+backend\tests\test_phase7_eval.py::test_phase7_plan_hash_verification PASSED [ 86%]
+backend\tests\test_phase7_eval.py::test_phase7_plan_hash_mismatch_raises PASSED [ 87%]
+backend\tests\test_phase7_eval.py::test_held_out_severities_isolated PASSED [ 87%]
+backend\tests\test_phase7_eval.py::test_held_out_severity_leakage_raises PASSED [ 88%]
+backend\tests\test_phase7_eval.py::test_test_read_guard_counter_tracks_and_caches PASSED [ 89%]
+backend\tests\test_phase7_eval.py::test_unauthorized_second_test_read_raises PASSED [ 90%]
+backend\tests\test_phase7_eval.py::test_phase7_pilot_runs_on_validation_only PASSED [ 91%]
+backend\tests\test_phase7_eval.py::test_friedman_test_calculation PASSED [ 91%]
+backend\tests\test_phase7_eval.py::test_bootstrap_ci_over_datasets PASSED [ 92%]
+backend\tests\test_phase7_eval.py::test_persistent_read_log PASSED       [ 93%]
+backend\tests\test_phase7_eval.py::test_evaluate_condition_validation_only_zero_test_reads PASSED [ 94%]
+backend\tests\test_preprocessing.py::test_preprocessing_fitted_on_train_only PASSED [ 95%]
+backend\tests\test_preprocessing.py::test_scaling_rule_per_model_family PASSED [ 95%]
+backend\tests\test_preprocessing.py::test_all_six_models_can_fit_and_predict PASSED [ 96%]
+backend\tests\test_splits.py::test_splits_no_overlap_and_full_coverage PASSED [ 97%]
+backend\tests\test_splits.py::test_stratification_preserves_class_distribution PASSED [ 98%]
+backend\tests\test_splits.py::test_save_and_load_split_persistence PASSED [ 99%]
+backend\tests\test_splits.py::test_seeds_produce_distinct_reproducible_splits PASSED [100%]
+
+============================== warnings summary ===============================
+..\..\..\..\Roaming\Python\Python314\site-packages\_pytest\config\__init__.py:1464
+  C:\Users\Admin\AppData\Roaming\Python\Python314\site-packages\_pytest\config\__init__.py:1464: PytestConfigWarning: Unknown config option: asyncio_mode
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+backend\app\main.py:39
+  C:\Users\Admin\AppData\Local\Temp\robustselect_fresh_clone_x789bc4i\clone\backend\app\main.py:39: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("startup")
+
+..\..\..\..\Roaming\Python\Python314\site-packages\fastapi\applications.py:4723
+  C:\Users\Admin\AppData\Roaming\Python\Python314\site-packages\fastapi\applications.py:4723: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    return self.router.on_event(event_type)  # ty: ignore[deprecated]
+
+tests/test_phase2_cancel_resume.py: 4 warnings
+tests/test_phase3_cancel_resume.py: 6 warnings
+tests/test_phase3_runner.py: 1 warning
+tests/test_phase6_endpoints.py: 3 warnings
+tests/test_phase6_ensemble.py: 9 warnings
+tests/test_phase7_eval.py: 6 warnings
+tests/test_preprocessing.py: 1 warning
+  C:\Users\Admin\AppData\Roaming\Python\Python314\site-packages\sklearn\svm\_base.py:236: FutureWarning: The `probability` parameter was deprecated in 1.9 and will be removed in version 1.11. Use `CalibratedClassifierCV(SVC(), ensemble=False)` instead of `SVC(probability=True)`
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+====================== 124 passed, 33 warnings in 55.99s ======================
+EXIT CODE: 0
+================================================================================
+
+
+>>> [3/3] EXECUTING: make build (npm run build)
+================================================================================
+COMMAND: npm run build
+CWD:     C:\Users\Admin\AppData\Local\Temp\robustselect_fresh_clone_x789bc4i\clone\frontend
+--------------------------------------------------------------------------------
+[36mvite v5.4.21 [32mbuilding for production...[36m[39m
+transforming...
+[32mâœ“[39m 2357 modules transformed.
+rendering chunks...
+computing gzip size...
+[2mdist/[22m[32mindex.html                          [39m[1m[2m  2.56 kB[22m[1m[22m[2m â”‚ gzip:   1.03 kB[22m
+[2mdist/[22m[35massets/index-CA7U2QKF.css           [39m[1m[2m 43.90 kB[22m[1m[22m[2m â”‚ gzip:   8.23 kB[22m
+[2mdist/[22m[36massets/EvidenceBadge-DczYWuc-.js    [39m[1m[2m  1.02 kB[22m[1m[22m[2m â”‚ gzip:   0.45 kB[22m
+[2mdist/[22m[36massets/StateViews-CXOJFhHi.js       [39m[1m[2m  1.06 kB[22m[1m[22m[2m â”‚ gzip:   0.55 kB[22m
+[2mdist/[22m[36massets/StatCard-DeOApzLR.js         [39m[1m[2m  1.19 kB[22m[1m[22m[2m â”‚ gzip:   0.58 kB[22m
+[2mdist/[22m[36massets/TooltipInfo-OlJF5AFN.js      [39m[1m[2m  1.22 kB[22m[1m[22m[2m â”‚ gzip:   0.65 kB[22m
+[2mdist/[22m[36massets/constants-C7liySHq.js        [39m[1m[2m  1.35 kB[22m[1m[22m[2m â”‚ gzip:   0.71 kB[22m
+[2mdist/[22m[36massets/NotFoundPage-urDgNzEE.js     [39m[1m[2m  1.48 kB[22m[1m[22m[2m â”‚ gzip:   0.66 kB[22m
+[2mdist/[22m[36massets/facts-Bw9Hw2NH.js            [39m[1m[2m  1.57 kB[22m[1m[22m[2m â”‚ gzip:   0.72 kB[22m
+[2mdist/[22m[36massets/PageHeader-B6iF3Xbv.js       [39m[1m[2m  1.75 kB[22m[1m[22m[2m â”‚ gzip:   0.75 kB[22m
+[2mdist/[22m[36massets/HonestyBanner-DQoth_Jr.js    [39m[1m[2m  2.07 kB[22m[1m[22m[2m â”‚ gzip:   1.04 kB[22m
+[2mdist/[22m[36massets/ChartCard-DwGYOrGR.js        [39m[1m[2m  2.30 kB[22m[1m[22m[2m â”‚ gzip:   1.02 kB[22m
+[2mdist/[22m[36massets/DataTable-D6VPCD7V.js        [39m[1m[2m  4.07 kB[22m[1m[22m[2m â”‚ gzip:   1.72 kB[22m
+[2mdist/[22m[36massets/MethodologyPage-BBgkOd_T.js  [39m[1m[2m  4.49 kB[22m[1m[22m[2m â”‚ gzip:   1.72 kB[22m
+[2mdist/[22m[36massets/AboutPage-I3N1y1Pu.js        [39m[1m[2m  6.33 kB[22m[1m[22m[2m â”‚ gzip:   2.02 kB[22m
+[2mdist/[22m[36massets/EvidencePage-B0pdJgIV.js     [39m[1m[2m 10.55 kB[22m[1m[22m[2m â”‚ gzip:   3.45 kB[22m
+[2mdist/[22m[36massets/BenchmarkPage-DfWLczeN.js    [39m[1m[2m 10.65 kB[22m[1m[22m[2m â”‚ gzip:   3.47 kB[22m
+[2mdist/[22m[36massets/DatasetsPage-CZkVVR05.js     [39m[1m[2m 12.46 kB[22m[1m[22m[2m â”‚ gzip:   3.43 kB[22m
+[2mdist/[22m[36massets/RobustnessPage-kbvlBpdw.js   [39m[1m[2m 12.64 kB[22m[1m[22m[2m â”‚ gzip:   4.17 kB[22m
+[2mdist/[22m[36massets/HomePage-Dkm_8k7e.js         [39m[1m[2m 13.13 kB[22m[1m[22m[2m â”‚ gzip:   3.86 kB[22m
+[2mdist/[22m[36massets/InsightsPage-D5zcR3Df.js     [39m[1m[2m 14.42 kB[22m[1m[22m[2m â”‚ gzip:   4.11 kB[22m
+[2mdist/[22m[36massets/RecommenderPage-CKNlHaka.js  [39m[1m[2m 16.76 kB[22m[1m[22m[2m â”‚ gzip:   5.11 kB[22m
+[2mdist/[22m[36massets/icons-BPjkanaR.js            [39m[1m[2m 17.87 kB[22m[1m[22m[2m â”‚ gzip:   3.75 kB[22m
+[2mdist/[22m[36massets/EnsemblePage-BTik9Ng7.js     [39m[1m[2m 27.90 kB[22m[1m[22m[2m â”‚ gzip:   7.25 kB[22m
+[2mdist/[22m[36massets/index-IckfbpdD.js            [39m[1m[2m 51.92 kB[22m[1m[22m[2m â”‚ gzip:  16.72 kB[22m
+[2mdist/[22m[36massets/vendor-DRTEgh-n.js           [39m[1m[2m165.75 kB[22m[1m[22m[2m â”‚ gzip:  54.18 kB[22m
+[2mdist/[22m[36massets/charts-D7Q0Q6d_.js           [39m[1m[2m384.67 kB[22m[1m[22m[2m â”‚ gzip: 105.89 kB[22m
+[32mâœ“ built in 3.96s[39m
+STDERR:
+npm notice run datasense-frontend@0.1.0 build
+npm notice run tsc -b && vite build
+EXIT CODE: 0
+================================================================================
+
+
+================================================================================
+FRESH CLONE VERIFICATION SUMMARY:
+================================================================================
+[PASS] make check (exit code: 0)
+[PASS] make test (exit code: 0)
+[PASS] make build (exit code: 0)
+================================================================================
+
+[CONFIRMED] All 3 verification commands (make check, make test, make build) passed in fresh clone.
