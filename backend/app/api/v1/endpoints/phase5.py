@@ -85,6 +85,10 @@ async def recommend_custom_csv(
         with open(temp_file, "wb") as buffer:
             shutil.copyfileobj(file.file, buffer)
 
+        # File size check (10MB limit)
+        if temp_file.stat().st_size > 10 * 1024 * 1024:
+            raise HTTPException(400, "Uploaded file exceeds maximum size limit of 10 MB.")
+
         # Basic validation
         try:
             df = pd.read_csv(temp_file)
@@ -94,8 +98,29 @@ async def recommend_custom_csv(
         if target not in df.columns:
             raise HTTPException(400, f"Target column '{target}' not found in CSV. Available columns: {list(df.columns)}")
 
-        if len(df) < 10:
-            raise HTTPException(400, f"CSV contains only {len(df)} rows. Minimum required is 10 rows.")
+        # Drop rows with missing target
+        df = df.dropna(subset=[target])
+        n_rows = len(df)
+        if n_rows < 50:
+            raise HTTPException(400, f"Dataset has only {n_rows} rows after dropping missing targets. Minimum required is 50 rows.")
+
+        feature_cols = [c for c in df.columns if c != target]
+        if not feature_cols:
+            raise HTTPException(400, "Dataset contains no usable feature columns.")
+
+        class_counts = df[target].value_counts()
+        n_classes = len(class_counts)
+        max_allowed_classes = min(50, n_rows // 5)
+        if n_classes > max_allowed_classes:
+            raise HTTPException(400, f"Target '{target}' has {n_classes} distinct classes, exceeding maximum allowed for classification (min(50, n/5) = {max_allowed_classes}). Recommender requires a discrete classification target.")
+
+        if (class_counts < 2).any():
+            min_count = int(class_counts.min())
+            rare_classes = list(class_counts[class_counts < 2].index[:3])
+            raise HTTPException(400, f"Target '{target}' has class(es) {rare_classes} with {min_count} row(s). Every class must have at least 2 rows for stratified validation.")
+
+        # Overwrite temp_file with cleaned dataset
+        df.to_csv(temp_file, index=False)
 
         kb_path = PHASE5_DIR / "knowledge_base.parquet"
         if not kb_path.exists():

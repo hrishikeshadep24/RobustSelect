@@ -33,10 +33,11 @@ def _save_chars(chars: dict):
     _CHARS_FILE.write_text(json.dumps(chars, indent=2, default=str))
     # Also save as parquet
     if chars:
-        rows = list(chars.values())
-        # Flatten class_distribution for parquet
-        for r in rows:
-            r.pop("class_distribution", None)
+        rows = []
+        for r in chars.values():
+            r_copy = dict(r)
+            r_copy.pop("class_distribution", None)
+            rows.append(r_copy)
         try:
             df = pd.DataFrame(rows)
             df.to_parquet(settings.processed_data_dir / "dataset_characteristics.parquet",
