@@ -31,7 +31,7 @@ where:
   - $\alpha = 0.50$: `0.8082`
   - $\alpha = 0.75$: `0.8062`
   - $\alpha = 1.00$: `0.8033`
-- **Methodological Disclosure**: The frozen plan chose $\alpha = 0.25$ from the primary 660-row validation table; on the 520 perturbed-only rows, $\alpha = 0.0$ scores higher. Differences are 0.0002 (660-row: alpha 0.25 higher; 520-row: alpha 0 higher) and were not formally tested.
+- **Methodological Disclosure**: The frozen plan chose $\alpha = 0.25$ from the primary 660-row validation table; on the 520 perturbed-only rows, $\alpha = 0.0$ scores higher. No statistically significant difference detected (Wilcoxon signed-rank test, W = 5.0, Holm p = 0.3125, n = 8, low power); differences are 0.0002 (660-row: alpha 0.25 higher; 520-row: alpha 0 higher).
 
 ---
 
@@ -102,5 +102,5 @@ All formal methodological adjustments are logged under version control in [`docs
 
 1. **Small Sample Size ($n = 8$)**: Non-parametric tests across 8 datasets have low statistical power (minimum two-sided Wilcoxon $p$-value is $1/2^7 = 0.0078$). Small true effect sizes ($\Delta < 0.005$) cannot be reliably distinguished from noise.
 2. **Weak Meta-Feature Signal**: Classic tabular meta-features (entropy, kurtosis, correlation) do not correlate with perturbation degradation curves (Mantel $r = -0.212, p = 0.424$).
-3. **Platt Calibration Variance on Small Datasets**: Platt scaling on small datasets (e.g., Sonar, $N=208$) exhibits high parameter estimation variance across 3-fold cross-validation folds, causing probability distortion on 21 of 75 conditions.
+3. **Platt Calibration Limitation on Sonar**: Observation: 21 of 75 conditions have calibrated macro-F1 below half of the hard-label F1 on the Sonar dataset. (Possible explanation, not tested: parameter estimation variance on small validation folds).
 4. **Test Evaluation Incomplete**: Test evaluation was not completed in this submission build. Headline results reflect validation splits only.

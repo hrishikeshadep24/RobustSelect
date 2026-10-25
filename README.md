@@ -81,7 +81,7 @@ flowchart LR
 
 1. **Small Sample Size ($n = 8$)**: Non-parametric tests across 8 validation datasets have limited statistical power (minimum possible Wilcoxon two-sided $p = 0.0078$). Small true effect sizes cannot be reliably distinguished from noise.
 2. **Weak Meta-Learning Signal**: Historical robustness profiles on tabular benchmarks do not transfer predictive advantage to unseen datasets.
-3. **Platt SVM Calibration on Small Datasets**: Platt probability calibration degraded on 21/75 conditions on the Sonar dataset ($N=208$, balanced 111/97) where 3-fold Platt scaling exhibits high parameter estimation variance on small validation folds.
+3. **Platt SVM Calibration on Sonar**: Observation: 21 of 75 conditions have calibrated macro-F1 below half of the hard-label F1 on the Sonar dataset. (Possible explanation, not tested: parameter estimation variance on small validation folds).
 4. **Phase 7 Held-Out Test Evaluation Status**: Test evaluation was not completed in this submission build. Headline results reflect validation splits only.
 
 ---

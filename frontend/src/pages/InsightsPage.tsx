@@ -230,7 +230,7 @@ export default function InsightsPage() {
                 There is no evidence that similar datasets behave similarly under perturbations (absence of evidence). The Mantel test between the standardized meta-feature distance matrix and the standardized behaviour degradation distance matrix yielded r = -0.2117 (two-tailed permutation p = 0.4239). Standard meta-features cannot reliably predict perturbation response.
               </p>
               <div className="text-[11px] font-mono text-muted-foreground border-t border-border/50 pt-2">
-                Result: Mantel r = -0.2117 (p = 0.4239). Distance correlation is statistically indistinguishable from zero.
+                Result: Mantel r = -0.2117 (p = 0.4239). No evidence of a correlation (r = -0.2117, p = 0.4239).
               </div>
             </div>
           </div>

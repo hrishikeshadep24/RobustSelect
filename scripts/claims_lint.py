@@ -26,7 +26,9 @@ BANNED_PATTERNS = [
     ("untouched", r"\buntouched\b"),
     ("old plan hash 785d1e2e", r"785d1e2e"),
     ("old config hash 75ec55e2", r"75ec55e2"),
-    ("due to small sample size", r"\bdue\s+to\s+small\s+sample\s+size\b"),
+    ("due to small sample", r"\bdue\s+to\s+small\s+sample\b"),
+    ("causing", r"\bcausing\b"),
+    ("exhibits high", r"\bexhibits\s+high\b"),
 ]
 
 # Paths to scan: frontend/src, README.md, docs/ (excluding verification logs and facts.json)
@@ -62,14 +64,13 @@ def run_lint():
                 snippet = content[max(0, m.start()-30):min(len(content), m.end()+30)].replace("\n", " ")
                 violations.append((target.relative_to(ROOT), line_no, label, snippet))
 
-        # Check for 'statistically indistinguishable' without a cited statistical test
-        for m in re.finditer(r"statistically\s+indistinguishable", content, re.IGNORECASE):
-            window = content[max(0, m.start()-120):min(len(content), m.end()+120)]
-            test_cited = bool(re.search(r"(Wilcoxon|Mantel|test|p\s*=|p\s*<|p-value)", window, re.IGNORECASE))
-            if not test_cited:
-                line_no = content[:m.start()].count("\n") + 1
-                snippet = content[max(0, m.start()-30):min(len(content), m.end()+30)].replace("\n", " ")
-                violations.append((target.relative_to(ROOT), line_no, "statistically indistinguishable (no test cited)", snippet))
+        # Check for 'statistically indistinguishable' unless a test is cited on the SAME line
+        for line_no, line in enumerate(content.splitlines(), start=1):
+            if re.search(r"statistically\s+indistinguishable", line, re.IGNORECASE):
+                test_cited = bool(re.search(r"(Wilcoxon|Mantel|test|p\s*=|p\s*<|p-value)", line, re.IGNORECASE))
+                if not test_cited:
+                    snippet = line.strip()[:80]
+                    violations.append((target.relative_to(ROOT), line_no, "statistically indistinguishable (no test on same line)", snippet))
 
         # Check for 'W = 5.0' inside Phase 5 tab / RecommenderPage
         if target.name in ["RecommenderPage.tsx", "phase5.py", "unseen_prep.py", "knowledge_base.py"]:

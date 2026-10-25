@@ -56,7 +56,7 @@ const HEADLINE_FINDINGS = [
     badge: 'Inconclusive',
     badgeClass: 'bg-slate-500/10 text-slate-800 dark:text-slate-200 border-slate-500/30',
     title: 'No Evidence Robustness Prior Improves on Validation Weighting',
-    description: 'On 8 validation datasets, the adaptive hybrid ensemble (M5) is statistically indistinguishable from CV-weighted (M3). The Wilcoxon signed-rank test is inconclusive (W = 5.0, Holm p = 0.328).',
+    description: 'On 8 validation datasets, no statistically significant difference detected (Wilcoxon signed-rank test, W = 5.0, Holm p = 0.3125, n = 8, low power) between adaptive hybrid ensemble (M5) and CV-weighted (M3).',
     link: '/ensemble#f5',
   },
 ]

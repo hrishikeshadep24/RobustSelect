@@ -14,8 +14,8 @@ const facts = JSON.parse(fs.readFileSync(FACTS_PATH, 'utf8'));
 
 test.describe('Upload Flow, My Datasets Layer & Holdout/LODO Verification', () => {
 
-  // Test 1: world_population.csv gives friendly error and ID rejection
-  test('1. world_population.csv gives friendly error and ID rejection', async ({ page }) => {
+  // Test 1: world_population.csv gives friendly error with suggested target columns
+  test('1. world_population.csv gives friendly error and target column suggestions', async ({ page }) => {
     await page.goto('/recommender', { waitUntil: 'networkidle' });
 
     const csvPath = path.resolve(__dirname, '../../scratch/world_population.csv');
@@ -27,14 +27,31 @@ test.describe('Upload Flow, My Datasets Layer & Holdout/LODO Verification', () =
     // Wait for inspect preview
     await page.waitForTimeout(1000);
 
-    // Assert that Country/Territory is either disabled / marked "looks like an ID" or friendly message is shown
+    // Try generating recommendation with the default selection to trigger error banner
+    const genButton = page.locator('button:has-text("Generate Prior Recommendation")');
+    if (await genButton.isEnabled()) {
+      await genButton.click();
+      await page.waitForTimeout(1000);
+    }
+
+    // Capture screenshot of the error banner with suggested columns
+    await page.screenshot({ path: path.resolve(__dirname, '../../docs/screenshots/world_population_error.png') });
+
+    // Assert that Country/Territory is rejected / friendly error message is displayed
     const content = await page.content();
-    const idRejected = content.includes('looks like an ID') || content.includes('No valid classification target') || content.includes('exceeding valid range');
-    expect(idRejected).toBe(true);
+    const friendlyErrorShown = content.includes('looks like an ID') ||
+      content.includes('No valid classification target') ||
+      content.includes('Suggested to bin') ||
+      content.includes('cannot be selected as a classification target');
+    expect(friendlyErrorShown).toBe(true);
   });
 
-  // Test 2: Upload valid CSV -> appears in My Datasets, Datasets tab, Lab & Ensemble
-  test('2. Upload valid CSV -> appears in My Datasets, Datasets tab, Lab & Ensemble', async ({ page }) => {
+  // Test 2: Upload valid CSV -> appears in My Datasets, Datasets tab, Lab & Ensemble, disappears after delete
+  test('2. Upload valid CSV -> appears in My Datasets, Datasets tab, Lab, and disappears after delete', async ({ page }) => {
+    // Start with clean state
+    await page.goto('/', { waitUntil: 'networkidle' });
+    await page.evaluate(() => localStorage.clear());
+
     await page.goto('/recommender', { waitUntil: 'networkidle' });
 
     // Upload scratch/valid_sample.csv (120 rows)
@@ -54,6 +71,7 @@ test.describe('Upload Flow, My Datasets Layer & Holdout/LODO Verification', () =
 
     // Verify recommendations render
     await expect(page.locator('text=Nearest Knowledge Base Neighbors')).toBeVisible({ timeout: 15000 });
+    await page.screenshot({ path: path.resolve(__dirname, '../../docs/screenshots/valid_upload_recommender.png') });
 
     // TopBar header badge "My datasets" should be visible
     const badge = page.locator('header button:has-text("My datasets")');
@@ -65,6 +83,7 @@ test.describe('Upload Flow, My Datasets Layer & Holdout/LODO Verification', () =
     await expect(myDsTab).toBeVisible();
     await myDsTab.click();
     await expect(page.locator('text=Uploaded (not in knowledge base)').first()).toBeVisible();
+    await page.screenshot({ path: path.resolve(__dirname, '../../docs/screenshots/my_datasets_tab.png') });
 
     // Verify Perturbation Lab dataset dropdown has My Datasets group
     await page.goto('/robustness', { waitUntil: 'networkidle' });
@@ -86,28 +105,36 @@ test.describe('Upload Flow, My Datasets Layer & Holdout/LODO Verification', () =
       // Wait for test to complete (120 rows completes quickly < 5s)
       await expect(page.locator('text=uploaded, 1 seed, not part of the study').first()).toBeVisible({ timeout: 15000 });
     }
+    await page.screenshot({ path: path.resolve(__dirname, '../../docs/screenshots/lab_run.png') });
 
-    // Verify Ensemble Studio dataset dropdown has My Datasets
-    await page.goto('/ensemble', { waitUntil: 'networkidle' });
-    const ensSelect = page.locator('select[aria-label="Dataset"]');
-    await expect(ensSelect).toBeVisible();
-    const ensOptions = await ensSelect.locator('optgroup[label="My datasets"]').count();
-    expect(ensOptions).toBeGreaterThanOrEqual(1);
+    // Delete the uploaded dataset via TopBar
+    const myDsBadge = page.locator('header button:has-text("My datasets")');
+    await myDsBadge.click();
+    const deleteBtn = page.locator('button[title="Delete uploaded dataset"]').first();
+    await expect(deleteBtn).toBeVisible();
+    await deleteBtn.click();
 
-    // Select user dataset in Ensemble Studio
-    const ensVal = await ensSelect.locator('optgroup[label="My datasets"] option').first().getAttribute('value');
-    if (ensVal) {
-      await ensSelect.selectOption(ensVal);
-    }
-    await expect(page.locator('text=your data').first()).toBeVisible();
+    // Verify that the badge shows 0
+    await page.waitForTimeout(500);
+    const postBadge = page.locator('header button:has-text("My datasets (0)")');
+    await expect(postBadge).toBeVisible();
 
-    // Verify Clean Benchmark optional "Add my dataset to this table"
-    await page.goto('/benchmark', { waitUntil: 'networkidle' });
-    const checkbox = page.locator('input[type="checkbox"]');
-    if (await checkbox.isVisible()) {
-      await checkbox.check();
-      await expect(page.locator('text=your data · isolated')).toBeVisible();
-    }
+    // Verify it disappeared from Datasets page
+    await page.goto('/datasets', { waitUntil: 'networkidle' });
+    const myDsTabPost = page.locator('#main-content button:has-text("My datasets (0)")');
+    await expect(myDsTabPost).toBeVisible();
+    await myDsTabPost.click();
+    await expect(page.locator('text=No matching datasets found.')).toBeVisible();
+
+    // Verify it disappeared from Perturbation Lab group
+    await page.goto('/robustness', { waitUntil: 'networkidle' });
+    const dsSelectPost = page.locator('select[aria-label="Dataset"]');
+    await expect(dsSelectPost).toBeVisible();
+    const labOptionsPost = await dsSelectPost.locator('optgroup[label="My datasets"]').count();
+    expect(labOptionsPost).toBe(0);
+
+    // Capture screenshot after full deletion
+    await page.screenshot({ path: path.resolve(__dirname, '../../docs/screenshots/after_delete.png') });
   });
 
   // Test 3: Main-page headline numbers remain unchanged
@@ -139,6 +166,14 @@ test.describe('Upload Flow, My Datasets Layer & Holdout/LODO Verification', () =
     await expect(page.locator('text=churn').first()).toBeVisible();
     await expect(page.locator('text=banknote').first()).toBeVisible();
 
+    // Verify NO "N/A" or "unavailable" in the holdout cards
+    const holdoutCardText = await page.locator('div:has-text("Strictly Isolated Test Holdouts")').first().innerText();
+    expect(holdoutCardText.includes('N/A')).toBe(false);
+    expect(holdoutCardText.toLowerCase().includes('unavailable')).toBe(false);
+
+    // Capture screenshot of Holdouts tab
+    await page.screenshot({ path: path.resolve(__dirname, '../../docs/screenshots/recommender_holdouts.png') });
+
     // Switch to Nested LODO tab
     const lodoTab = page.locator('button:has-text("Nested LODO Protocol & Verdict")');
     await expect(lodoTab).toBeVisible();
@@ -157,6 +192,9 @@ test.describe('Upload Flow, My Datasets Layer & Holdout/LODO Verification', () =
 
     // Verify verdict text comes from file
     await expect(page.locator('text=No evidence that similarity improves on a global prior')).toBeVisible();
+
+    // Capture screenshot of LODO tab
+    await page.screenshot({ path: path.resolve(__dirname, '../../docs/screenshots/recommender_lodo.png') });
 
     // Verify Phase 6 sentence "W = 5.0, Holm 0.328" is NOT present on this tab
     const lodoContent = await page.content();

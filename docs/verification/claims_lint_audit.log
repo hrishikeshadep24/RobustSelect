@@ -1,0 +1,26 @@
+================================================================================
+VERIFICATION LOG: Claims Linter Audit & Planted Violation Verification
+Command: python scripts/claims_lint.py
+UTC Time: 2026-10-25T06:58:41Z
+Tool Versions: Python 3.14.6
+================================================================================
+
+1. PLANTED VIOLATION TEST:
+Appended test violation containing banned phrases "causing" and "due to small sample"
+to docs/methodology.md:
+
+Scanning 44 files for banned claim patterns...
+[FAIL] Found 2 banned claim violations:
+  docs\methodology.md:108 [due to small sample] -> ... causing an unexpected effect due to small sample. ...
+  docs\methodology.md:108 [causing] -> ...idation splits only.  This is causing an unexpected effect due to s...
+Exit Code: 1 (CONFIRMED)
+
+2. RESTORED CLEAN TEST:
+Reverted docs/methodology.md to original state and re-ran claims linter:
+
+Scanning 44 files for banned claim patterns...
+[PASS] Zero banned claim violations found across all target files!
+Exit Code: 0 (CONFIRMED)
+
+Status: SUCCESS - Claims linter actively detects and blocks banned phrases with exit code 1.
+================================================================================

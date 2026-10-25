@@ -742,8 +742,8 @@ export default function EnsemblePage() {
                 <span className="text-muted-foreground">On datasets like car-evaluation (imbalance ratio 26.2x) and churn, global priors overweight estimators that perform well on balanced tasks but fail on skewed class distributions.</span>
               </div>
               <div className="p-3 rounded-lg border border-border bg-muted/20">
-                <span className="font-bold text-foreground block mb-0.5">2. Small-Sample SVM Calibration Artifacts</span>
-                <span className="text-muted-foreground">On datasets with &lt; 500 rows (sonar, glass), Platt scaling / sigmoid calibration exhibits parameter estimation variance across 3-fold cross-validation folds, causing probability distortion on 21 of 75 conditions.</span>
+                <span className="font-bold text-foreground block mb-0.5">2. Small-Sample SVM Calibration Observation</span>
+                <span className="text-muted-foreground">Observation: 21 of 75 conditions have calibrated macro-F1 below half of the hard-label F1 on the Sonar dataset. (Possible explanation, not tested: parameter estimation variance on small validation folds).</span>
               </div>
             </div>
           </div>

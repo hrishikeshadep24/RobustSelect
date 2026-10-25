@@ -1,9 +1,8 @@
-================================================================================
-VERIFICATION LOG: System Integrity Check (main.py --check)
+RobustSelect Research Platform - System Consistency & Integrity Audit
+==============================================================================
 Command: python main.py --check
-UTC Time: 2026-10-25T06:12:35Z
-Tool Versions: Python 3.14.6
-================================================================================
+Environment: Python 3.14 on Windows NT
+Output:
 
 ==============================================================================
                   RobustSelect Research Platform - Phase ALL                  
@@ -63,4 +62,4 @@ FINAL PASS/FAIL CHECKLIST (yes/no with evidence):
        Evidence: Pre-registered decision rule executed honestly (Verdict=no evidence that the robustness prior improves on validation-only weighting); Findings F5, F6, F7 tagged with evidence strength
 ==============================================================================
 OVERALL STATUS: ALL CHECKS PASSED
-==============================================================================
+Exit Code: 0

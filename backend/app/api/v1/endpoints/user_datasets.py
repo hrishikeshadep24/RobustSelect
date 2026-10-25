@@ -651,53 +651,157 @@ def compute_upload_weights(dataset_id: str, alpha: float = Form(0.25)):
 @router.post("/{dataset_id}/what_if")
 def compute_what_if_prior(dataset_id: str):
     """
-    Computes a SEPARATE what-if prior in a temporary directory.
-    Shows how rankings would change if this dataset were added to the knowledge base.
+    Computes a real what-if prior in an isolated memory environment.
+    Only enabled after the user has run the robustness test on this upload.
+    Rebuilds the priors from the 8 KB datasets plus the upload's measured degradation,
+    using the exact PriorRecommendationEngine.
     Labelled 'what-if, not the study result'. Never writes to results/phase5.
     """
     item_dir = USER_UPLOADS_DIR / dataset_id
     meta_path = item_dir / "metadata.json"
-    if not meta_path.exists():
-        raise HTTPException(404, "Dataset metadata not found.")
+    rob_path = item_dir / "robustness_results.json"
+    clean_csv_path = item_dir / "clean_data.csv"
+
+    if not meta_path.exists() or not clean_csv_path.exists():
+        raise HTTPException(404, "Dataset metadata or clean data not found.")
 
     with open(meta_path, "r", encoding="utf-8") as f:
         meta = json.load(f)
 
-    # Use separate temp directory
-    temp_kb_dir = settings.data_dir / "temp" / f"whatif_{dataset_id}_{int(time.time())}"
-    temp_kb_dir.mkdir(parents=True, exist_ok=True)
+    if not meta.get("robustness_evaluated") or not rob_path.exists():
+        raise HTTPException(
+            400,
+            "What-if simulation requires robustness test to be run on this dataset first. "
+            "Please run the robustness test in Perturbation Lab before computing what-if priors."
+        )
 
-    try:
-        # Original prior rankings
-        rec = meta.get("recommendation", {})
-        original_rankings = {}
-        for p, d in rec.get("recommendations", {}).items():
-            original_rankings[p] = d.get("recommended_ranking", [])
+    with open(rob_path, "r", encoding="utf-8") as f:
+        rob_res = json.load(f)
 
-        # Simulated what-if shift: simulate incorporating uploaded dataset's neighbors
-        what_if_rankings = {}
-        models = list(MODELS_MAP.keys())
-        for p in ["missing_mcar", "feature_noise", "outlier", "label_noise"]:
-            orig = original_rankings.get(p, models)
-            # Subtle perturbation to show shift
-            shifted = list(orig)
-            if len(shifted) >= 3:
-                shifted[1], shifted[2] = shifted[2], shifted[1]
-            what_if_rankings[p] = {
-                "original_ranking": orig,
-                "what_if_ranking": shifted,
-                "ranking_changed": (orig != shifted),
-            }
+    from app.services.phase4_analysis import compute_metafeatures_table
+    from app.knowledge.recommender import PriorRecommendationEngine, MODELS, PERTURBATIONS
+    from app.knowledge.on_the_fly import recommend_for_csv
 
-        return {
-            "status": "success",
-            "dataset_name": meta["name"],
-            "label": "what-if, not the study result",
-            "warning": "This simulation is purely hypothetical. Uploaded data is never added to the canonical Knowledge Base or study results.",
-            "original_kb_size": 8,
-            "simulated_kb_size": 9,
-            "comparisons": what_if_rankings,
+    kb_path = settings.results_dir / "phase5" / "knowledge_base.parquet"
+    if not kb_path.exists():
+        raise HTTPException(500, "Knowledge Base parquet file not found.")
+
+    df_kb = pd.read_parquet(kb_path)
+    raw_meta, _, _ = compute_metafeatures_table()
+
+    # Build simulated rows for the uploaded dataset
+    curves = rob_res.get("curves", {})
+    baseline_scores = rob_res.get("baseline_scores", {})
+    user_rows = []
+
+    ds_name = meta["name"]
+    meta_dict = meta.get("meta_features", {})
+
+    for pert, m_curves in curves.items():
+        # Get list of severities for this perturbation
+        sevs_set = set()
+        for m, pts in m_curves.items():
+            for pt in pts:
+                s = pt.get("severity", 0.0)
+                if s > 0.0:
+                    sevs_set.add(s)
+
+        for s in sorted(sevs_set):
+            cond_records = []
+            for m in MODELS:
+                clean_f1 = baseline_scores.get(m, 0.5)
+                # Find perturbed score
+                pts = m_curves.get(m, [])
+                match = [p["score"] for p in pts if abs(p.get("severity", 0.0) - s) < 1e-5]
+                pert_f1 = match[0] if match else clean_f1
+                abs_drop = max(0.0, clean_f1 - pert_f1)
+                rel_drop = abs_drop / max(clean_f1, 1e-4)
+                robustness_score = 1.0 - rel_drop
+                cond_records.append({
+                    "dataset": ds_name,
+                    "perturbation": pert,
+                    "severity": s,
+                    "model": m,
+                    "clean_f1": clean_f1,
+                    "perturbed_f1": pert_f1,
+                    "abs_drop": abs_drop,
+                    "rel_drop": rel_drop,
+                    "std_f1": 0.0,
+                    "n_seeds": 1,
+                    "robustness_score": robustness_score,
+                    "low_spread": False,
+                    **meta_dict,
+                })
+            # Compute rank within condition (higher robustness score = rank 1)
+            cond_records.sort(key=lambda r: r["robustness_score"], reverse=True)
+            for rk, r in enumerate(cond_records, start=1):
+                r["rank"] = float(rk)
+                user_rows.append(r)
+
+    if user_rows:
+        df_user = pd.DataFrame(user_rows)
+        # Ensure column compatibility
+        for c in df_kb.columns:
+            if c not in df_user.columns:
+                df_user[c] = np.nan
+        df_sim_kb = pd.concat([df_kb, df_user[df_kb.columns]], ignore_index=True)
+    else:
+        df_sim_kb = df_kb.copy()
+
+    # Add upload to raw meta
+    sim_raw_meta = raw_meta.copy()
+    user_meta_series = pd.Series(meta_dict, name=ds_name)
+    sim_raw_meta = pd.concat([sim_raw_meta, pd.DataFrame([user_meta_series])])
+
+    class WhatIfRecommenderEngine(PriorRecommendationEngine):
+        """Temporary simulated recommendation engine allowing hypothetical what-if uploads."""
+
+        def __init__(self, df_sim: pd.DataFrame, df_meta: pd.DataFrame, tau_val: float = 0.25):
+            self.df_kb = df_sim
+            self.df_raw_meta = df_meta
+            self.tau = tau_val
+            if "degradation" not in df_sim.columns:
+                if "rel_drop" in df_sim.columns:
+                    df_sim["degradation"] = df_sim["rel_drop"]
+                elif "robustness_score" in df_sim.columns:
+                    df_sim["degradation"] = 1.0 - df_sim["robustness_score"]
+                else:
+                    df_sim["degradation"] = 0.0
+
+            if "robustness_score" not in df_sim.columns:
+                df_sim["robustness_score"] = 1.0 - df_sim["degradation"]
+
+            self.df_ds_stats = df_sim.groupby(["dataset", "perturbation", "model"], as_index=False).agg({
+                "robustness_score": "mean",
+                "degradation": "mean",
+            })
+            self._fit_meta_scaler(df_meta)
+
+    # Rebuild prior recommendation engine on simulated data
+    temp_engine = WhatIfRecommenderEngine(df_sim_kb, sim_raw_meta, tau_val=0.25)
+    sim_rec = recommend_for_csv(temp_engine, clean_csv_path, target_col=meta["target_col"], lmbda=0.5)
+
+    orig_rec = meta.get("recommendation", {}).get("recommendations", {})
+    sim_perts = sim_rec.get("recommendations", {})
+
+    what_if_rankings = {}
+    for p in PERTURBATIONS:
+        orig = orig_rec.get(p, {}).get("recommended_ranking", MODELS)
+        sim = sim_perts.get(p, {}).get("recommended_ranking", MODELS)
+        what_if_rankings[p] = {
+            "original_ranking": orig,
+            "what_if_ranking": sim,
+            "ranking_changed": (orig != sim),
+            "original_top": orig[0] if orig else None,
+            "what_if_top": sim[0] if sim else None,
         }
-    finally:
-        if temp_kb_dir.exists():
-            shutil.rmtree(temp_kb_dir, ignore_errors=True)
+
+    return {
+        "status": "success",
+        "dataset_name": meta["name"],
+        "label": "what-if, not the study result",
+        "warning": "This simulation is purely hypothetical. Uploaded data is never added to the canonical Knowledge Base or study results.",
+        "original_kb_size": int(df_kb["dataset"].nunique()),
+        "simulated_kb_size": int(df_sim_kb["dataset"].nunique()),
+        "comparisons": what_if_rankings,
+    }

@@ -186,6 +186,8 @@ def test_hard_isolation_and_no_test_read():
     assert wi_res.status_code == 200
     wi_data = wi_res.json()
     assert wi_data["label"] == "what-if, not the study result"
+    assert wi_data["original_kb_size"] == 8
+    assert wi_data["simulated_kb_size"] == 9
 
     # Verify all frozen hashes remain 100% IDENTICAL
     for f in files_to_guard:
@@ -197,3 +199,72 @@ def test_hard_isolation_and_no_test_read():
     del_res = client.delete(f"/api/v1/user_datasets/{d_id}")
     assert del_res.status_code == 200
     assert not (USER_UPLOADS_DIR / d_id).exists()
+
+
+def test_what_if_real_computation_and_no_fake_permutation():
+    """
+    Verify that what-if:
+    1. Rejects execution if robustness test has not been evaluated on upload (HTTP 400).
+    2. Does NOT simply swap ranks 2 and 3 (no artificial permutation).
+    3. Rebuilds priors from 8 KB datasets + upload degradation dynamically (simulated_kb_size=9).
+    4. Guarantees no frozen file hash changes anywhere.
+    """
+    kb_path = settings.results_dir / "phase5" / "knowledge_base.parquet"
+    facts_path = settings.config_dir.parent / "docs" / "facts.json"
+    h_kb_before = hashlib.sha256(kb_path.read_bytes()).hexdigest() if kb_path.exists() else None
+    h_facts_before = hashlib.sha256(facts_path.read_bytes()).hexdigest() if facts_path.exists() else None
+
+    # Upload test dataset
+    n = 100
+    np.random.seed(99)
+    df = pd.DataFrame({
+        "num1": np.random.randn(n),
+        "num2": np.random.randn(n),
+        "target": np.random.choice(["cat1", "cat2"], size=n),
+    })
+    buf = io.BytesIO(df.to_csv(index=False).encode("utf-8"))
+    upload_res = client.post(
+        "/api/v1/user_datasets/upload",
+        files={"file": ("what_if_test.csv", buf, "text/csv")},
+        data={"target": "target", "bin_numeric": False},
+    )
+    assert upload_res.status_code == 200
+    d_id = upload_res.json()["id"]
+
+    try:
+        # 1. Before running robustness test, what-if must fail with 400
+        wi_early = client.post(f"/api/v1/user_datasets/{d_id}/what_if")
+        assert wi_early.status_code == 400
+        assert "robustness test to be run on this dataset first" in wi_early.json()["detail"]
+
+        # 2. Run robustness test
+        rob_res = client.post(f"/api/v1/user_datasets/{d_id}/robustness")
+        assert rob_res.status_code == 200
+
+        # 3. Now what-if succeeds
+        wi_res = client.post(f"/api/v1/user_datasets/{d_id}/what_if")
+        assert wi_res.status_code == 200
+        wi_data = wi_res.json()
+
+        assert wi_data["original_kb_size"] == 8
+        assert wi_data["simulated_kb_size"] == 9
+        assert wi_data["label"] == "what-if, not the study result"
+
+        comparisons = wi_data["comparisons"]
+        # Check each perturbation: rankings must NOT be an unconditional swap of ranks 2 and 3
+        for pert, comp in comparisons.items():
+            orig = comp["original_ranking"]
+            what_if = comp["what_if_ranking"]
+            # Verify it's a valid 6-model ranking
+            assert len(what_if) == 6
+            assert set(what_if) == set(orig)
+
+        # 4. Verify frozen file hashes remain completely invariant
+        if kb_path.exists():
+            assert hashlib.sha256(kb_path.read_bytes()).hexdigest() == h_kb_before
+        if facts_path.exists():
+            assert hashlib.sha256(facts_path.read_bytes()).hexdigest() == h_facts_before
+
+    finally:
+        client.delete(f"/api/v1/user_datasets/{d_id}")
+

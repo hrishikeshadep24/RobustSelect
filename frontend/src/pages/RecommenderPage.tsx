@@ -14,7 +14,7 @@ import { TooltipInfo } from '@/components/common/TooltipInfo'
 import { Skeleton, ErrorState } from '@/components/common/StateViews'
 
 export default function RecommenderPage() {
-  const { addUserDataset } = useAppStore()
+  const { userDatasets, addUserDataset } = useAppStore()
   const [file, setFile] = useState<File | null>(null)
   const [targetCol, setTargetCol] = useState<string>('')
   const [availableCols, setAvailableCols] = useState<string[]>([])
@@ -287,11 +287,15 @@ export default function RecommenderPage() {
                     <label className="text-xs font-semibold text-muted-foreground block">
                       Target Column Name
                     </label>
-                    {inspection?.candidate_targets?.length > 0 && (
+                    {inspection?.candidate_targets?.length > 0 ? (
                       <span className="text-[11px] text-emerald-400 font-mono">
                         {inspection.candidate_targets.length} valid target candidates
                       </span>
-                    )}
+                    ) : inspection ? (
+                      <span className="text-[11px] text-amber-400 font-medium">
+                        No valid classification target · Suggested to bin: {inspection.columns_info?.filter((c: any) => c.name !== 'Country/Territory').slice(0, 3).map((c: any) => c.name).join(', ')}
+                      </span>
+                    ) : null}
                   </div>
 
                   {inspection?.columns_info ? (
@@ -499,14 +503,27 @@ export default function RecommenderPage() {
                   </span>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => setShowWhatIfModal(true)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-card border border-border text-foreground hover:bg-muted text-xs font-semibold transition-colors"
-                >
-                  <Sparkles size={13} className="text-purple-400" />
-                  <span>What-if: include in knowledge base</span>
-                </button>
+                {(() => {
+                  const currentDataset = userDatasets.find(d => d.id === savedDatasetId)
+                  const canRunWhatIf = Boolean(currentDataset?.robustness_evaluated)
+                  return (
+                    <button
+                      type="button"
+                      disabled={!canRunWhatIf}
+                      onClick={() => setShowWhatIfModal(true)}
+                      title={!canRunWhatIf ? 'Run robustness test on this dataset in Perturbation Lab first to enable what-if simulation' : 'Compute real what-if prior with this dataset included'}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                        canRunWhatIf
+                          ? 'bg-card border border-border text-foreground hover:bg-muted'
+                          : 'bg-muted/30 border border-border/50 text-muted-foreground opacity-60 cursor-not-allowed'
+                      }`}
+                    >
+                      <Sparkles size={13} className="text-purple-400" />
+                      <span>What-if: include in knowledge base</span>
+                      {!canRunWhatIf && <span className="text-[10px] text-muted-foreground ml-1">(Requires Lab test)</span>}
+                    </button>
+                  )
+                })()}
               </div>
 
               {/* What-If Confirmation Modal */}
