@@ -1,0 +1,44 @@
+COMMAND: python -m pytest backend/tests/test_user_datasets.py -v
+UTC TIME: 2026-10-25T05:37:12.434607+00:00
+PYTHON: 3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]
+================================================================================
+============================= test session starts =============================
+platform win32 -- Python 3.14.6, pytest-9.1.1, pluggy-1.7.0 -- C:\Python314\python.exe
+cachedir: .pytest_cache
+rootdir: C:\DS_CP\DS_CP\backend
+configfile: pyproject.toml
+plugins: anyio-4.14.2, cov-7.1.0
+collecting ... collected 5 items
+
+backend\tests\test_user_datasets.py::test_encoding_and_delimiter_parsing PASSED [ 20%]
+backend\tests\test_user_datasets.py::test_candidate_target_detection_and_id_rejection PASSED [ 40%]
+backend\tests\test_user_datasets.py::test_world_population_rejection PASSED [ 60%]
+backend\tests\test_user_datasets.py::test_numeric_binning PASSED         [ 80%]
+backend\tests\test_user_datasets.py::test_hard_isolation_and_no_test_read PASSED [100%]
+
+============================== warnings summary ===============================
+..\..\Users\Admin\AppData\Roaming\Python\Python314\site-packages\_pytest\config\__init__.py:1464
+  C:\Users\Admin\AppData\Roaming\Python\Python314\site-packages\_pytest\config\__init__.py:1464: PytestConfigWarning: Unknown config option: asyncio_mode
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+backend\app\main.py:39
+  C:\DS_CP\DS_CP\backend\app\main.py:39: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("startup")
+
+..\..\Users\Admin\AppData\Roaming\Python\Python314\site-packages\fastapi\applications.py:4723
+  C:\Users\Admin\AppData\Roaming\Python\Python314\site-packages\fastapi\applications.py:4723: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    return self.router.on_event(event_type)  # ty: ignore[deprecated]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 5 passed, 3 warnings in 9.06s ========================

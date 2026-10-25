@@ -26,6 +26,7 @@ BANNED_PATTERNS = [
     ("untouched", r"\buntouched\b"),
     ("old plan hash 785d1e2e", r"785d1e2e"),
     ("old config hash 75ec55e2", r"75ec55e2"),
+    ("due to small sample size", r"\bdue\s+to\s+small\s+sample\s+size\b"),
 ]
 
 # Paths to scan: frontend/src, README.md, docs/ (excluding verification logs and facts.json)
@@ -50,16 +51,32 @@ def run_lint():
             continue
         try:
             content = target.read_text(encoding="utf-8")
-        except Exception as e:
+        except Exception:
             continue
 
+        # Standard banned patterns
         for label, pat in BANNED_PATTERNS:
             matches = list(re.finditer(pat, content, re.IGNORECASE if label != "OSF" else 0))
             for m in matches:
-                # Find line number
                 line_no = content[:m.start()].count("\n") + 1
                 snippet = content[max(0, m.start()-30):min(len(content), m.end()+30)].replace("\n", " ")
                 violations.append((target.relative_to(ROOT), line_no, label, snippet))
+
+        # Check for 'statistically indistinguishable' without a cited statistical test
+        for m in re.finditer(r"statistically\s+indistinguishable", content, re.IGNORECASE):
+            window = content[max(0, m.start()-120):min(len(content), m.end()+120)]
+            test_cited = bool(re.search(r"(Wilcoxon|Mantel|test|p\s*=|p\s*<|p-value)", window, re.IGNORECASE))
+            if not test_cited:
+                line_no = content[:m.start()].count("\n") + 1
+                snippet = content[max(0, m.start()-30):min(len(content), m.end()+30)].replace("\n", " ")
+                violations.append((target.relative_to(ROOT), line_no, "statistically indistinguishable (no test cited)", snippet))
+
+        # Check for 'W = 5.0' inside Phase 5 tab / RecommenderPage
+        if target.name in ["RecommenderPage.tsx", "phase5.py", "unseen_prep.py", "knowledge_base.py"]:
+            for m in re.finditer(r"W\s*=\s*5\.0", content):
+                line_no = content[:m.start()].count("\n") + 1
+                snippet = content[max(0, m.start()-30):min(len(content), m.end()+30)].replace("\n", " ")
+                violations.append((target.relative_to(ROOT), line_no, "W = 5.0 inside Phase 5 tab", snippet))
 
     if violations:
         print(f"\n[FAIL] Found {len(violations)} banned claim violations:")

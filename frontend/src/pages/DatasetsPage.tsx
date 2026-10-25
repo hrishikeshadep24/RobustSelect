@@ -4,6 +4,7 @@ import {
   Layers, BarChart2, ShieldCheck, Info, CheckCircle2, AlertCircle
 } from 'lucide-react'
 import { datasetsApi } from '@/lib/api'
+import { useAppStore } from '@/store'
 import { formatScore, formatPct, exportToCsv } from '@/lib/constants'
 import { HonestyBanner } from '@/components/common/HonestyBanner'
 import { TooltipInfo } from '@/components/common/TooltipInfo'
@@ -11,17 +12,20 @@ import type { DatasetCharacteristics, SelectionResult, RankedCandidate } from '@
 
 interface DatasetWithSelection extends Partial<DatasetCharacteristics> {
   name: string
-  status: 'In knowledge base' | 'Held-out (Unseen)' | 'Not selected'
+  status: 'In knowledge base' | 'Held-out (Unseen)' | 'Not selected' | 'Uploaded (not in knowledge base)'
   dropReason?: string
   nearestNeighbor?: string | null
   nearestDistance?: number | null
+  isUserUpload?: boolean
+  userDatasetId?: string
 }
 
 export default function DatasetsPage() {
+  const { userDatasets } = useAppStore()
   const [datasets, setDatasets] = useState<DatasetWithSelection[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [activeTab, setActiveTab] = useState<'all' | 'selected' | 'heldout' | 'not_selected'>('all')
+  const [activeTab, setActiveTab] = useState<'all' | 'selected' | 'heldout' | 'not_selected' | 'my_datasets'>('all')
   const [selectedDataset, setSelectedDataset] = useState<DatasetWithSelection | null>(null)
   const [searchQuery, setSearchQuery] = useState('')
 
@@ -71,7 +75,7 @@ export default function DatasetsPage() {
 
         // Sort: KB first, then Held-out, then Not selected
         unified.sort((a, b) => {
-          const order = { 'In knowledge base': 1, 'Held-out (Unseen)': 2, 'Not selected': 3 }
+          const order = { 'In knowledge base': 1, 'Held-out (Unseen)': 2, 'Not selected': 3, 'Uploaded (not in knowledge base)': 4 }
           if (order[a.status] !== order[b.status]) {
             return order[a.status] - order[b.status]
           }
@@ -91,15 +95,37 @@ export default function DatasetsPage() {
     return () => { mounted = false }
   }, [])
 
+  // Map user uploads
+  const userMapped: DatasetWithSelection[] = (userDatasets || []).map((u: any) => ({
+    name: u.name,
+    status: 'Uploaded (not in knowledge base)',
+    n_samples: u.meta_features?.n_samples ?? u.n_rows,
+    n_features: u.meta_features?.n_features ?? u.n_cols,
+    n_classes: u.classes?.length ?? 2,
+    numeric_ratio: u.meta_features?.numeric_ratio ?? 1.0,
+    missing_pct: u.meta_features?.missing_pct_overall ?? 0.0,
+    imbalance_ratio: u.meta_features?.imbalance_ratio ?? 1.0,
+    mean_skew: u.meta_features?.mean_abs_skewness ?? 0.0,
+    mean_kurtosis: u.meta_features?.mean_kurtosis ?? 0.0,
+    difficulty_proxy: u.meta_features?.difficulty_proxy ?? 0.0,
+    domain: 'User Upload (Isolated Workspace)',
+    isUserUpload: true,
+    userDatasetId: u.id,
+  }))
+
+  const allCombined = [...datasets, ...userMapped]
+
   const countSelected = datasets.filter(d => d.status === 'In knowledge base').length
   const countHeldout = datasets.filter(d => d.status === 'Held-out (Unseen)').length
   const countNotSelected = datasets.filter(d => d.status === 'Not selected').length
-  const countAll = datasets.length
+  const countMyDatasets = userMapped.length
+  const countAll = allCombined.length
 
-  const filtered = datasets.filter((d) => {
+  const filtered = allCombined.filter((d) => {
     if (activeTab === 'selected' && d.status !== 'In knowledge base') return false
     if (activeTab === 'heldout' && d.status !== 'Held-out (Unseen)') return false
     if (activeTab === 'not_selected' && d.status !== 'Not selected') return false
+    if (activeTab === 'my_datasets' && d.status !== 'Uploaded (not in knowledge base)') return false
     if (searchQuery) {
       const q = searchQuery.toLowerCase()
       return d.name.toLowerCase().includes(q) || (d.domain && d.domain.toLowerCase().includes(q))
@@ -171,6 +197,14 @@ export default function DatasetsPage() {
           >
             Not selected ({countNotSelected})
           </button>
+          <button
+            onClick={() => setActiveTab('my_datasets')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+              activeTab === 'my_datasets' ? 'bg-card text-primary shadow-xs border border-primary/20' : 'text-muted-foreground hover:text-foreground'
+            }`}
+          >
+            My datasets ({countMyDatasets})
+          </button>
         </div>
 
         <div className="relative w-full sm:w-64">
@@ -225,6 +259,9 @@ export default function DatasetsPage() {
                   } else if (d.status === 'Held-out (Unseen)') {
                     badgeColor = 'bg-purple-500/10 text-purple-800 dark:text-purple-300'
                     dotColor = 'bg-purple-500'
+                  } else if (d.status === 'Uploaded (not in knowledge base)') {
+                    badgeColor = 'bg-blue-500/10 text-blue-800 dark:text-blue-300 border border-blue-500/20'
+                    dotColor = 'bg-blue-500'
                   }
 
                   return (

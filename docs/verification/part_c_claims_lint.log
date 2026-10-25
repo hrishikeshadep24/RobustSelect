@@ -1,11 +1,6 @@
 COMMAND: python scripts/claims_lint.py
-UTC TIME: 2026-10-25T03:37:24.496701+00:00
+UTC TIME: 2026-10-25T05:33:09.180472+00:00
 PYTHON: 3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]
-PYTEST: pytest 9.1.1
-NODE: v26.5.0
-VITE: 5.4.21
-VITEST: 1.6.1
-PLAYWRIGHT: 1.64.1
 ================================================================================
 Scanning 44 files for banned claim patterns...
 

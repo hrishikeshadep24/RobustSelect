@@ -17,6 +17,7 @@ EXCLUDE_DIRS = {
     "node_modules",
     "__pycache__",
     "scratch",
+    "user_uploads",
     ".pytest_cache",
     "test-results",
     ".playwright",

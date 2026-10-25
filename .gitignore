@@ -28,6 +28,7 @@ Thumbs.db
 scratch/
 quarantine*/
 results/phase7/quarantine*/
+results/user_uploads/
 submission.zip
 data/processed/*.parquet
 test-results/

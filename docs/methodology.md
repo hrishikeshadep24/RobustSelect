@@ -31,7 +31,7 @@ where:
   - $\alpha = 0.50$: `0.8082`
   - $\alpha = 0.75$: `0.8062`
   - $\alpha = 1.00$: `0.8033`
-- **Methodological Disclosure**: The frozen plan chose $\alpha = 0.25$ from the primary 660-row validation table; on the 520 perturbed-only rows, $\alpha = 0.0$ (pure dynamic CV likelihood weighting) scores marginally higher by $+0.0002$.
+- **Methodological Disclosure**: The frozen plan chose $\alpha = 0.25$ from the primary 660-row validation table; on the 520 perturbed-only rows, $\alpha = 0.0$ scores higher. Differences are 0.0002 (660-row: alpha 0.25 higher; 520-row: alpha 0 higher) and were not formally tested.
 
 ---
 
@@ -84,14 +84,17 @@ Corruptions applied under four severity tiers ($s \in \{0.05, 0.10, 0.20, 0.30\}
 ## 4. Summary of Tracked Deviations
 
 All formal methodological adjustments are logged under version control in [`docs/phase7_deviations.md`](file:///c:/DS_CP/DS_CP/docs/phase7_deviations.md):
-- **(a) Metric Formalization**: Standardized on unweighted macro-averaged F1 and multiclass log loss.
-- **(b) Categorical Guard**: Automated guard skipping continuous noise perturbations on zero-numeric datasets (car-evaluation, mushroom).
-- **(c) Distance Rescaling**: Standardized missingness-aware Euclidean distances rescaled by $\sqrt{\text{total}/\text{available}}$ (9 meta-features for datasets; 24 cells for behavior).
-- **(d) Non-Parametric Ties**: Standard Wilcoxon zero discard rule (`zero_method='wilcox'`) applied uniformly across all Wilcoxon signed-rank tests (zero differences discarded, non-zero assigned ranks 1 to N).
-- **(e) Evaluation Grid Size**: 660 total evaluation runs established as the primary grid (520 perturbed runs + 140 unperturbed baseline runs across severities).
-- **(f) Platt Calibration Bound**: Sonar SVM calibration limitation noted on 21/75 conditions where calibrated Macro-F1 fell below 50% of hard-label F1 due to small sample size ($N=208$).
-- **(g) Metric Vectorization**: Inner scoring routines accelerated using vectorized NumPy operations without modifying statistical definitions.
-- **(h) Prior Test Evaluation Correction**: Traced previous PID 7988 test evaluation run to an explicit user command, correcting earlier automated attribution.
+- **(a) `--quick` Mode Test Split Access**: Enforced `use_val_only=True` for preliminary verification.
+- **(b) `task-1240` Memory-Only Execution**: Implemented persistent disk-backed read log (`read_log.jsonl`).
+- **(c) Concurrent Agent Sessions**: Single-session governance enforced with process verification.
+- **(d) SVM Cross-Validation Parameter Alignment**: Aligned out-of-fold discrete prediction fold parameter with Phase 6.
+- **(e) Batching & Checkpoint Persistence**: Implemented batch-level checkpointing for test run persistence.
+- **(f) `unseen_dataset_rows` Reporting Key**: Included reporting key in evidence summary dictionary.
+- **(g) SVM Probability Calibration Degradation**: Observed calibration degradation in 24 of 520 conditions across 8 KB datasets.
+- **(h) Unauthorized Test Evaluation Run & Quarantine 2**: Sealed partial unverified run in quarantine with SHA256 verification.
+- **(i) Untraced Intermediate Differences**: Standardized canonical code-generated means from parquet files.
+- **(j) Sonar SVM Probability Calibration Limitation**: 21 of 75 conditions have calibrated F1 below half of the hard-label F1.
+- **(k) Metric Computation Latency Optimization**: Vectorized confusion matrix operations to comply with latency SLA.
 
 ---
 

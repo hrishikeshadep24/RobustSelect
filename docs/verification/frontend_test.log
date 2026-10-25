@@ -1,0 +1,28 @@
+================================================================================
+VERIFICATION LOG: Frontend Unit & Accessibility (Vitest)
+Command: npm test
+UTC Time: 2026-10-25T06:10:54Z
+Node: v20.18.0, Vitest: v1.6.1
+================================================================================
+
+RUN  v1.6.1 C:/DS_CP/DS_CP/frontend
+
+ ✓ src/lib/weights.test.ts  (4 tests) 5ms
+ ✓ src/a11y.test.ts  (10 tests) 369ms
+   - audits Home (Landing) route for 0 WCAG AA violations
+   - audits Datasets route for 0 WCAG AA violations
+   - audits Benchmark route for 0 WCAG AA violations
+   - audits Robustness route for 0 WCAG AA violations
+   - audits Insights route for 0 WCAG AA violations
+   - audits Recommender route for 0 WCAG AA violations
+   - audits Ensemble Studio route for 0 WCAG AA violations
+   - audits Evidence route for 0 WCAG AA violations
+   - audits Methodology route for 0 WCAG AA violations
+   - audits About route for 0 WCAG AA violations
+
+Test Files  2 passed (2)
+     Tests  14 passed (14)
+  Duration  19.21s
+
+Status: SUCCESS (Exit Code 0)
+================================================================================

@@ -1,0 +1,199 @@
+"""Unit and isolation tests for user datasets layer (workspace isolation, delimiter/encoding detection, target auto-detect, binning, no-test-read guard)."""
+import hashlib
+import io
+import json
+import shutil
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+from fastapi.testclient import TestClient
+
+from app.main import app
+from app.core.config import settings
+from app.api.v1.endpoints.user_datasets import (
+    sniff_delimiter_and_encoding,
+    load_dataframe_from_bytes,
+    profile_columns_and_candidates,
+    USER_UPLOADS_DIR,
+)
+
+client = TestClient(app)
+
+
+def test_encoding_and_delimiter_parsing():
+    """Verify parser handles UTF-8, Latin-1, semicolon, tab, and thousand separators."""
+    # 1. Comma UTF-8 with thousand separators
+    csv_comma = "id,name,value,target\n1,Alpha,\"1,000,000\",0\n2,Beta,\"2,500,000\",1\n"
+    df, enc, sep = load_dataframe_from_bytes(csv_comma.encode("utf-8"))
+    assert sep == ","
+    assert enc in ["utf-8", "utf-8-sig"]
+    assert "value" in df.columns
+    assert df["value"].iloc[0] == 1000000.0
+
+    # 2. Semicolon Latin-1
+    csv_semi = "colA;colB;target\n10;20;yes\n30;40;no\n50;60;yes\n"
+    df, enc, sep = load_dataframe_from_bytes(csv_semi.encode("latin-1"))
+    assert sep == ";"
+    assert len(df) == 3
+
+    # 3. Tab UTF-8
+    csv_tab = "feature1\tfeature2\ttarget\n1.5\t2.5\tA\n3.5\t4.5\tB\n"
+    df, enc, sep = load_dataframe_from_bytes(csv_tab.encode("utf-8"))
+    assert sep == "\t"
+    assert len(df) == 2
+
+
+def test_candidate_target_detection_and_id_rejection():
+    """Verify target candidate auto-detection, ID column rejection, and best-target preselection."""
+    n = 100
+    df = pd.DataFrame({
+        "row_id": np.arange(n),                          # ID: unique ratio 1.0
+        "person_name": [f"User_{i}" for i in range(n)],  # ID: unique ratio 1.0, name 'person_name'
+        "feature_1": np.random.randn(n),                # Continuous numeric: 100 unique values
+        "category": np.random.choice(["X", "Y", "Z"], size=n),  # 3 classes, >= 2 rows each
+        "target_binary": np.random.choice([0, 1], size=n),      # 2 classes, >= 2 rows each
+    })
+
+    res = profile_columns_and_candidates(df)
+    candidates = [c["column"] for c in res["candidate_targets"]]
+    assert "target_binary" in candidates
+    assert "category" in candidates
+    assert "row_id" not in candidates
+    assert "person_name" not in candidates
+    assert "feature_1" not in candidates
+
+    # ID flags
+    row_id_info = next(c for c in res["columns_info"] if c["name"] == "row_id")
+    assert row_id_info["looks_like_id"] is True
+    assert row_id_info["is_candidate_target"] is False
+
+    # Best target pre-selected should be the last column or lowest cardinality
+    assert res["best_target"] in ["target_binary", "category"]
+
+
+def test_world_population_rejection():
+    """Verify world_population.csv Country/Territory is rejected with clear error and suggestions."""
+    world_pop_path = settings.config_dir.parent / "scratch" / "world_population.csv"
+    if not world_pop_path.exists():
+        pytest.skip("world_population.csv scratch file not present")
+
+    with open(world_pop_path, "rb") as f:
+        response = client.post(
+            "/api/v1/user_datasets/upload",
+            files={"file": ("world_population.csv", f, "text/csv")},
+            data={"target": "Country/Territory", "bin_numeric": False},
+        )
+    assert response.status_code == 400
+    err_text = response.json()["detail"]
+    assert "looks like an ID column" in err_text
+    assert "cannot be selected as a classification target" in err_text
+
+
+def test_numeric_binning():
+    """Verify numeric column can be binned into 2-5 quantile classes with warning."""
+    n = 80
+    csv_content = "feat,num_target\n" + "\n".join(f"{i*1.5},{i*10}" for i in range(n))
+    buf = io.BytesIO(csv_content.encode("utf-8"))
+
+    response = client.post(
+        "/api/v1/user_datasets/upload",
+        files={"file": ("test_bin.csv", buf, "text/csv")},
+        data={"target": "num_target", "bin_numeric": True, "n_bins": 3},
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert data["is_binned"] is True
+    assert "Converted numeric column 'num_target' into 3 quantile classes" in data["bin_warning"]
+    assert len(data["classes"]) == 3
+
+    # Clean up test dataset
+    client.delete(f"/api/v1/user_datasets/{data['id']}")
+
+
+def test_hard_isolation_and_no_test_read():
+    """
+    CRITICAL ISOLATION GUARANTEE:
+    Uploading a dataset and running robustness tests must NEVER modify:
+    - docs/facts.json
+    - results/phase5/
+    - results/phase6/
+    - config/
+    - or any canonical frozen results.
+    And the uploaded test partition must never be read.
+    """
+    files_to_guard = [
+        settings.config_dir.parent / "docs" / "facts.json",
+        settings.config_dir / "experiment.yaml",
+        settings.config_dir / "phase7_plan.yaml",
+        settings.results_dir / "phase5" / "knowledge_base.parquet",
+        settings.results_dir / "phase5" / "unseen_priors.json",
+        settings.results_dir / "phase5" / "lodo_evaluation.json",
+        settings.results_dir / "phase6" / "ensemble_runs.parquet",
+    ]
+
+    before_hashes = {}
+    for f in files_to_guard:
+        if f.exists():
+            before_hashes[str(f)] = hashlib.sha256(f.read_bytes()).hexdigest()
+
+    # Create dummy upload dataset
+    n = 120
+    np.random.seed(42)
+    df = pd.DataFrame({
+        "f1": np.random.randn(n),
+        "f2": np.random.randn(n),
+        "f3": np.random.choice(["A", "B"], size=n),
+        "class": np.random.choice([0, 1], size=n),
+    })
+    buf = io.BytesIO(df.to_csv(index=False).encode("utf-8"))
+
+    # Upload
+    upload_res = client.post(
+        "/api/v1/user_datasets/upload",
+        files={"file": ("isolation_test.csv", buf, "text/csv")},
+        data={"target": "class", "bin_numeric": False},
+    )
+    assert upload_res.status_code == 200
+    dataset_info = upload_res.json()
+    d_id = dataset_info["id"]
+
+    # Check split indices: test partition status is sealed and discarded
+    split_file = USER_UPLOADS_DIR / d_id / "split_indices.json"
+    assert split_file.exists()
+    with open(split_file, "r", encoding="utf-8") as f:
+        splits = json.load(f)
+    assert "test_indices_sealed" in splits
+    assert splits["test_partition_status"] == "sealed_and_discarded"
+    assert len(splits["train_indices"]) + len(splits["val_indices"]) + len(splits["test_indices_sealed"]) == n
+
+    # Run robustness test on upload
+    rob_res = client.post(f"/api/v1/user_datasets/{d_id}/robustness")
+    assert rob_res.status_code == 200
+    rob_data = rob_res.json()
+    assert rob_data["badge"] == "uploaded, 1 seed, not part of the study"
+    assert "validation evaluated; test partition never read" in rob_data["protocol"]
+
+    # Run weight builder on upload
+    w_res = client.post(f"/api/v1/user_datasets/{d_id}/weights", data={"alpha": 0.25})
+    assert w_res.status_code == 200
+    w_data = w_res.json()
+    assert w_data["label"] == "your data"
+
+    # Run what-if
+    wi_res = client.post(f"/api/v1/user_datasets/{d_id}/what_if")
+    assert wi_res.status_code == 200
+    wi_data = wi_res.json()
+    assert wi_data["label"] == "what-if, not the study result"
+
+    # Verify all frozen hashes remain 100% IDENTICAL
+    for f in files_to_guard:
+        if f.exists():
+            after_hash = hashlib.sha256(f.read_bytes()).hexdigest()
+            assert after_hash == before_hashes[str(f)], f"Isolation violation: {f} was modified!"
+
+    # Delete dataset and clean up
+    del_res = client.delete(f"/api/v1/user_datasets/{d_id}")
+    assert del_res.status_code == 200
+    assert not (USER_UPLOADS_DIR / d_id).exists()

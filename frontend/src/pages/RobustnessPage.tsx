@@ -1,9 +1,10 @@
-import React, { useState, useEffect, useMemo } from 'react'
-import { Sliders, Activity, Filter, Download, AlertTriangle, Layers, Info, CheckCircle2 } from 'lucide-react'
+import React, { useState, useEffect, useMemo, useRef } from 'react'
+import { Sliders, Activity, Filter, Download, AlertTriangle, Layers, Info, CheckCircle2, Play, X, Loader2 } from 'lucide-react'
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer
 } from 'recharts'
-import { phase3Api } from '@/lib/api'
+import { phase3Api, userDatasetsApi } from '@/lib/api'
+import { useAppStore } from '@/store'
 import { MODEL_COLORS, MODEL_NAMES, getModelColor, formatPct, formatScore } from '@/lib/constants'
 import { PageHeader } from '@/components/common/PageHeader'
 import { StatCard } from '@/components/common/StatCard'
@@ -26,6 +27,13 @@ export default function RobustnessPage() {
   const [selectedPerturbation, setSelectedPerturbation] = useState<string>('missing_mcar')
   const [severityFilter, setSeverityFilter] = useState<number>(0.10)
   const [metricMode, setMetricMode] = useState<'f1' | 'rel_drop'>('f1')
+
+  // User Datasets
+  const { userDatasets, addUserDataset } = useAppStore()
+  const [runningTest, setRunningTest] = useState(false)
+  const [runProgress, setRunProgress] = useState(0)
+  const [runEta, setRunEta] = useState(3)
+  const abortRef = useRef<boolean>(false)
 
   useEffect(() => {
     let mounted = true
@@ -59,8 +67,59 @@ export default function RobustnessPage() {
   const models = useMemo(() => {
     const set = new Set<string>()
     records.forEach((r) => r.model && set.add(r.model))
+    if (set.size === 0) {
+      return ['decision_tree', 'knn', 'logistic_regression', 'random_forest', 'svm_rbf', 'xgboost']
+    }
     return Array.from(set).sort()
   }, [records])
+
+  const isUserDataset = selectedDataset.startsWith('user:')
+  const currentUserId = isUserDataset ? selectedDataset.replace('user:', '') : null
+  const currentUserDataset = isUserDataset ? userDatasets.find((u) => u.id === currentUserId) : null
+  const activeRecords = isUserDataset ? (currentUserDataset?.robustness_records || []) : records
+  const hasUserRecords = isUserDataset ? (currentUserDataset?.robustness_records && currentUserDataset.robustness_records.length > 0) : true
+
+  const handleRunUserRobustness = async () => {
+    if (!currentUserId || !currentUserDataset) return
+    setRunningTest(true)
+    setRunProgress(10)
+    setRunEta(3)
+    abortRef.current = false
+
+    const interval = setInterval(() => {
+      setRunProgress((prev) => {
+        if (prev >= 85) return prev
+        return prev + 15
+      })
+      setRunEta((prev) => (prev > 1 ? prev - 1 : 1))
+    }, 500)
+
+    try {
+      const res = await userDatasetsApi.runRobustness(currentUserId)
+      if (abortRef.current) return
+      setRunProgress(100)
+      if (res && res.records) {
+        addUserDataset({
+          ...currentUserDataset,
+          robustness_records: res.records,
+        })
+      }
+    } catch (err: any) {
+      if (!abortRef.current) {
+        alert(err.message || 'Robustness test failed')
+      }
+    } finally {
+      clearInterval(interval)
+      setRunningTest(false)
+      setRunProgress(0)
+    }
+  }
+
+  const handleCancelRun = () => {
+    abortRef.current = true
+    setRunningTest(false)
+    setRunProgress(0)
+  }
 
   // Is categorical-only dataset
   const isCategorical = selectedDataset === 'mushroom' || selectedDataset === 'car-evaluation'
@@ -83,9 +142,10 @@ export default function RobustnessPage() {
 
   // Degradation curve points: clean (0%), 5%, 10%, 20%, 30%
   const curveData = useMemo(() => {
-    if (!isApplicable) return []
-    const subset = records.filter(
-      (r) => r.dataset === selectedDataset && r.perturbation === selectedPerturbation
+    if (!isApplicable || (isUserDataset && !hasUserRecords)) return []
+    const targetDatasetName = isUserDataset ? currentUserId : selectedDataset
+    const subset = activeRecords.filter(
+      (r: any) => r.dataset === targetDatasetName && r.perturbation === selectedPerturbation
     )
 
     const severities = [0.0, ...availableSeverities]
@@ -96,16 +156,16 @@ export default function RobustnessPage() {
       }
 
       models.forEach((m) => {
-        const mRows = subset.filter((r) => r.model === m)
+        const mRows = subset.filter((r: any) => r.model === m)
         if (sev === 0) {
           const cleanF1 = mRows.length > 0 ? mRows[0].clean_f1 : null
           pt[m] = metricMode === 'f1' ? cleanF1 : 0.0
         } else {
           // Average across seeds for this severity
-          const matches = mRows.filter((r) => Math.abs(Number(r.severity) - sev) < 0.001)
+          const matches = mRows.filter((r: any) => Math.abs(Number(r.severity) - sev) < 0.001)
           if (matches.length > 0) {
-            const avgPertF1 = matches.reduce((acc, r) => acc + (r.perturbed_f1 ?? 0), 0) / matches.length
-            const avgRelDrop = matches.reduce((acc, r) => acc + (r.rel_drop ?? 0), 0) / matches.length
+            const avgPertF1 = matches.reduce((acc: number, r: any) => acc + (r.perturbed_f1 ?? 0), 0) / matches.length
+            const avgRelDrop = matches.reduce((acc: number, r: any) => acc + (r.rel_drop ?? 0), 0) / matches.length
             pt[m] = metricMode === 'f1' ? Number(avgPertF1.toFixed(4)) : Number((avgRelDrop * 100).toFixed(2))
           } else {
             pt[m] = null
@@ -114,36 +174,37 @@ export default function RobustnessPage() {
       })
       return pt
     })
-  }, [records, selectedDataset, selectedPerturbation, models, metricMode, availableSeverities, isApplicable])
+  }, [activeRecords, selectedDataset, selectedPerturbation, models, metricMode, availableSeverities, isApplicable, isUserDataset, hasUserRecords, currentUserId])
 
   // Snapshot table at chosen severityFilter
   const severityComparison = useMemo(() => {
-    if (!isApplicable) return []
-    const subset = records.filter(
-      (r) =>
-        r.dataset === selectedDataset &&
+    if (!isApplicable || (isUserDataset && !hasUserRecords)) return []
+    const targetDatasetName = isUserDataset ? currentUserId : selectedDataset
+    const subset = activeRecords.filter(
+      (r: any) =>
+        r.dataset === targetDatasetName &&
         r.perturbation === selectedPerturbation &&
         Math.abs(Number(r.severity) - severityFilter) < 0.001
     )
 
     const list = models.map((m) => {
-      const mRows = subset.filter((r) => r.model === m)
+      const mRows = subset.filter((r: any) => r.model === m)
       let clean_f1: number | null = null
       let perturbed_f1: number | null = null
       let rel_drop: number | null = null
 
       if (mRows.length > 0) {
         clean_f1 = mRows[0].clean_f1
-        perturbed_f1 = mRows.reduce((acc, r) => acc + (r.perturbed_f1 ?? 0), 0) / mRows.length
-        rel_drop = mRows.reduce((acc, r) => acc + (r.rel_drop ?? 0), 0) / mRows.length
+        perturbed_f1 = mRows.reduce((acc: number, r: any) => acc + (r.perturbed_f1 ?? 0), 0) / mRows.length
+        rel_drop = mRows.reduce((acc: number, r: any) => acc + (r.rel_drop ?? 0), 0) / mRows.length
       }
 
       return {
         model: m,
+        color: getModelColor(m),
         clean_f1,
         perturbed_f1,
         rel_drop,
-        color: getModelColor(m),
       }
     })
 
@@ -155,7 +216,7 @@ export default function RobustnessPage() {
       ...item,
       rank: item.perturbed_f1 !== null ? idx + 1 : 'N/A',
     }))
-  }, [records, selectedDataset, selectedPerturbation, severityFilter, models, isApplicable])
+  }, [activeRecords, selectedDataset, selectedPerturbation, severityFilter, models, isApplicable, isUserDataset, hasUserRecords, currentUserId])
 
   if (loading) {
     return (
@@ -222,19 +283,30 @@ export default function RobustnessPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-center">
           <div>
             <label className="text-xs font-semibold text-muted-foreground block mb-1">
-              Knowledge Base Dataset
+              Dataset
             </label>
             <select
               value={selectedDataset}
               onChange={(e) => setSelectedDataset(e.target.value)}
-              aria-label="Knowledge Base Dataset"
+              aria-label="Dataset"
               className="w-full px-3 py-1.5 rounded-lg border border-border bg-background text-xs font-mono text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
             >
-              {datasets.map((d) => (
-                <option key={d} value={d}>
-                  {d} {d === 'mushroom' || d === 'car-evaluation' ? '(categorical)' : ''}
-                </option>
-              ))}
+              <optgroup label="Knowledge Base Datasets">
+                {datasets.map((d) => (
+                  <option key={d} value={d}>
+                    {d} {d === 'mushroom' || d === 'car-evaluation' ? '(categorical)' : ''}
+                  </option>
+                ))}
+              </optgroup>
+              {userDatasets.length > 0 && (
+                <optgroup label="My datasets">
+                  {userDatasets.map((ud) => (
+                    <option key={ud.id} value={`user:${ud.id}`}>
+                      {ud.name || ud.id} (uploaded)
+                    </option>
+                  ))}
+                </optgroup>
+              )}
             </select>
           </div>
 
@@ -291,6 +363,62 @@ export default function RobustnessPage() {
         </div>
       </div>
 
+      {/* User Dataset Runner Card */}
+      {isUserDataset && !hasUserRecords && (
+        <div className="p-6 rounded-2xl border border-primary/30 bg-primary/5 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+            <div>
+              <div className="flex items-center gap-2">
+                <h3 className="text-sm font-bold text-foreground">
+                  Robustness Stress-Test: {currentUserDataset?.name || currentUserId}
+                </h3>
+                <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20">
+                  uploaded, 1 seed, not part of the study
+                </span>
+              </div>
+              <p className="text-xs text-muted-foreground mt-1">
+                Evaluate all 6 estimator architectures across 4 standardized corruptions on the 20% validation split (seed 42). Test split is sealed and never read.
+              </p>
+            </div>
+          </div>
+
+          {!runningTest ? (
+            <button
+              onClick={handleRunUserRobustness}
+              className="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-bold flex items-center gap-2 hover:bg-primary/90 transition-colors shadow-sm"
+            >
+              <Play size={14} />
+              Run robustness test on this dataset
+            </button>
+          ) : (
+            <div className="space-y-2 p-4 rounded-xl border border-primary/20 bg-background/50">
+              <div className="flex items-center justify-between text-xs font-medium text-foreground">
+                <span className="flex items-center gap-2">
+                  <Loader2 size={14} className="animate-spin text-primary" />
+                  Running 6 models × 4 perturbations (1 seed, validation split)...
+                </span>
+                <span className="font-mono text-muted-foreground">ETA ~{runEta}s ({runProgress}%)</span>
+              </div>
+              <div className="w-full bg-border h-2 rounded-full overflow-hidden">
+                <div
+                  className="bg-primary h-full transition-all duration-300 rounded-full"
+                  style={{ width: `${runProgress}%` }}
+                />
+              </div>
+              <div className="flex justify-end pt-1">
+                <button
+                  onClick={handleCancelRun}
+                  className="px-2.5 py-1 text-[11px] font-medium rounded border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-colors flex items-center gap-1"
+                >
+                  <X size={12} />
+                  Cancel
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
       {/* Categorical-only Guard Message */}
       {!isApplicable && (
         <div className="p-4 rounded-xl border border-amber-500/30 bg-amber-500/10 text-xs text-amber-600 dark:text-amber-400 space-y-1">
@@ -307,7 +435,7 @@ export default function RobustnessPage() {
       )}
 
       {/* KPI Cards */}
-      {isApplicable && (
+      {isApplicable && hasUserRecords && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <StatCard
             label={`Most Resilient (${(severityFilter * 100).toFixed(0)}% Sev)`}
@@ -323,8 +451,8 @@ export default function RobustnessPage() {
           />
           <StatCard
             label="Total Evaluation Runs"
-            value="3,120"
-            helperText="6 models × 104 conditions × 5 seeds"
+            value={isUserDataset ? "24" : "3,120"}
+            helperText={isUserDataset ? "6 models × 4 corruptions × 1 seed" : "6 models × 104 conditions × 5 seeds"}
           />
           <StatCard
             label="Controlled Perturbations"
@@ -335,9 +463,16 @@ export default function RobustnessPage() {
       )}
 
       {/* Degradation Chart */}
-      {isApplicable && (
+      {isApplicable && hasUserRecords && (
         <ChartCard
-          title={`Degradation Profile: ${selectedDataset} · ${selectedPerturbation}`}
+          title={`Degradation Profile: ${isUserDataset ? (currentUserDataset?.name || currentUserId) : selectedDataset} · ${selectedPerturbation}`}
+          actions={
+            isUserDataset ? (
+              <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20">
+                uploaded, 1 seed, not part of the study
+              </span>
+            ) : undefined
+          }
           subtitle={
             metricMode === 'f1'
               ? 'Macro-F1 progression across clean baseline (0%) to extreme severity'
@@ -395,12 +530,17 @@ export default function RobustnessPage() {
       )}
 
       {/* Snapshot at Severity Table */}
-      {isApplicable && (
+      {isApplicable && hasUserRecords && (
         <div className="space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
               <span>Model Hierarchy at {(severityFilter * 100).toFixed(0)}% Severity</span>
-              <TooltipInfo definition="Empirically computed metrics across all 5 seeds at the active slider severity level." />
+              {isUserDataset && (
+                <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20">
+                  uploaded, 1 seed, not part of the study
+                </span>
+              )}
+              <TooltipInfo definition="Empirically computed metrics across all seeds at the active slider severity level." />
             </h3>
           </div>
 

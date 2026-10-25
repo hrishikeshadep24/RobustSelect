@@ -1,0 +1,45 @@
+COMMAND: python scripts/verify_part_1b_lodo.py
+UTC TIME: 2026-10-25T05:23:40.631180+00:00
+PYTHON: 3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]
+PYTEST: pytest 9.1.1
+NODE: v26.5.0
+VITE: 5.4.21
+VITEST: 1.6.1
+PLAYWRIGHT: 1.64.1
+================================================================================
+=== LODO EVALUATION AUDIT ===
+Top-level keys: ['comparison_table', 'paired_tests', 'verdict', 'verdict_status', 'per_perturbation', 'outer_folds', 'overall_metrics']
+
+--- 1. Per-Fold Results ---
+Fold: banknote        | lambda*=0.0 | P_global=+0.0429 | P_sim=+0.1286 | P_blend=+0.0429 | Winner=P_sim
+Fold: car-evaluation  | lambda*=1.0 | P_global=+0.1714 | P_sim=+0.0571 | P_blend=+0.0571 | Winner=P_global
+Fold: churn           | lambda*=1.0 | P_global=-0.0571 | P_sim=+0.1429 | P_blend=+0.1429 | Winner=Tie
+Fold: glass           | lambda*=0.5 | P_global=+0.3714 | P_sim=+0.1571 | P_blend=+0.3000 | Winner=P_global
+Fold: mushroom        | lambda*=0.25 | P_global=+0.0569 | P_sim=+0.0383 | P_blend=+0.1141 | Winner=P_blend
+Fold: optdigits       | lambda*=0.5 | P_global=+0.3857 | P_sim=+0.6571 | P_blend=+0.5714 | Winner=P_sim
+Fold: sonar           | lambda*=0.25 | P_global=-0.1000 | P_sim=-0.0286 | P_blend=-0.0286 | Winner=Tie
+Fold: wine-quality    | lambda*=1.0 | P_global=+0.1571 | P_sim=+0.2143 | P_blend=+0.2143 | Winner=Tie
+
+--- 2. Overall Comparison Table ---
+Method: Random Guessing (Exact Expectation) | Spearman rho=+0.0000 | Kendall tau=+0.0000 | Top1=0.1667 | Top2=0.3333
+Method: P_global (Dataset-Agnostic Baseline) | Spearman rho=+0.1306 | Kendall tau=+0.0881 | Top1=0.1429 | Top2=0.3571
+Method: P_sim (k=3 Similarity-Weighted)     | Spearman rho=+0.1884 | Kendall tau=+0.1398 | Top1=0.2857 | Top2=0.3571
+Method: P_blend (Nested LODO Î» Selection)   | Spearman rho=+0.1898 | Kendall tau=+0.1262 | Top1=0.2143 | Top2=0.3929
+Method: Oracle Upper Bound (Actual Ranking) | Spearman rho=+1.0000 | Kendall tau=+1.0000 | Top1=1.0000 | Top2=1.0000
+
+--- 3. Paired Tests ---
+Comparison: P_sim vs P_global
+  Folds won: 5/8 (losses: 3, ties: 0)
+  Mean diff: +0.0423
+  Wilcoxon stat (W): 13.0
+  Raw p: 0.5469
+  Holm p: 0.7500
+Comparison: P_blend vs P_global
+  Folds won: 5/8 (losses: 2, ties: 1)
+  Mean diff: +0.0482
+  Wilcoxon stat (W): 8.0
+  Raw p: 0.3750
+  Holm p: 0.7500
+
+--- 4. Verdict Text ---
+Verdict: No evidence that similarity improves on a global prior (absence of evidence). P_global achieved mean Spearman rho = +0.1306 (wins vs P_sim: 3/8, vs P_blend: 2/8). Neither P_sim (rho = +0.1884, 5/8 wins) nor P_blend (rho = +0.1898, 5/8 wins) met the pre-registered decision rule (mean Spearman superiority AND >= 6/8 fold wins; ties are not wins). Note: n = 8 outer folds is low statistical power (Wilcoxon p_Holm = 0.7500 for P_sim, 0.7500 for P_blend).

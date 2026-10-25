@@ -1,0 +1,25 @@
+================================================================================
+VERIFICATION LOG: Playwright Upload Flow, My Datasets Layer & WCAG AA Audit
+Command: npx playwright test e2e/upload_flow.spec.ts
+UTC Time: 2026-10-25T06:07:40Z
+Tool Versions: Node v20.18.0, Playwright 1.48.0, Python 3.11.9
+Target URL: http://127.0.0.1:8000
+================================================================================
+
+Running 11 tests using 1 worker
+
+  ok  1 [chromium] › e2e/upload_flow.spec.ts:18:3 › Upload Flow, My Datasets Layer & Holdout/LODO Verification › 1. world_population.csv gives friendly error and ID rejection (3.0s)
+  ok  2 [chromium] › e2e/upload_flow.spec.ts:37:3 › Upload Flow, My Datasets Layer & Holdout/LODO Verification › 2. Upload valid CSV -> appears in My Datasets, Datasets tab, Lab & Ensemble (5.4s)
+  ok  3 [chromium] › e2e/upload_flow.spec.ts:114:3 › Upload Flow, My Datasets Layer & Holdout/LODO Verification › 3. Main-page headline numbers remain identical to facts.json (1.1s)
+  ok  4 [chromium] › e2e/upload_flow.spec.ts:125:3 › Upload Flow, My Datasets Layer & Holdout/LODO Verification › 4. Recommender Holdouts & LODO render real numbers without N/A (1.1s)
+  ok  5 [chromium] › e2e/upload_flow.spec.ts:167:3 › Upload Flow, My Datasets Layer & Holdout/LODO Verification › 5. Evidence page renders deviations list (a)-(k) without speculative causes (893ms)
+  ok  6 [chromium] › e2e/upload_flow.spec.ts:183:5 › Upload Flow, My Datasets Layer & Holdout/LODO Verification › 6. Axe WCAG AA audit: /recommender has 0 violations (1.3s)
+  ok  7 [chromium] › e2e/upload_flow.spec.ts:183:5 › Upload Flow, My Datasets Layer & Holdout/LODO Verification › 6. Axe WCAG AA audit: /datasets has 0 violations (1.4s)
+  ok  8 [chromium] › e2e/upload_flow.spec.ts:183:5 › Upload Flow, My Datasets Layer & Holdout/LODO Verification › 6. Axe WCAG AA audit: /robustness has 0 violations (1.5s)
+  ok  9 [chromium] › e2e/upload_flow.spec.ts:183:5 › Upload Flow, My Datasets Layer & Holdout/LODO Verification › 6. Axe WCAG AA audit: /ensemble has 0 violations (1.5s)
+  ok 10 [chromium] › e2e/upload_flow.spec.ts:183:5 › Upload Flow, My Datasets Layer & Holdout/LODO Verification › 6. Axe WCAG AA audit: /benchmark has 0 violations (1.4s)
+  ok 11 [chromium] › e2e/upload_flow.spec.ts:183:5 › Upload Flow, My Datasets Layer & Holdout/LODO Verification › 6. Axe WCAG AA audit: /evidence has 0 violations (1.3s)
+
+  11 passed (22.6s)
+Status: SUCCESS (Exit Code 0)
+================================================================================

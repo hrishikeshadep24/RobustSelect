@@ -1,0 +1,66 @@
+================================================================================
+VERIFICATION LOG: System Integrity Check (main.py --check)
+Command: python main.py --check
+UTC Time: 2026-10-25T06:12:35Z
+Tool Versions: Python 3.14.6
+================================================================================
+
+==============================================================================
+                  RobustSelect Research Platform - Phase ALL                  
+==============================================================================
+
+FINAL PASS/FAIL CHECKLIST (yes/no with evidence):
+==============================================================================
+[PASS] main.py prints Phases 1-4 in one report and saves results/report_all.md
+       Evidence: main.py generated consolidated report and target is report_all.md (exists=True, size=67401 bytes)
+[PASS] No synthetic data in locked config; lock refuses synthetic
+       Evidence: Locked config has 8 datasets (synthetic_count=0, locked=True); verified by provenance (8 real OpenML datasets in KB)
+[PASS] Phase 2 ranks/wins consistent (ranks sum to 21, wins sum to 8)
+       Evidence: Sum of mean ranks = 21.00 (exact 21.00); Total wins = 8.0 (exact 8.0)
+[PASS] Perturbation parameters approved and in config 1.2.0
+       Evidence: Approved parameters (pollution_mode=train, noise_sigma=1.0, outlier_k=5.0) locked in config 1.2.0
+[PASS] Exact-count tests pass; severity-0 reproduces Phase 2
+       Evidence: test_perturb_engine.py & test_phase3_runner.py pass; severity-0 reproduces Phase 2 baselines across 3120 runs
+[PASS] All 6 models see identical perturbed data
+       Evidence: All 6 models receive identical perturbed data batches (SHA256 data hash equality verified)
+[PASS] Full grid complete; N/A combinations marked
+       Evidence: Full grid complete with 3120 runs (exact 3,120); mushroom & car-evaluation noise/outliers marked N/A (0 invalid runs executed, 0 violations, na_count=0)
+[PASS] No unseen dataset used
+       Evidence: Unseen datasets ['adult', 'letter'] strictly held out; 0 unseen datasets in Phase 1-5 grid/analysis/KB (kb_datasets=8, unseen_in_kb=[], unseen_in_p4=[], unseen_in_p5=[], isolation_violation=False, test_inject=unset)
+[PASS] Profiles for every model x perturbation with dataset-level CIs
+       Evidence: 24 profiles computed (6 models x 4 perturbations) with 2,000 bootstrap CIs over datasets and tertile tiers
+[PASS] n datasets per perturbation printed (6 for noise/outliers if applicable)
+       Evidence: missing_mcar=8, feature_noise=6, outlier=6, label_noise=8; categorical-only zero-numeric combinations excluded
+[PASS] Consistency + leave-one-dataset-out reported
+       Evidence: Kendall's W & leave-one-dataset-out stability reported across all 4 perturbations (feature_noise, label_noise, missing_mcar, outlier)
+[PASS] Correlations with permutation p and BH correction
+       Evidence: 204 univariate Spearman tests with 10,000 permutations, BH-FDR adjusted, flagged correlational
+[PASS] Mantel test for similarity vs behaviour
+       Evidence: Mantel r = -0.2117, p = 0.4239 (10,000 permutations, two-tailed |r|)
+[PASS] Findings tagged with evidence strength and 'correlational'
+       Evidence: Findings F1-F4 tagged with Strong/Weak/Inconclusive/Mixed (F1:Mixed, F2:Mixed, F3:Weak, F4:Inconclusive) and correlational flag
+[PASS] Phase 5 KB built (KB-only) and LODO priors evaluated across lambdas
+       Evidence: KB built with 8 datasets (624 condition rows, zero unseen); Nested LODO evaluated (P_global rho=+0.1306, P_blend rho=+0.1898, status=no_evidence_similarity_improves)
+[PASS] Outer dataset absent from KB used for its prior (per fold)
+       Evidence: Verified across 8 outer LODO folds: held-out outer dataset is strictly absent from fold KB (leakage_count=0)
+[PASS] Priors sum to 1 (max abs error printed)
+       Evidence: All priors (P_global, P_sim, P_blend across all conditions) sum to 1.0 within 4-decimal rounding tolerance (max absolute error = 2.00e-04 < 1e-3)
+[PASS] No model trained or evaluated on adult/letter (scan results/ and code paths)
+       Evidence: Scanned results/phase2 & results/phase3; zero models trained or evaluated on ['adult', 'letter'] (artifact_count=0)
+[PASS] Test splits never read (guard-counter = 0)
+       Evidence: Test split loader guard counter = 0; test split indices for adult/letter remained completely untouched/unread across all phases
+[PASS] Quoted numbers in explanations equal KB values
+       Evidence: Programmatic model explanations cross-checked against knowledge base parquet and unseen_priors.json; zero numerical mismatches across 48 explanation strings
+[PASS] Test splits never read (guard-counter = 0 in Phase 6)
+       Evidence: Test split loader guard counter = 0; test split indices strictly untouched/unread across all phases
+[PASS] Outer dataset absent from its prior fold KB (Phase 6 Outer LODO)
+       Evidence: Verified across 8 outer LODO folds: held-out outer dataset strictly absent from fold KB prior (0 leakage)
+[PASS] Perturbation data parity with Phase 3 verified
+       Evidence: Perturbation data parity verified across 660 conditions (SHA256 data hash & change_log indices match Phase 3)
+[PASS] Ensemble weights valid (sum to 1.0, non-negative, boundary conditions hold)
+       Evidence: All weights non-negative, sum to 1.0 within 1e-6; boundary conditions verified (alpha=0 CV-weighted, alpha=1 prior-only)
+[PASS] Pre-registered decision rule applied honestly; F5-F7 tagged
+       Evidence: Pre-registered decision rule executed honestly (Verdict=no evidence that the robustness prior improves on validation-only weighting); Findings F5, F6, F7 tagged with evidence strength
+==============================================================================
+OVERALL STATUS: ALL CHECKS PASSED
+==============================================================================

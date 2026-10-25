@@ -57,10 +57,22 @@ def get_phase7_status():
                 "summary": am_data.get("summary", ""),
             })
 
-    # Deviations markdown
+    # Deviations markdown and structured list
     deviations_md = ""
+    deviations_list = []
     if dev_file.exists():
         deviations_md = dev_file.read_text(encoding="utf-8")
+        import re
+        pattern = r"####\s*\(([a-z])\)\s*([^\n]+)\n([\s\S]*?)(?=(?:####\s*\([a-z]\)|---|\Z))"
+        for m in re.finditer(pattern, deviations_md):
+            letter = m.group(1).strip()
+            title = m.group(2).strip()
+            body = m.group(3).strip()
+            deviations_list.append({
+                "letter": letter,
+                "title": title,
+                "text": body,
+            })
 
     # Results check
     executed = results_file.exists()
@@ -80,6 +92,7 @@ def get_phase7_status():
         "plan_hash_computed": plan_hash_computed,
         "plan_hash_matches": (plan_hash_recorded == plan_hash_computed),
         "amendments": amendments,
+        "deviations": deviations_list,
         "deviations_markdown": deviations_md,
         "results": results_data,
         "methods_evaluated": plan_info.get("methods", {}).get("methods_evaluated", []),

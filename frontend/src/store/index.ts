@@ -40,6 +40,12 @@ interface AppStore {
   tourDone: boolean
   setTourDone: (done: boolean) => void
 
+  // User Datasets
+  userDatasets: any[]
+  setUserDatasets: (datasets: any[]) => void
+  removeUserDataset: (id: string) => void
+  addUserDataset: (ds: any) => void
+
   // Autosave indicator
   lastSaved: string | null
   setLastSaved: (ts: string) => void
@@ -48,6 +54,10 @@ interface AppStore {
 export const useAppStore = create<AppStore>()(
   persist(
     (set) => ({
+      userDatasets: [],
+      setUserDatasets: (datasets) => set({ userDatasets: datasets }),
+      removeUserDataset: (id) => set((s) => ({ userDatasets: s.userDatasets.filter((d) => d.id !== id) })),
+      addUserDataset: (ds) => set((s) => ({ userDatasets: [ds, ...s.userDatasets.filter((d) => d.id !== ds.id)] })),
       theme: 'dark',
       setTheme: (theme) => {
         set({ theme })

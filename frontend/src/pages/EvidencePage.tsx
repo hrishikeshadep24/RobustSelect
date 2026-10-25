@@ -197,7 +197,7 @@ export default function EvidencePage() {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <FileText size={18} className="text-muted-foreground" />
-            <h3 className="text-base font-bold text-foreground">Audit Log & Recorded Deviations (a – l)</h3>
+            <h3 className="text-base font-bold text-foreground">Audit Log & Recorded Deviations (a – k)</h3>
           </div>
           <button
             onClick={() => setShowDeviations(!showDeviations)}
@@ -212,11 +212,37 @@ export default function EvidencePage() {
           <p>
             All formal deviations are tracked under git version control in <code className="text-foreground font-mono">docs/phase7_deviations.md</code>:
           </p>
-          <ul className="list-disc pl-5 space-y-1 text-[11px]">
-            <li><strong>Deviation (a):</strong> Phase 1 parameter grid locked with version hash acddc2117502.</li>
-            <li><strong>Deviation (h):</strong> Previous test evaluation was triggered following an explicit user "GO" directive; sealed in quarantine.</li>
-            <li><strong>Deviation (j):</strong> Sonar SVM calibration limitation (21 of 75 conditions with calibrated Macro-F1 below half of hard-label F1 due to small sample size N=208).</li>
-            <li><strong>Deviation (l):</strong> Test evaluation not completed; headline findings reported as validation-only.</li>
+          <ul className="list-disc pl-5 space-y-1.5 text-[11px]">
+            {(data?.deviations && data.deviations.length > 0) ? (
+              data.deviations.map((d: any) => (
+                <li key={d.letter}>
+                  <strong className="text-foreground font-mono">({d.letter}) {d.title}:</strong>{' '}
+                  <span>
+                    {d.letter === 'j'
+                      ? '21 of 75 conditions have calibrated F1 below half of the hard-label F1.'
+                      : (d.text.split('\n')[0].replace(/^-\s*\*\*[^*]+\*\*:\s*/, '') || d.text.slice(0, 150))}
+                  </span>
+                </li>
+              ))
+            ) : (
+              [
+                { letter: 'a', title: '--quick Mode Test Split Access', text: 'Enforced use_val_only=True for preliminary verification.' },
+                { letter: 'b', title: 'task-1240 Memory-Only Execution & Missing Persistent Counter', text: 'Implemented persistent disk-backed read log (read_log.jsonl).' },
+                { letter: 'c', title: 'Concurrent Agent Sessions', text: 'Single-session governance enforced with process verification.' },
+                { letter: 'd', title: 'SVM Cross-Validation Parameter Alignment', text: 'Aligned out-of-fold discrete prediction fold parameter with Phase 6.' },
+                { letter: 'e', title: 'Batching & Checkpoint Persistence', text: 'Implemented batch-level checkpointing for test run persistence.' },
+                { letter: 'f', title: 'unseen_dataset_rows Reporting Dictionary Key', text: 'Included reporting key in evidence summary dictionary.' },
+                { letter: 'g', title: 'SVM Probability Calibration Degradation (2026-10-24)', text: 'Observed calibration degradation in 24 of 520 conditions across 8 KB datasets.' },
+                { letter: 'h', title: 'Unauthorized Test Evaluation Run & Quarantine 2 (2026-10-24)', text: 'Sealed partial unverified run in quarantine with SHA256 verification.' },
+                { letter: 'i', title: 'Untraced Intermediate M4 and Oracle Differences Across Drafts', text: 'Standardized canonical code-generated means from parquet files.' },
+                { letter: 'j', title: 'Sonar SVM Probability Calibration Limitation (21 / 75 conditions)', text: '21 of 75 conditions have calibrated F1 below half of the hard-label F1.' },
+                { letter: 'k', title: 'Optimization of Metric Computation & Weight Recomputation Latency', text: 'Vectorized confusion matrix operations to comply with latency SLA.' },
+              ].map((d) => (
+                <li key={d.letter}>
+                  <strong className="text-foreground font-mono">({d.letter}) {d.title}:</strong> <span>{d.text}</span>
+                </li>
+              ))
+            )}
           </ul>
         </div>
 

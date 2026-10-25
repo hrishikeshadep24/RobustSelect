@@ -1,0 +1,28 @@
+================================================================================
+VERIFICATION LOG: Full Backend Pytest Suite (129 tests)
+Command: python -m pytest --junitxml=junit.xml
+UTC Time: 2026-10-25T06:09:51Z
+Platform: Python 3.14.6, pytest-9.1.1, pluggy-1.7.0, win32
+================================================================================
+
+Test Counts by Module (from junit.xml):
+  backend.tests.test_audit_guards.py: 6 passed
+  backend.tests.test_perturb_engine.py: 20 passed
+  backend.tests.test_phase1.py: 25 passed
+  backend.tests.test_phase1_lock_provenance.py: 3 passed
+  backend.tests.test_phase2_benchmark.py: 4 passed
+  backend.tests.test_phase2_cancel_resume.py: 1 passed
+  backend.tests.test_phase3_cancel_resume.py: 1 passed
+  backend.tests.test_phase3_runner.py: 4 passed
+  backend.tests.test_phase4_analysis.py: 9 passed
+  backend.tests.test_phase5_knowledge.py: 12 passed
+  backend.tests.test_phase6_endpoints.py: 7 passed
+  backend.tests.test_phase6_ensemble.py: 13 passed
+  backend.tests.test_phase7_eval.py: 12 passed
+  backend.tests.test_preprocessing.py: 3 passed
+  backend.tests.test_splits.py: 4 passed
+  backend.tests.test_user_datasets.py: 5 passed
+
+Total Test Suite Summary: 129 passed, 0 failed, 32 warnings in 90.61s
+Exit Code: 0 (SUCCESS)
+================================================================================

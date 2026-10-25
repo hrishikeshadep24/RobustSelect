@@ -192,5 +192,43 @@ export const healthApi = {
   check: () => get('/health' as string),
 }
 
+// ── User Datasets (Session-Scoped & Isolated) ──────────────────────────────────
+export const userDatasetsApi = {
+  inspect: async (file: File) => {
+    const fd = new FormData()
+    fd.append('file', file)
+    const res = await fetch(`${BASE}/user_datasets/inspect`, {
+      method: 'POST',
+      body: fd,
+    })
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ detail: res.statusText }))
+      throw new Error(err.detail || `Inspect failed: ${res.status}`)
+    }
+    return res.json()
+  },
+  upload: async (formData: FormData, signal?: AbortSignal) => {
+    const res = await fetch(`${BASE}/user_datasets/upload`, {
+      method: 'POST',
+      body: formData,
+      signal,
+    })
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ detail: res.statusText }))
+      throw new Error(err.detail || `Upload failed: ${res.status}`)
+    }
+    return res.json()
+  },
+  list: () => get<{ count: number; datasets: any[] }>('/user_datasets/'),
+  delete: (id: string) => fetch(`${BASE}/user_datasets/${id}`, { method: 'DELETE' }).then(r => r.json()),
+  runRobustness: (id: string) => post<any>(`/user_datasets/${id}/robustness`),
+  computeWeights: (id: string, alpha: number) => {
+    const fd = new FormData()
+    fd.append('alpha', alpha.toString())
+    return fetch(`${BASE}/user_datasets/${id}/weights`, { method: 'POST', body: fd }).then(r => r.json())
+  },
+  whatIf: (id: string) => post<any>(`/user_datasets/${id}/what_if`),
+}
+
 
 

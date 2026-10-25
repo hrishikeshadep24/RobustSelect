@@ -8,7 +8,8 @@ import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip,
   Legend, ResponsiveContainer, Cell
 } from 'recharts'
-import { phase6Api } from '@/lib/api'
+import { phase6Api, userDatasetsApi } from '@/lib/api'
+import { useAppStore } from '@/store'
 import { computeClientWeights, type WeightFormula } from '@/lib/weights'
 import { MODEL_COLORS, MODEL_NAMES, getModelColor, formatScore } from '@/lib/constants'
 import { PageHeader } from '@/components/common/PageHeader'
@@ -94,11 +95,16 @@ export default function EnsemblePage() {
     init()
   }, [init])
 
+  const { userDatasets } = useAppStore()
+  const isUserDataset = selectedDataset.startsWith('user:')
+
   const handleDatasetChange = (newDsName: string) => {
     setSelectedDataset(newDsName)
-    const dsObj = datasets.find((d) => d.name === newDsName)
-    if (dsObj && !dsObj.applicable_perturbations.includes(selectedPerturbation)) {
-      setSelectedPerturbation(dsObj.applicable_perturbations[0] || 'missing_mcar')
+    if (!newDsName.startsWith('user:')) {
+      const dsObj = datasets.find((d) => d.name === newDsName)
+      if (dsObj && !dsObj.applicable_perturbations.includes(selectedPerturbation)) {
+        setSelectedPerturbation(dsObj.applicable_perturbations[0] || 'missing_mcar')
+      }
     }
   }
 
@@ -106,16 +112,22 @@ export default function EnsemblePage() {
   const fetchWeights = useCallback(async () => {
     try {
       setUpdatingWeights(true)
-      const res = await phase6Api.recomputeWeights({
-        dataset: selectedDataset,
-        perturbation: selectedPerturbation,
-        severity: selectedSeverity,
-        alpha: debouncedAlpha,
-        formula,
-        prior_source: priorSource,
-        prior_mode: priorMode,
-      })
-      setWeightsData(res)
+      if (selectedDataset.startsWith('user:')) {
+        const uid = selectedDataset.replace('user:', '')
+        const res = await userDatasetsApi.computeWeights(uid, debouncedAlpha)
+        setWeightsData(res)
+      } else {
+        const res = await phase6Api.recomputeWeights({
+          dataset: selectedDataset,
+          perturbation: selectedPerturbation,
+          severity: selectedSeverity,
+          alpha: debouncedAlpha,
+          formula,
+          prior_source: priorSource,
+          prior_mode: priorMode,
+        })
+        setWeightsData(res)
+      }
     } catch (err: any) {
       console.error('Failed to recompute weights:', err)
     } finally {
@@ -124,10 +136,10 @@ export default function EnsemblePage() {
   }, [selectedDataset, selectedPerturbation, selectedSeverity, debouncedAlpha, formula, priorSource, priorMode])
 
   useEffect(() => {
-    if (!loading && datasets.length > 0) {
+    if (!loading && (datasets.length > 0 || isUserDataset)) {
       fetchWeights()
     }
-  }, [fetchWeights, loading, datasets.length])
+  }, [fetchWeights, loading, datasets.length, isUserDataset])
 
   // Client-side instant preview during slider drag
   const currentModelWeights: ModelWeightItem[] = useMemo(() => {
@@ -300,20 +312,38 @@ export default function EnsemblePage() {
           <div className="p-6 rounded-2xl border border-border bg-card space-y-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <div>
-                <label className="text-xs font-semibold text-muted-foreground block mb-1">
-                  Dataset
-                </label>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="text-xs font-semibold text-muted-foreground">
+                    Dataset
+                  </label>
+                  {isUserDataset && (
+                    <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20">
+                      your data
+                    </span>
+                  )}
+                </div>
                 <select
                   value={selectedDataset}
                   onChange={(e) => handleDatasetChange(e.target.value)}
                   aria-label="Dataset"
                   className="w-full px-3 py-1.5 rounded-lg border border-border bg-background text-xs font-mono text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
                 >
-                  {datasets.map((d) => (
-                    <option key={d.name} value={d.name}>
-                      {d.display_name} ({d.n_samples} rows)
-                    </option>
-                  ))}
+                  <optgroup label="Knowledge Base Datasets">
+                    {datasets.map((d) => (
+                      <option key={d.name} value={d.name}>
+                        {d.display_name} ({d.n_samples} rows)
+                      </option>
+                    ))}
+                  </optgroup>
+                  {userDatasets.length > 0 && (
+                    <optgroup label="My datasets">
+                      {userDatasets.map((ud) => (
+                        <option key={ud.id} value={`user:${ud.id}`}>
+                          {ud.name || ud.id} (uploaded, {ud.metafeatures?.n_samples || ud.preview?.n_rows || 0} rows)
+                        </option>
+                      ))}
+                    </optgroup>
+                  )}
                 </select>
               </div>
 
@@ -325,13 +355,18 @@ export default function EnsemblePage() {
                   value={selectedPerturbation}
                   onChange={(e) => setSelectedPerturbation(e.target.value)}
                   aria-label="Perturbation"
-                  className="w-full px-3 py-1.5 rounded-lg border border-border bg-background text-xs font-mono text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                  disabled={isUserDataset}
+                  className="w-full px-3 py-1.5 rounded-lg border border-border bg-background text-xs font-mono text-foreground focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-50"
                 >
-                  {(activeDatasetObj?.applicable_perturbations || []).map((p) => (
-                    <option key={p} value={p}>
-                      {p.replace(/_/g, ' ')}
-                    </option>
-                  ))}
+                  {isUserDataset ? (
+                    <option value="global">P_global Prior</option>
+                  ) : (
+                    (activeDatasetObj?.applicable_perturbations || []).map((p) => (
+                      <option key={p} value={p}>
+                        {p.replace(/_/g, ' ')}
+                      </option>
+                    ))
+                  )}
                 </select>
               </div>
 
@@ -343,14 +378,21 @@ export default function EnsemblePage() {
                   value={selectedSeverity}
                   onChange={(e) => setSelectedSeverity(Number(e.target.value))}
                   aria-label="Severity Step"
-                  className="w-full px-3 py-1.5 rounded-lg border border-border bg-background text-xs font-mono text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                  disabled={isUserDataset}
+                  className="w-full px-3 py-1.5 rounded-lg border border-border bg-background text-xs font-mono text-foreground focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-50"
                 >
-                  <option value={0.0}>0% (Clean Baseline)</option>
-                  <option value={0.05}>5% Severity</option>
-                  <option value={0.10}>10% Severity</option>
-                  <option value={0.20}>20% Severity</option>
-                  {selectedPerturbation !== 'label_noise' && (
-                    <option value={0.30}>30% Severity</option>
+                  {isUserDataset ? (
+                    <option value={0.0}>Aggregate Prior</option>
+                  ) : (
+                    <>
+                      <option value={0.0}>0% (Clean Baseline)</option>
+                      <option value={0.05}>5% Severity</option>
+                      <option value={0.10}>10% Severity</option>
+                      <option value={0.20}>20% Severity</option>
+                      {selectedPerturbation !== 'label_noise' && (
+                        <option value={0.30}>30% Severity</option>
+                      )}
+                    </>
                   )}
                 </select>
               </div>
@@ -547,7 +589,7 @@ export default function EnsemblePage() {
           <div className="p-4 rounded-xl border border-blue-500/30 bg-blue-500/10 text-xs text-blue-300 space-y-1">
             <div className="font-bold uppercase tracking-wider font-mono">Methodology Disclosure (Alpha Grid Selection)</div>
             <p className="leading-relaxed opacity-90">
-              The pre-registered Phase 7 plan chose α* = 0.25 based on the primary 660-row validation table (where α = 0.25 scored highest among candidate values in the grid). When evaluating exclusively on the 520 perturbed rows, α = 0.0 scores marginally higher (+0.0002). Both comparisons are statistically indistinguishable from CV-weighted baseline.
+              The pre-registered Phase 7 plan chose α* = 0.25 based on the primary 660-row validation table (where α = 0.25 scored highest among candidate values in the grid). When evaluating exclusively on the 520 perturbed rows, α = 0.0 scores marginally higher (+0.0002). Differences are 0.0002 (660-row: alpha 0.25 higher; 520-row: alpha 0 higher) and were not formally tested.
             </p>
           </div>
 

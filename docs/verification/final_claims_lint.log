@@ -1,0 +1,18 @@
+================================================================================
+VERIFICATION LOG: Claims Linter Audit
+Command: python scripts/claims_lint.py
+UTC Time: 2026-10-25T06:12:18Z
+Tool Versions: Python 3.14.6
+Target: 44 files (.md documentation and frontend/src components/pages)
+Banned Patterns Checked:
+  - "due to small sample size"
+  - "statistically indistinguishable" (without test citation)
+  - "W = 5.0, Holm 0.328" (inside Phase 5 Recommender tab)
+  - Unqualified claims and uncalibrated performance claims
+================================================================================
+
+Scanning 44 files for banned claim patterns...
+
+[PASS] Zero banned claim violations found across all target files!
+Exit Code: 0 (SUCCESS)
+================================================================================
