@@ -18,7 +18,7 @@ test.describe('Upload Flow, My Datasets Layer & Holdout/LODO Verification', () =
   test('1. world_population.csv gives friendly error and target column suggestions', async ({ page }) => {
     await page.goto('/recommender', { waitUntil: 'networkidle' });
 
-    const csvPath = path.resolve(__dirname, '../../scratch/world_population.csv');
+    const csvPath = path.resolve(__dirname, '../../data/samples/world_population.csv');
     const fileChooserPromise = page.waitForEvent('filechooser');
     await page.locator('input[type="file"]').click();
     const fileChooser = await fileChooserPromise;
@@ -48,14 +48,20 @@ test.describe('Upload Flow, My Datasets Layer & Holdout/LODO Verification', () =
 
   // Test 2: Upload valid CSV -> appears in My Datasets, Datasets tab, Lab & Ensemble, disappears after delete
   test('2. Upload valid CSV -> appears in My Datasets, Datasets tab, Lab, and disappears after delete', async ({ page }) => {
-    // Start with clean state
+    // Start with clean state on disk and in browser
+    const uploadsDir = path.resolve(__dirname, '../../results/user_uploads');
+    if (fs.existsSync(uploadsDir)) {
+      fs.rmSync(uploadsDir, { recursive: true, force: true });
+    }
+    fs.mkdirSync(uploadsDir, { recursive: true });
+
     await page.goto('/', { waitUntil: 'networkidle' });
     await page.evaluate(() => localStorage.clear());
 
     await page.goto('/recommender', { waitUntil: 'networkidle' });
 
-    // Upload scratch/valid_sample.csv (120 rows)
-    const validCsvPath = path.resolve(__dirname, '../../scratch/valid_sample.csv');
+    // Upload data/samples/valid_sample.csv (120 rows)
+    const validCsvPath = path.resolve(__dirname, '../../data/samples/valid_sample.csv');
     const fileChooserPromise = page.waitForEvent('filechooser');
     await page.locator('input[type="file"]').click();
     const fileChooser = await fileChooserPromise;

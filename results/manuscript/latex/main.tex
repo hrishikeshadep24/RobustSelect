@@ -1,0 +1,66 @@
+\documentclass[10pt,twocolumn]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{microtype}
+\usepackage{authblk}
+\usepackage{xcolor}
+\usepackage{textcomp}
+\usepackage{cite}
+\usepackage[margin=0.75in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue!70!black,citecolor=blue!70!black,urlcolor=blue!70!black]{hyperref}
+
+% Shorthand command macros
+\newcommand{\AutoML}{AutoML}
+\newcommand{\DCAI}{Data-Centric AI}
+\newcommand{\DES}{DES}
+\newcommand{\KNORAE}{KNORA-E}
+\newcommand{\KNORAU}{KNORA-U}
+\newcommand{\CV}{CV}
+\newcommand{\FDR}{FDR}
+\newcommand{\FWER}{FWER}
+\newcommand{\DOIs}{DOIs}
+\newcommand{\MacroF}{Macro-F1}
+
+\title{\textbf{\Large RobustSelect: Evaluating Historical Robustness Priors and In-Situ Ensembling Under Tabular Data Quality Variations}}
+
+\author[1]{\textbf{Hrishikesh Sanjay Adep}}
+\author[1]{\textbf{Abhishek Eknath Jadhav}}
+\author[1]{\textbf{Adhiraj Rajesh Patil}}
+\author[1]{\textbf{Abhay Raju Gunjal}}
+\author[1]{\textbf{Prof.~Nilam Honmane}\thanks{Faculty Mentor and Corresponding Guide.}}
+
+\affil[1]{Department of Computer Engineering, Vishwakarma Institute of Technology (VIT), Pune, Maharashtra, India}
+
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Automated machine learning (\AutoML{}) and dynamic algorithm selection frameworks conventionally operate under the assumption that validation data reflects deployment distributions. In production environments, however, tabular datasets routinely suffer from unobserved, systemic data quality degradation---including sensor noise, missing values, extreme recording outliers, and symmetric label misclassifications. Under such conditions, standard selection heuristics fitted on clean or non-representative validation distributions fail to select models that preserve predictive stability. This paper presents \textbf{RobustSelect}, an empirical framework designed to evaluate algorithm selection and soft-voting ensembling under controlled tabular data quality variations. Unlike conventional dynamic selection methods that require access to an uncorrupted validation partition, RobustSelect evaluates models strictly \emph{in-situ} on corrupted training partitions using 3-fold cross-validation and a temperature-scaled softmax transformation ($\tau = 0.25$), blended convexly with an offline historical robustness prior ($\alpha^* = 0.25$). Across 950 online testing conditions spanning four corruption modalities and four severity tiers on ten OpenML benchmark datasets, benchmark execution was governed by a hardware-enforced cryptographic quarantine protocol (capping physical test reads at 50 for Phase~7 and 40 for Amendment~4). 
+
+Our empirical results demonstrate that in-situ soft-voting ensembling (M3: Macro-F1 $0.8100$; M5: $0.8098$) achieves predictive parity with Caruana forward greedy selection ($0.8099$, Wilcoxon $p = 1.0000$) and outperforms Dynamic Ensemble Selection baselines (\KNORAE{}: $0.8083$; \KNORAU{}: $0.8051$), despite external baselines having privileged access to clean validation data. Under Dem\v{s}ar non-parametric testing across the eight knowledge-base datasets, pairwise comparisons reveal no statistically detectable difference between M5 and M3 ($p = 1.0000$, rank-biserial $r_{rb} = 0.0000$), demonstrating that offline robustness priors provide zero empirical benefit over in-situ cross-validation alone. Furthermore, the performance difference between M5 and static equal-weight voting M2 ($0.8098$ vs. $0.7966$, raw $p = 0.0078$) is not statistically significant after step-down Holm-Bonferroni correction ($p_{\text{adj}} = 0.0547 > 0.05$). On unseen transfer datasets ($N=2$), RobustSelect provides descriptive evidence of stability (\texttt{adult}: $0.7864$; \texttt{letter}: $0.9367$, descriptive mean $0.8616$). Finally, across 204 Benjamini-Hochberg \FDR{}-corrected tests, 203 showed no detectable correlation ($p_{\text{adj}} > 0.80$) between standard dataset meta-features and model degradation rates. These findings establish that in-situ soft-voting ensembling confers robust resilience against tabular corruptions, while highlighting critical empirical boundaries regarding historical prior transfer and meta-feature utility.
+\end{abstract}
+
+\paragraph{Keywords:} Automated Machine Learning (\AutoML{}), Algorithm Selection, Data-Centric AI, Robustness Benchmarking, Dynamic Ensemble Selection, Tabular Classification, In-Situ Cross-Validation.
+
+\input{sections/01_introduction.tex}
+\input{sections/02_related_work.tex}
+\input{sections/03_problem_formulation.tex}
+\input{sections/04_methodology.tex}
+\input{sections/05_experimental_setup.tex}
+\input{sections/06_results.tex}
+\input{sections/07_discussion.tex}
+\input{sections/08_threats_to_validity.tex}
+\input{sections/09_conclusion.tex}
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

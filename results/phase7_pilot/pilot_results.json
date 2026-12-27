@@ -1,0 +1,174 @@
+{
+  "status": "completed",
+  "title": "Phase 7 Pilot \u2014 Validation-Only; Not Final Evaluation",
+  "mode": "validation_only",
+  "plan_hash": "2fa074f41d84c5d76455183163a3341e5cad79e8bfbc47de1666255f63554700",
+  "n_conditions_completed": 56,
+  "test_reads_consumed": 0,
+  "wall_time_sec": 5286.61,
+  "dataset_summaries": [
+    {
+      "dataset": "wine-quality",
+      "category": "knowledge_base",
+      "n_conditions": 16,
+      "m1_best_single": 0.3036,
+      "m2_equal_weight": 0.2955,
+      "m3_cv_weighted": 0.3007,
+      "m4_hist_selection": 0.3044,
+      "m5_adaptive": 0.3019,
+      "ref_oracle": 0.321,
+      "ref_prior_only": 0.3018
+    },
+    {
+      "dataset": "churn",
+      "category": "knowledge_base",
+      "n_conditions": 16,
+      "m1_best_single": 0.8674,
+      "m2_equal_weight": 0.8229,
+      "m3_cv_weighted": 0.87,
+      "m4_hist_selection": 0.873,
+      "m5_adaptive": 0.8678,
+      "ref_oracle": 0.8758,
+      "ref_prior_only": 0.8529
+    },
+    {
+      "dataset": "car-evaluation",
+      "category": "knowledge_base",
+      "n_conditions": 8,
+      "m1_best_single": 0.8164,
+      "m2_equal_weight": 0.9226,
+      "m3_cv_weighted": 0.9318,
+      "m4_hist_selection": 0.8293,
+      "m5_adaptive": 0.9316,
+      "ref_oracle": 0.9407,
+      "ref_prior_only": 0.9257
+    },
+    {
+      "dataset": "letter",
+      "category": "unseen",
+      "n_conditions": 8,
+      "m1_best_single": 0.9318,
+      "m2_equal_weight": 0.9292,
+      "m3_cv_weighted": 0.9405,
+      "m4_hist_selection": 0.9274,
+      "m5_adaptive": 0.9406,
+      "ref_oracle": 0.9342,
+      "ref_prior_only": 0.9377
+    },
+    {
+      "dataset": "adult",
+      "category": "unseen",
+      "n_conditions": 8,
+      "m1_best_single": 0.7962,
+      "m2_equal_weight": 0.7881,
+      "m3_cv_weighted": 0.7927,
+      "m4_hist_selection": 0.7969,
+      "m5_adaptive": 0.7927,
+      "ref_oracle": 0.7969,
+      "ref_prior_only": 0.7885
+    }
+  ],
+  "perturbation_summaries": [
+    {
+      "perturbation": "missing_mcar",
+      "n_conditions": 16,
+      "m1_best_single": 0.748,
+      "m2_equal_weight": 0.7284,
+      "m3_cv_weighted": 0.7453,
+      "m4_hist_selection": 0.7224,
+      "m5_adaptive": 0.7451,
+      "ref_oracle": 0.76,
+      "ref_prior_only": 0.7367
+    },
+    {
+      "perturbation": "feature_noise",
+      "n_conditions": 12,
+      "m1_best_single": 0.6765,
+      "m2_equal_weight": 0.6653,
+      "m3_cv_weighted": 0.6823,
+      "m4_hist_selection": 0.6868,
+      "m5_adaptive": 0.6824,
+      "ref_oracle": 0.6912,
+      "ref_prior_only": 0.6761
+    },
+    {
+      "perturbation": "outlier",
+      "n_conditions": 12,
+      "m1_best_single": 0.6788,
+      "m2_equal_weight": 0.6488,
+      "m3_cv_weighted": 0.6824,
+      "m4_hist_selection": 0.6786,
+      "m5_adaptive": 0.6811,
+      "ref_oracle": 0.6812,
+      "ref_prior_only": 0.6701
+    },
+    {
+      "perturbation": "label_noise",
+      "n_conditions": 16,
+      "m1_best_single": 0.6788,
+      "m2_equal_weight": 0.7244,
+      "m3_cv_weighted": 0.7344,
+      "m4_hist_selection": 0.7078,
+      "m5_adaptive": 0.7344,
+      "ref_oracle": 0.7434,
+      "ref_prior_only": 0.7343
+    }
+  ],
+  "severity_summaries": [
+    {
+      "severity": 0.05,
+      "n_conditions": 28,
+      "m1_best_single": 0.7238,
+      "m2_equal_weight": 0.7126,
+      "m3_cv_weighted": 0.7273,
+      "m4_hist_selection": 0.7163,
+      "m5_adaptive": 0.7273,
+      "ref_oracle": 0.7349,
+      "ref_prior_only": 0.7223
+    },
+    {
+      "severity": 0.2,
+      "n_conditions": 28,
+      "m1_best_single": 0.6724,
+      "m2_equal_weight": 0.6808,
+      "m3_cv_weighted": 0.7031,
+      "m4_hist_selection": 0.6862,
+      "m5_adaptive": 0.7024,
+      "ref_oracle": 0.7123,
+      "ref_prior_only": 0.6952
+    }
+  ],
+  "overall_kb": {
+    "m1_best_single": 0.6625,
+    "m2_equal_weight": 0.6803,
+    "m3_cv_weighted": 0.7008,
+    "m4_hist_selection": 0.6689,
+    "m5_adaptive": 0.7004,
+    "ref_oracle": 0.7125,
+    "ref_prior_only": 0.6935
+  },
+  "overall_unseen": {
+    "m1_best_single": 0.864,
+    "m2_equal_weight": 0.8587,
+    "m3_cv_weighted": 0.8666,
+    "m4_hist_selection": 0.8621,
+    "m5_adaptive": 0.8666,
+    "ref_oracle": 0.8656,
+    "ref_prior_only": 0.8631
+  },
+  "overall_all": {
+    "m1_best_single": 0.7431,
+    "m2_equal_weight": 0.7517,
+    "m3_cv_weighted": 0.7671,
+    "m4_hist_selection": 0.7462,
+    "m5_adaptive": 0.7669,
+    "ref_oracle": 0.7737,
+    "ref_prior_only": 0.7613
+  },
+  "limitations": [
+    "Evaluated strictly on validation partitions (Phase 2 & Phase 5 unseen splits).",
+    "Zero held-out test split reads performed; all 50 authorized test reads remain unspent.",
+    "Sub-grid demonstration (56 conditions); does not constitute completion of the full 950-condition research plan.",
+    "Descriptive validation demonstration only; does not claim out-of-sample test superiority."
+  ]
+}

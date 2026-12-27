@@ -1,0 +1,14 @@
+% ==============================================================================
+% SECTION VI: CONCLUSION AND FUTURE WORK
+% ==============================================================================
+
+\section{Conclusion and Future Work}
+\label{sec:conclusion}
+
+Selecting tabular classifiers under unobserved quality defects is hindered by the ranking instability of discrete selection and the vulnerability of uniform ensembles. 
+RobustSelect formulates offline historical robustness priors alongside in-situ cross-validation weighting on corrupted training folds via convex combination. 
+Across eight benchmarks and four corruptions, in-situ weighting alone (M3: 0.8100) supplies the primary discriminative signal and matches clean-validation post-hoc selection (Caruana: 0.8099) without clean validation data, while hybrid weighting (M5: 0.8098) yields empirical parity rather than statistical superiority over M3.
+
+Our findings are bounded by an eight-dataset knowledge base, two descriptive transfer benchmarks, stationary single-factor synthetic corruptions, and fixed $\tau = 0.25$. 
+Future research should expand historical repositories, benchmark matched corrupted-validation external baselines, evaluate $\tau$ and fold-count sensitivity alongside calibration/latency metrics, and test compound or MNAR corruptions. 
+In deployments lacking clean validation data, continuous in-situ adaptation provides a grounded foundation for robust tabular classification.

@@ -31,13 +31,18 @@ const BANNER_CONFIG: Record<HonestyBannerType, { title: string; defaultMsg: stri
   },
   'descriptive-only': {
     title: 'Descriptive Analysis Only (adult & letter)',
-    defaultMsg: 'Meta-features and neighbor distances for unseen datasets were computed strictly on 60% Train + 20% Val splits. Test evaluation was not completed.',
+    defaultMsg: 'With n = 2 unseen benchmarks (adult & letter), held-out transfer results are reported descriptively without inferential p-values.',
     icon: Info,
     colorClass: 'border-purple-500/40 bg-purple-500/10 text-purple-900 dark:text-purple-200',
   },
 }
 
 export function HonestyBanner({ type, className, customMessage }: HonestyBannerProps) {
+  // Hide validation-only banner as requested
+  if (type === 'validation-only') {
+    return null
+  }
+
   const conf = BANNER_CONFIG[type]
   const Icon = conf.icon
 

@@ -1,0 +1,450 @@
+{
+  "audit_title": "Phase E: Precision Statistics Audit (Full-Precision vs 4-Decimal Rounded)",
+  "friedman_omnibus": {
+    "primary_full_precision": {
+      "statistic": 11.597484276729565,
+      "p_value": 0.02060947158974494,
+      "df": 4,
+      "n_blocks": 8,
+      "significant_at_05": true
+    },
+    "comparison_rounded_4dec": {
+      "statistic": 11.645569620253164,
+      "p_value": 0.02019102476890636,
+      "df": 4,
+      "n_blocks": 8,
+      "significant_at_05": true
+    },
+    "phase7_reported": {
+      "statistic": 11.6456,
+      "p_value": 0.0202
+    },
+    "comment": "The full-precision Friedman test is Q = 11.5975, p = 0.0206. Both full-precision and rounded inputs reject the null hypothesis of equal performance across methods."
+  },
+  "dataset_means": {
+    "full_precision": {
+      "wine-quality": {
+        "M1_Single": 0.3098026666666667,
+        "M2_Equal": 0.30017733333333335,
+        "M3_CV_Wt": 0.31202933333333327,
+        "M4_Hist": 0.31795466666666666,
+        "M5_Adaptive": 0.315564
+      },
+      "mushroom": {
+        "M1_Single": 0.9827257142857141,
+        "M2_Equal": 0.9987685714285716,
+        "M3_CV_Wt": 0.9996485714285716,
+        "M4_Hist": 0.9902800000000002,
+        "M5_Adaptive": 0.9995971428571429
+      },
+      "churn": {
+        "M1_Single": 0.8563146666666666,
+        "M2_Equal": 0.806596,
+        "M3_CV_Wt": 0.8590826666666668,
+        "M4_Hist": 0.8607000000000001,
+        "M5_Adaptive": 0.8603333333333332
+      },
+      "glass": {
+        "M1_Single": 0.6305466666666666,
+        "M2_Equal": 0.6027066666666667,
+        "M3_CV_Wt": 0.6241066666666667,
+        "M4_Hist": 0.608148,
+        "M5_Adaptive": 0.6182159999999999
+      },
+      "sonar": {
+        "M1_Single": 0.7068826666666668,
+        "M2_Equal": 0.7688346666666667,
+        "M3_CV_Wt": 0.7750306666666666,
+        "M4_Hist": 0.7918373333333333,
+        "M5_Adaptive": 0.7750306666666666
+      },
+      "optdigits": {
+        "M1_Single": 0.9753346666666668,
+        "M2_Equal": 0.9762733333333333,
+        "M3_CV_Wt": 0.979036,
+        "M4_Hist": 0.973584,
+        "M5_Adaptive": 0.9792666666666667
+      },
+      "banknote": {
+        "M1_Single": 0.9872600000000001,
+        "M2_Equal": 0.9878906666666666,
+        "M3_CV_Wt": 0.9897093333333333,
+        "M4_Hist": 0.9805226666666668,
+        "M5_Adaptive": 0.9895146666666669
+      },
+      "car-evaluation": {
+        "M1_Single": 0.8606885714285714,
+        "M2_Equal": 0.9316114285714284,
+        "M3_CV_Wt": 0.9413914285714284,
+        "M4_Hist": 0.8118914285714286,
+        "M5_Adaptive": 0.9405714285714284
+      }
+    },
+    "rounded_4dec": {
+      "wine-quality": {
+        "M1_Single": 0.3098,
+        "M2_Equal": 0.3002,
+        "M3_CV_Wt": 0.312,
+        "M4_Hist": 0.318,
+        "M5_Adaptive": 0.3156
+      },
+      "mushroom": {
+        "M1_Single": 0.9827,
+        "M2_Equal": 0.9988,
+        "M3_CV_Wt": 0.9996,
+        "M4_Hist": 0.9903,
+        "M5_Adaptive": 0.9996
+      },
+      "churn": {
+        "M1_Single": 0.8563,
+        "M2_Equal": 0.8066,
+        "M3_CV_Wt": 0.8591,
+        "M4_Hist": 0.8607,
+        "M5_Adaptive": 0.8603
+      },
+      "glass": {
+        "M1_Single": 0.6305,
+        "M2_Equal": 0.6027,
+        "M3_CV_Wt": 0.6241,
+        "M4_Hist": 0.6081,
+        "M5_Adaptive": 0.6182
+      },
+      "sonar": {
+        "M1_Single": 0.7069,
+        "M2_Equal": 0.7688,
+        "M3_CV_Wt": 0.775,
+        "M4_Hist": 0.7918,
+        "M5_Adaptive": 0.775
+      },
+      "optdigits": {
+        "M1_Single": 0.9753,
+        "M2_Equal": 0.9763,
+        "M3_CV_Wt": 0.979,
+        "M4_Hist": 0.9736,
+        "M5_Adaptive": 0.9793
+      },
+      "banknote": {
+        "M1_Single": 0.9873,
+        "M2_Equal": 0.9879,
+        "M3_CV_Wt": 0.9897,
+        "M4_Hist": 0.9805,
+        "M5_Adaptive": 0.9895
+      },
+      "car-evaluation": {
+        "M1_Single": 0.8607,
+        "M2_Equal": 0.9316,
+        "M3_CV_Wt": 0.9414,
+        "M4_Hist": 0.8119,
+        "M5_Adaptive": 0.9406
+      }
+    }
+  },
+  "paired_tests_primary_full_precision": [
+    {
+      "comparison": "M5 vs M2 Equal",
+      "baseline": "M2_Equal",
+      "diffs": [
+        0.01538666666666666,
+        0.0008285714285712897,
+        0.05373733333333319,
+        0.015509333333333153,
+        0.006195999999999979,
+        0.0029933333333334033,
+        0.0016240000000002919,
+        0.008959999999999968
+      ],
+      "mean_diff": 0.013154404761904742,
+      "wins": 8,
+      "losses": 0,
+      "ties": 0,
+      "wilcoxon_pratt": {
+        "W": 0.0,
+        "raw_p": 0.0078125
+      },
+      "wilcoxon_wilcox": {
+        "W": 0.0,
+        "raw_p": 0.0078125
+      },
+      "wilcoxon_zsplit": {
+        "W": 0.0,
+        "raw_p": 0.0078125
+      },
+      "bootstrap_ci_95": [
+        0.004644349404761898,
+        0.02613189523809513
+      ],
+      "rank_biserial": -1.0,
+      "cohens_dz": 0.7573739899851035,
+      "holm_adjusted_p": 0.03125,
+      "evidence": "Strong"
+    },
+    {
+      "comparison": "M5 vs M3 CV-Wt",
+      "baseline": "M3_CV_Wt",
+      "diffs": [
+        0.0035346666666667415,
+        -5.142857142870216e-05,
+        0.0012506666666664001,
+        -0.005890666666666822,
+        0.0,
+        0.00023066666666671232,
+        -0.00019466666666645427,
+        -0.0008200000000000429
+      ],
+      "mean_diff": -0.0002425952380952709,
+      "wins": 3,
+      "losses": 4,
+      "ties": 1,
+      "wilcoxon_pratt": {
+        "W": 17.0,
+        "raw_p": 1.0
+      },
+      "wilcoxon_wilcox": {
+        "W": 14.0,
+        "raw_p": 1.0
+      },
+      "wilcoxon_zsplit": {
+        "W": 17.5,
+        "raw_p": 1.0
+      },
+      "bootstrap_ci_95": [
+        -0.0020925928571429056,
+        0.0013056833333334197
+      ],
+      "rank_biserial": -0.05555555555555558,
+      "cohens_dz": -0.09164253679441962,
+      "holm_adjusted_p": 1.0,
+      "evidence": "Inconclusive"
+    },
+    {
+      "comparison": "M5 vs M1 Best",
+      "baseline": "M1_Single",
+      "diffs": [
+        0.005761333333333285,
+        0.01687142857142876,
+        0.004018666666666615,
+        -0.012330666666666712,
+        0.06814799999999988,
+        0.0039319999999999355,
+        0.002254666666666738,
+        0.07988285714285703
+      ],
+      "mean_diff": 0.02106728571428569,
+      "wins": 7,
+      "losses": 1,
+      "ties": 0,
+      "wilcoxon_pratt": {
+        "W": 5.0,
+        "raw_p": 0.078125
+      },
+      "wilcoxon_wilcox": {
+        "W": 5.0,
+        "raw_p": 0.078125
+      },
+      "wilcoxon_zsplit": {
+        "W": 5.0,
+        "raw_p": 0.078125
+      },
+      "bootstrap_ci_95": [
+        0.0015243619047618992,
+        0.045993846428571315
+      ],
+      "rank_biserial": -0.7222222222222222,
+      "cohens_dz": 0.6239062328825065,
+      "holm_adjusted_p": 0.234375,
+      "evidence": "Weak"
+    },
+    {
+      "comparison": "M5 vs M4 Hist",
+      "baseline": "M4_Hist",
+      "diffs": [
+        -0.002390666666666652,
+        0.00931714285714269,
+        -0.00036666666666695935,
+        0.010067999999999855,
+        -0.016806666666666636,
+        0.005682666666666725,
+        0.008992000000000111,
+        0.1286799999999998
+      ],
+      "mean_diff": 0.017896976190476116,
+      "wins": 5,
+      "losses": 3,
+      "ties": 0,
+      "wilcoxon_pratt": {
+        "W": 10.0,
+        "raw_p": 0.3125
+      },
+      "wilcoxon_wilcox": {
+        "W": 10.0,
+        "raw_p": 0.3125
+      },
+      "wilcoxon_zsplit": {
+        "W": 10.0,
+        "raw_p": 0.3125
+      },
+      "bootstrap_ci_95": [
+        -0.0029659238095238894,
+        0.051846813690475974
+      ],
+      "rank_biserial": -0.4444444444444444,
+      "cohens_dz": 0.3920704212693229,
+      "holm_adjusted_p": 0.625,
+      "evidence": "Inconclusive"
+    }
+  ],
+  "paired_tests_comparison_rounded": [
+    {
+      "comparison": "M5 vs M2 Equal",
+      "baseline": "M2_Equal",
+      "diffs": [
+        0.01539999999999997,
+        0.0008000000000000229,
+        0.05369999999999997,
+        0.015499999999999958,
+        0.006199999999999983,
+        0.0030000000000000027,
+        0.0016000000000000458,
+        0.009000000000000008
+      ],
+      "mean_diff": 0.013149999999999995,
+      "wins": 8,
+      "losses": 0,
+      "ties": 0,
+      "wilcoxon_pratt": {
+        "W": 0.0,
+        "raw_p": 0.0078125
+      },
+      "wilcoxon_wilcox": {
+        "W": 0.0,
+        "raw_p": 0.0078125
+      },
+      "wilcoxon_zsplit": {
+        "W": 0.0,
+        "raw_p": 0.0078125
+      },
+      "bootstrap_ci_95": [
+        0.0046356250000000035,
+        0.026115624999999965
+      ],
+      "rank_biserial": -1.0,
+      "cohens_dz": 0.7575292728560999,
+      "holm_adjusted_p": 0.03125,
+      "evidence": "Strong"
+    },
+    {
+      "comparison": "M5 vs M3 CV-Wt",
+      "baseline": "M3_CV_Wt",
+      "diffs": [
+        0.003599999999999992,
+        0.0,
+        0.0011999999999999789,
+        -0.005900000000000016,
+        0.0,
+        0.00029999999999996696,
+        -0.00019999999999997797,
+        -0.0008000000000000229
+      ],
+      "mean_diff": -0.00022500000000000991,
+      "wins": 3,
+      "losses": 3,
+      "ties": 2,
+      "wilcoxon_pratt": {
+        "W": 16.0,
+        "raw_p": 1.0
+      },
+      "wilcoxon_wilcox": {
+        "W": 10.0,
+        "raw_p": 1.0
+      },
+      "wilcoxon_zsplit": {
+        "W": 17.5,
+        "raw_p": 1.0
+      },
+      "bootstrap_ci_95": [
+        -0.002087500000000006,
+        0.0013374999999999984
+      ],
+      "rank_biserial": -0.11111111111111116,
+      "cohens_dz": -0.08454738441726582,
+      "holm_adjusted_p": 1.0,
+      "evidence": "Inconclusive"
+    },
+    {
+      "comparison": "M5 vs M1 Best",
+      "baseline": "M1_Single",
+      "diffs": [
+        0.005799999999999972,
+        0.016900000000000026,
+        0.0040000000000000036,
+        -0.012299999999999978,
+        0.06810000000000005,
+        0.0040000000000000036,
+        0.0022000000000000908,
+        0.07989999999999997
+      ],
+      "mean_diff": 0.021075000000000017,
+      "wins": 7,
+      "losses": 1,
+      "ties": 0,
+      "wilcoxon_pratt": {
+        "W": 5.0,
+        "raw_p": 0.078125
+      },
+      "wilcoxon_wilcox": {
+        "W": 5.0,
+        "raw_p": 0.078125
+      },
+      "wilcoxon_zsplit": {
+        "W": 5.0,
+        "raw_p": 0.078125
+      },
+      "bootstrap_ci_95": [
+        0.001537500000000018,
+        0.045990625
+      ],
+      "rank_biserial": -0.7222222222222222,
+      "cohens_dz": 0.6243537160344587,
+      "holm_adjusted_p": 0.234375,
+      "evidence": "Weak"
+    },
+    {
+      "comparison": "M5 vs M4 Hist",
+      "baseline": "M4_Hist",
+      "diffs": [
+        -0.0024000000000000132,
+        0.009300000000000086,
+        -0.00040000000000006697,
+        0.010099999999999998,
+        -0.016799999999999926,
+        0.005699999999999927,
+        0.009000000000000008,
+        0.12870000000000004
+      ],
+      "mean_diff": 0.017900000000000006,
+      "wins": 5,
+      "losses": 3,
+      "ties": 0,
+      "wilcoxon_pratt": {
+        "W": 10.0,
+        "raw_p": 0.3125
+      },
+      "wilcoxon_wilcox": {
+        "W": 10.0,
+        "raw_p": 0.3125
+      },
+      "wilcoxon_zsplit": {
+        "W": 10.0,
+        "raw_p": 0.3125
+      },
+      "bootstrap_ci_95": [
+        -0.0029631249999999723,
+        0.051851875
+      ],
+      "rank_biserial": -0.4444444444444444,
+      "cohens_dz": 0.39207221891172533,
+      "holm_adjusted_p": 0.625,
+      "evidence": "Inconclusive"
+    }
+  ]
+}

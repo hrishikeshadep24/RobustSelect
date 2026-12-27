@@ -1,0 +1,39 @@
+# Phase 7 Evaluation Plan - Amendment 3 (PROPOSED / DRAFT)
+# RobustSelect Research Platform
+# Status: DRAFT PENDING USER AUTHORIZATION
+#
+# PURPOSE:
+# This amendment specifies the exact protocol to recover and accept the 820 verified
+# quarantined conditions in results/phase7/quarantine_run2/ and complete only the
+# remaining 130 conditions (55 for letter, 75 for adult) without repeating the full 7.2 CPU hours.
+#
+# CONSEQUENCE NOTICE:
+# If authorized, the 820 executed conditions will be verified against their SHA256 hashes
+# (8062b71e946a27c517809ea58fbffcb6d1ff9e2bec8320db58b01eb28b9276c7) and ingested into
+# results/phase7/test_runs.parquet. The test partition read counter will record the 50 prior
+# reads as authorized spent reads. The runner will then execute only the remaining 130 conditions.
+# Until explicitly authorized by the project owner, Phase 7 remains canonically INCOMPLETE.
+
+amendment_id: 3
+status: "PROPOSED_PENDING_AUTHORIZATION"
+date: "2026-10-27"
+target_plan: "config/phase7_plan.yaml"
+target_plan_hash: "2fa074f41d84c5d76455183163a3341e5cad79e8bfbc47de1666255f63554700"
+
+amendments:
+  - id: "AMEND-05"
+    section: "quarantined_test_runs_recovery"
+    title: "Authorized Checkpoint Recovery from Quarantine Run 2"
+    rule: >
+      Allows results/phase7/quarantine_run2/test_runs.parquet to serve as the baseline checkpoint
+      for the final canonical evaluation, provided its SHA256 matches the recorded hash.
+      The evaluation runner will resume from condition 821, completing the remaining 130 conditions
+      (letter: 55 conditions across feature_noise, outlier, label_noise; adult: 75 conditions
+      across all 4 perturbations).
+  - id: "AMEND-06"
+    section: "read_log_audit_reconciliation"
+    title: "Reconciliation of 50 Prior Partition Reads"
+    rule: >
+      Authorizes results/phase7/quarantine_run2/read_log.jsonl (50 partition reads) as the valid
+      audit log for the 820 completed conditions, and allows appending the remaining partition
+      evaluations without triggering an unauthorized read fault.

@@ -91,7 +91,8 @@ async def recommend_custom_csv(
 
         # Basic validation
         try:
-            df = pd.read_csv(temp_file)
+            from app.api.v1.endpoints.user_datasets import load_dataframe_from_path
+            df, _, _ = load_dataframe_from_path(temp_file)
         except Exception as e:
             raise HTTPException(400, f"Malformed CSV file: {str(e)}")
 

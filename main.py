@@ -1171,7 +1171,7 @@ Examples:
                                                   # Final test evaluation (guarded, verifies plan & amendment hashes)
         """
     )
-    parser.add_argument("--phase", type=str, default="safe", choices=["1", "2", "3", "4", "5", "6", "7", "all", "safe"],
+    parser.add_argument("--phase", type=str, default="safe", choices=["1", "2", "3", "4", "5", "6", "7", "7-pilot", "all", "safe"],
                         help="Phase to execute/report (default: 'safe' = Phases 1-6 cached reporting)")
     parser.add_argument("--check", action="store_true", help="Execute computed 25-point checklist only (exit 0 on PASS, 1 on FAIL)")
     parser.add_argument("--serve", action="store_true", help="Launch FastAPI + built frontend unified web server")
@@ -1183,6 +1183,8 @@ Examples:
     parser.add_argument("--target", type=str, default=None, help="Target column name for --recommend CSV")
     parser.add_argument("--i-understand-this-reads-test", dest="i_understand_this_reads_test", action="store_true",
                         help="Mandatory authorization confirmation required to run Phase 7 test split evaluation")
+    parser.add_argument("--resume", action="store_true",
+                        help="Resume interrupted Phase 7 evaluation from recovery cache and checkpoint")
 
     args = parser.parse_args()
 
@@ -1224,6 +1226,19 @@ Examples:
         print("-" * 108)
         return
 
+    # Phase 7 Demonstration Pilot (Validation-Only, Zero Test Reads)
+    if args.phase == "7-pilot":
+        print_banner("RobustSelect Research Platform - Phase 7 PILOT (Validation-Only)")
+        from app.services.phase7_pilot import run_phase7_pilot_evaluation, format_phase7_pilot_report
+        pilot_res = run_phase7_pilot_evaluation()
+        report_str = format_phase7_pilot_report(pilot_res)
+        print(report_str)
+        pilot_rep_path = ROOT_DIR / "results" / "phase7_pilot" / "pilot_report.md"
+        pilot_rep_path.parent.mkdir(parents=True, exist_ok=True)
+        pilot_rep_path.write_text(report_str, encoding="utf-8")
+        print(f"\n[INFO] Pilot report saved to {pilot_rep_path}")
+        return
+
     # Phase 7 Strict Gate Verification
     if args.phase == "7":
         if not args.i_understand_this_reads_test:
@@ -1249,21 +1264,37 @@ Examples:
         # 2. Verify amendments exist and match target plan hash
         am1 = ROOT_DIR / "config" / "phase7_plan_amendment_1.yaml"
         am2 = ROOT_DIR / "config" / "phase7_plan_amendment_2.yaml"
+        am3 = ROOT_DIR / "config" / "phase7_plan_amendment_3.yaml"
         if not am1.exists() or not am2.exists():
             print("ERROR: Missing plan amendment files in config/")
             sys.exit(1)
-        for am_file in [am1, am2]:
+        am_files = [am1, am2]
+        if am3.exists():
+            am_files.append(am3)
+        for am_file in am_files:
             am_cfg = yaml.safe_load(am_file.read_text(encoding="utf-8"))
             if am_cfg.get("target_plan_hash") != expected_hash:
                 print(f"ERROR: Amendment {am_file.name} target_plan_hash mismatch!")
                 sys.exit(1)
 
-        # 3. Refuse if read_log.jsonl already exists in results/phase7
+        # 3. Read log and recovery state verification
         read_log = ROOT_DIR / "results" / "phase7" / "read_log.jsonl"
+        recovery_cache = ROOT_DIR / "results" / "phase7" / "recovery_cache"
         if read_log.exists():
-            print(f"ERROR: Refusing run! results/phase7/read_log.jsonl already exists ({read_log.stat().st_size} bytes).")
-            print("Quarantine prior log before starting a fresh run.")
-            sys.exit(1)
+            if not getattr(args, "resume", False):
+                print(f"ERROR: Refusing run! results/phase7/read_log.jsonl already exists ({read_log.stat().st_size} bytes).")
+                print("To resume an interrupted evaluation from recovery cache, pass --resume.")
+                print("Otherwise, quarantine prior log and results before starting a fresh evaluation.")
+                sys.exit(1)
+            else:
+                if not recovery_cache.exists() or not any(recovery_cache.glob("*.json")):
+                    print("ERROR: Cannot resume Phase 7! Recovery cache directory is missing or empty.")
+                    sys.exit(1)
+                print("[INFO] Authorized Phase 7 checkpoint resumption detected. Validating recovery cache...")
+        else:
+            if getattr(args, "resume", False):
+                print("ERROR: Cannot --resume Phase 7: no existing results/phase7/read_log.jsonl found.")
+                sys.exit(1)
 
     effective_phase = args.phase
     if effective_phase == "safe":
@@ -1451,7 +1482,7 @@ Examples:
         print_section("Step 7: Phase 7 Final Test Evaluation & Research Findings")
         try:
             from app.services.phase7_eval import run_phase7_evaluation, format_phase7_report
-            p7_res = run_phase7_evaluation(quick=args.quick)
+            p7_res = run_phase7_evaluation(quick=args.quick, resume=getattr(args, "resume", False))
             p7_report, ev7 = format_phase7_report(p7_res)
         except Exception as e:
             p7_report = f"PHASE 7 EXECUTION ERROR: {e}"

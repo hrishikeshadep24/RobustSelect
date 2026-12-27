@@ -1,0 +1,17 @@
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Perturbation-Specific Macro-F1 Breakdown ($n=120$ Conditions per Family across Numeric Datasets).}
+\label{tab:perturbation_breakdown}
+\begin{tabular}{lcccccccl}
+\toprule
+\textbf{Perturbation Modality} & \textbf{Conditions ($n$)} & \textbf{M1 Single} & \textbf{M2 Equal} & \textbf{M3 CV-Wt} & \textbf{M4 Hist} & \textbf{M5 Hybrid} & \textbf{Prior-Only} & \textbf{Key Empirical Finding} \\
+\midrule
+\textbf{Tukey Outliers} & 120 & 0.7447 & 0.7164 & 0.7510 & 0.7484 & \textbf{0.7498} & 0.7335 & Uniform voting collapses; adaptive weighting preserves tree stability. \\
+\textbf{Label Noise} & 120 & 0.7735 & 0.8016 & 0.8162 & 0.7848 & \textbf{0.8164} & 0.8116 & Soft-voting ensembling outperforms single model by $+0.0429$ Macro-F1. \\
+\textbf{Gaussian Noise} & 120 & 0.7503 & 0.7495 & 0.7594 & 0.7674 & \textbf{0.7597} & 0.7573 & Tree models remain stable; continuous weighting resists noise drift. \\
+\textbf{MCAR Missingness} & 160 & 0.7954 & 0.8041 & 0.8073 & 0.7935 & \textbf{0.8072} & 0.8047 & Ensembling confers consistent $+0.012$ Macro-F1 gain over single selection. \\
+\bottomrule
+\end{tabular}
+\end{table*}

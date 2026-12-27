@@ -1,0 +1,68 @@
+\section{Problem Formulation and Threat Model}
+\label{sec:problem_formulation}
+
+This section formalizes the tabular classification setting under controlled data quality variations, specifies the corruption threat model, and establishes the formal selection and ensembling objectives.
+
+\subsection{Supervised Tabular Classification Setting}
+Let $\mathcal{X} \subseteq \mathbb{R}^D$ denote a $D$-dimensional feature space comprising both continuous numerical attributes and categorical variables encoded via one-hot or ordinal representations. Let $\mathcal{Y} = \{1, 2, \dots, C\}$ denote a discrete label space with $C \ge 2$ classes. An uncorrupted dataset $\mathcal{D} = \{ (x_i, y_i) \}_{i=1}^N$ consists of $N$ independent and identically distributed (\emph{i.i.d.}) samples drawn from an underlying joint distribution $\mathcal{P}(X, Y)$.
+
+A candidate algorithm library $\mathcal{M} = \{m_1, m_2, \dots, m_K\}$ comprises $K$ distinct base classification algorithms, where each model $m_k$ maps an input vector $x \in \mathcal{X}$ to a predicted probability distribution over classes:
+\begin{equation}
+    \hat{P}_{m_k}(y = c \mid x) \in [0, 1], \quad \sum_{c=1}^C \hat{P}_{m_k}(y = c \mid x) = 1.
+\end{equation}
+Performance is evaluated via Macro-Averaged F1-score (\MacroF{}), which treats all classes with equal weighting, mitigating bias on imbalanced class distributions:
+\begin{equation}
+    \text{Macro-F1} = \frac{1}{C} \sum_{c=1}^C \frac{2 \cdot \text{Precision}_c \cdot \text{Recall}_c}{\text{Precision}_c + \text{Recall}_c}.
+\end{equation}
+
+\subsection{Controlled Corruption Space}
+Following the data-centric taxonomy of Whang et al.~\cite{Whang2021DataCentric} and the benchmarking paradigm of Hendrycks and Dietterich~\cite{Hendrycks2019Benchmarking}, we define a formal corruption space $\mathcal{C}$ spanning four primary degradation modalities:
+\begin{equation}
+    \mathcal{C} = \{ \text{Missingness}, \text{Gaussian Noise}, \text{Tukey Outliers}, \text{Label Noise} \}.
+\end{equation}
+Each corruption operator $\mathcal{T}_{c, s} : \mathcal{D} \to \tilde{\mathcal{D}}$ is parameterized by a corruption modality $c \in \mathcal{C}$ and a continuous severity parameter $s \in [0.0, 1.0]$. The mathematical definitions are formalized as follows:
+
+\begin{enumerate}
+    \item \textbf{Missing Completely at Random (MCAR):} For each feature entry $x_{ij}$ ($i \in \{1, \dots, N\}, j \in \{1, \dots, D\}$), a Bernoulli trial with success probability $s$ determines whether the value is replaced with a missing token:
+    \begin{equation}
+        \tilde{x}_{ij} = \begin{cases} 
+        \text{NaN}, & \text{with probability } s, \\
+        x_{ij}, & \text{with probability } 1 - s.
+        \end{cases}
+    \end{equation}
+    Missing values are imputed in-pipeline via median imputation for numerical features and most-frequent imputation for categorical features.
+    
+    \item \textbf{Additive Gaussian Feature Noise:} Additive zero-mean Gaussian noise is injected into continuous numerical features proportional to the empirical feature standard deviation $\sigma_j$:
+    \begin{equation}
+        \tilde{x}_{ij} = x_{ij} + \epsilon_{ij}, \quad \epsilon_{ij} \sim \mathcal{N}\left(0, (s \cdot \sigma_j)^2\right).
+    \end{equation}
+    
+    \item \textbf{Tukey-Type Heavy-Tailed Outliers:} Extreme recording artifacts are injected into numerical attributes by replacing values with extreme deviations beyond the interquartile range ($\text{IQR}_j = Q_{3, j} - Q_{1, j}$):
+    \begin{equation}
+        \tilde{x}_{ij} = \begin{cases}
+        x_{ij} \pm (1.5 + 3.0 \cdot \gamma_{ij}) \cdot \text{IQR}_j, & \text{with probability } s, \\
+        x_{ij}, & \text{with probability } 1 - s,
+        \end{cases}
+    \end{equation}
+    where $\gamma_{ij} \sim \text{Uniform}(0, 1)$ and the sign is chosen with equal probability.
+    
+    \item \textbf{Symmetric Label Noise:} Ground-truth class labels are corrupted to simulate annotator error. For each instance $(x_i, y_i)$, the label is flipped to a randomly chosen alternative class:
+    \begin{equation}
+        \tilde{y}_i = \begin{cases}
+        u \sim \text{Uniform}(\mathcal{Y} \setminus \{y_i\}), & \text{with probability } s, \\
+        y_i, & \text{with probability } 1 - s.
+        \end{cases}
+    \end{equation}
+\end{enumerate}
+
+\subsection{Severity Grids and Categorical Guards}
+The evaluation grid defines canonical severities $s \in \{0.05, 0.10, 0.20, 0.30\}$ for online testing and held-out interpolation severities $s \in \{0.15, 0.25\}$ to test out-of-grid generalization (summarized in Table~\ref{tab:perturbations}). 
+
+\textbf{Categorical Guard Rule:} Continuous numerical perturbations (Gaussian noise and Tukey outliers) are mathematically undefined on discrete categorical domains. For pure categorical datasets (\texttt{mushroom} and \texttt{car-evaluation}), applying continuous noise would require artificial or arbitrary continuous mapping. In accordance with strict experimental protocols, these continuous perturbations are omitted on pure categorical datasets, yielding 35 valid experimental conditions per seed rather than 75.
+
+\subsection{Threat Model and Operational Constraints}
+In contrast to prior benchmarks that assume the availability of an uncorrupted validation partition $\mathcal{D}_{\text{val}}^{\text{clean}}$, our primary threat model assumes \textbf{latent in-situ degradation}:
+\begin{equation}
+    \mathcal{D}_{\text{train}} = \mathcal{T}_{c, s}(\mathcal{D}_{\text{train}}^{\text{clean}}), \quad \mathcal{D}_{\text{test}} = \mathcal{T}_{c, s}(\mathcal{D}_{\text{test}}^{\text{clean}}).
+\end{equation}
+The operational agent observes only $\mathcal{D}_{\text{train}}$ and must configure model selection and ensembling weights without observing $\mathcal{D}_{\text{test}}$ and without access to an uncorrupted validation partition. The primary objective is to maximize generalization Macro-F1 on $\mathcal{D}_{\text{test}}$ under the strict condition that all validation and selection operations occur strictly within $\mathcal{D}_{\text{train}}$.

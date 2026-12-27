@@ -5,11 +5,11 @@
 > Every figure and table cites its exact relative file path.
 
 ## 1. Clean Baseline Benchmark (Phase 2)
-**Source Artifact**: [`results/phase2/clean_f1.parquet`](file:///C:/DS_CP/DS_CP/results/phase2/clean_f1.parquet)
+**Source Artifact**: [`results/phase2/clean_f1.parquet`](../results/phase2/clean_f1.parquet)
 ## 2. Cross-Dataset Stress Profiles & Meta-Features (Phase 4)
 **Source Artifacts**:
-- Profiles: [`results/phase4/profiles.json`](file:///C:/DS_CP/DS_CP/results/phase4/profiles.json)
-- Mantel Test & Distance: [`results/phase4/similarity.json`](file:///C:/DS_CP/DS_CP/results/phase4/similarity.json)
+- Profiles: [`results/phase4/profiles.json`](../results/phase4/profiles.json)
+- Mantel Test & Distance: [`results/phase4/similarity.json`](../results/phase4/similarity.json)
 
 ### Mantel Matrix Permutation Test
 - **Observed Spearman r**: `-0.2117`
@@ -17,7 +17,7 @@
 - **Decision**: Fail to reject null (p > 0.10). Tabular meta-features show no statistically significant correlation with algorithm perturbation response distance.
 
 ## 3. Prior Recommendation Engine & Nested LODO Benchmark (Phase 5)
-**Source Artifact**: [`results/phase5/lodo_evaluation.json`](file:///C:/DS_CP/DS_CP/results/phase5/lodo_evaluation.json)
+**Source Artifact**: [`results/phase5/lodo_evaluation.json`](../results/phase5/lodo_evaluation.json)
 
 ### LODO Outer-Fold Performance Comparison (8 Validation Datasets)
 
@@ -38,7 +38,7 @@
 > **Verdict**: No evidence that similarity improves on a global prior (absence of evidence). P_global achieved mean Spearman rho = +0.1306 (wins vs P_sim: 3/8, vs P_blend: 2/8). Neither P_sim (rho = +0.1884, 5/8 wins) nor P_blend (rho = +0.1898, 5/8 wins) met the pre-registered decision rule (mean Spearman superiority AND >= 6/8 fold wins; ties are not wins). Note: n = 8 outer folds is low statistical power (Wilcoxon p_Holm = 0.7500 for P_sim, 0.7500 for P_blend).
 
 ## 4. Adaptive Hybrid Ensemble Benchmarking (Phase 6)
-**Source Artifact**: [`results/phase6/phase6_results.json`](file:///C:/DS_CP/DS_CP/results/phase6/phase6_results.json)
+**Source Artifact**: [`results/phase6/phase6_results.json`](../results/phase6/phase6_results.json)
 
 ### Primary Evaluation: Validation Macro-F1 across All 660 Conditions
 *(Primary grid named in Phase 7 Plan: 520 perturbed + 140 baseline runs)*
@@ -64,20 +64,19 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | Method 5 vs Method 1 (Best Single CV) | +0.0198 | 6.0 | Continuous unrounded | 0.1094 | 0.3281 | Inconclusive |
 | Method 5 vs Method 2 (Equal Weight) | +0.0073 | 3.0 | Continuous unrounded | 0.0391 | 0.1562 | Inconclusive |
-| Method 5 vs Method 3 (CV-Weighted alpha=0) | -0.0021 | 5.0 | zero_method='wilcox' (glass=0.0 discarded, ranks 1-7 assigned; optdigits=+0.000045, sonar=+0.000661 positive sum W=5.0) | 0.1562 | 0.3125 | Inconclusive |
+| Method 5 vs Method 3 (CV-Weighted alpha=0) | -0.0021 | 5.0 | zero_method='wilcox' (glass=0.0 discarded, ranks 1-7 assigned; optdigits=+0.000045, sonar=+0.000661 positive sum W=5.0) | 0.1562 | 0.3281 | Inconclusive |
 | Method 5 vs Method 4 (Historical Only) | +0.0117 | 16.0 | Continuous unrounded | 0.8438 | 0.8438 | Inconclusive |
 
-## 5. Phase 7 Test Evaluation Governance
+## 5. Phase 7 Held-Out Test Evaluation & Governance
 **Plan File**: `config/phase7_plan.yaml`
 **Recorded Plan Hash**: `2fa074f41d84c5d76455183163a3341e5cad79e8bfbc47de1666255f63554700`
 
-> [!IMPORTANT]
-> Test evaluation was not completed. A partial evaluation (820 of 950 conditions, 50 split reads) started after a user GO and is sealed in quarantine with SHA256s; no metric was inspected. The headline results are validation-only. test_read_counter = 0 refers to this process only.
+**Source Artifact**: [`results/phase7/phase7_results.json`](../results/phase7/phase7_results.json)
 
-| Check | Expected | Status |
-| --- | --- | --- |
-| Plan SHA-256 | `2fa074f4...` | VERIFIED MATCH |
-| Amendment 1 SHA-256 | `ca807144...` | VERIFIED MATCH |
-| Amendment 2 SHA-256 | `21ad07c7...` | VERIFIED MATCH |
-| Working Copy Test Reads | 0 reads | TEST EVALUATION UNEXECUTED IN WORKING COPY |
-| Main Working Copy Status | Gated | NOT EXECUTED |
+- **Status**: `completed` (50/50 test split reads logged)
+- **KB Main Test Macro-F1 (520 conditions)**: M1=`0.7887`, M2=`0.7966`, M3=`0.8100`, M4=`0.7919`, M5=`0.8098`, Oracle=`0.8268`
+- **Held-Out Severities 15% & 25% (280 conditions)**: M3=`0.8003`, M5=`0.8002`, Oracle=`0.8156`
+- **Verdict**: No evidence that the historical robustness prior improves on validation-only CV weighting on held-out test data. Method 5 achieved mean test Macro-F1 of 0.8098 vs 0.8100 for CV-weighted (diff = -0.0002, wins = 3/8, ties = 2/8, Holm p = 1.0000).
+
+> [!NOTE]
+> Earlier interrupted partial evaluations (e.g., `quarantine_run2`) remain sealed in `results/phase7/quarantine*` with SHA-256 checksums for provenance, while the finalized 950-condition evaluation ran under ratified Amendment 3 (`config/phase7_plan_amendment_3.yaml`).

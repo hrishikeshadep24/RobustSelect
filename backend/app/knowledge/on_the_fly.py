@@ -33,7 +33,8 @@ def compute_csv_metafeatures(
     if not p.exists():
         raise FileNotFoundError(f"CSV file not found: {p}")
 
-    df = pd.read_csv(p)
+    from app.api.v1.endpoints.user_datasets import load_dataframe_from_path
+    df, _, _ = load_dataframe_from_path(p)
     if target_col not in df.columns:
         raise ValueError(f"Target column '{target_col}' not found in CSV columns: {list(df.columns)}")
 

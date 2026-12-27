@@ -1,0 +1,168 @@
+% ==============================================================================
+% SECTION IV: EXPERIMENTAL SETUP AND RESULTS
+% ==============================================================================
+
+\section{Experimental Setup and Results}
+\label{sec:experimental_results}
+
+\subsection{Experimental Datasets and Configuration}
+\label{subsec:datasets_config}
+
+We evaluate RobustSelect across ten OpenML tabular benchmarks selected to span two orders of magnitude in sample size ($208$–$48,842$), dimensionality ($4$–$64$), numeric/mixed/categorical schemas, binary to $26$-class targets, and imbalance ratios ($1.03$–$68.10$; Table~\ref{tab_datasets}). 
+The suite comprises eight knowledge-base (KB) datasets used for historical profiling and LODO evaluation, and two held-out transfer datasets (Adult and Letter) reserved for out-of-domain assessment.
+
+\begin{table}[t]
+\caption{Benchmark Dataset Characteristics}
+\label{tab_datasets}
+\centering
+\resizebox{\columnwidth}{!}{
+\begin{tabular}{|l|l|r|r|c|c|c|r|}
+\hline
+\textbf{Dataset} & \textbf{Domain} & \textbf{OpenML} & \textbf{Samples} & \textbf{Features} & \textbf{Num/Cat} & \textbf{Classes} & \textbf{Imbalance} \\ \hline
+\hline
+\multicolumn{8}{|l|}{\textit{Knowledge-Base Benchmarks ($N=8$)}} \\ \hline
+Wine Quality & Industrial & 40691 & 1,599 & 11 & 11 / 0 & 6 & 68.10 \\ \hline
+Mushroom & Biology & 24 & 8,124 & 22 & 0 / 22 & 2 & 1.07 \\ \hline
+Churn & Telecom & 40701 & 5,000 & 20 & 16 / 4 & 2 & 6.07 \\ \hline
+Glass & Industrial & 41 & 214 & 9 & 9 / 0 & 6 & 8.44 \\ \hline
+Sonar & Sensor & 40 & 208 & 60 & 60 / 0 & 2 & 1.14 \\ \hline
+Optdigits & Vision & 28 & 5,620 & 64 & 64 / 0 & 10 & 1.03 \\ \hline
+Banknote & Finance & 1462 & 1,372 & 4 & 4 / 0 & 2 & 1.25 \\ \hline
+Car Evaluation & Telecom & 991 & 1,728 & 6 & 0 / 6 & 2 & 2.34 \\ \hline
+\hline
+\multicolumn{8}{|l|}{\textit{Unseen Transfer Benchmarks ($N=2$)}} \\ \hline
+Adult & Census & 179 & 48,842 & 14 & 2 / 12 & 2 & 3.18 \\ \hline
+Letter & Vision & 6 & 20,000 & 16 & 16 / 0 & 26 & 1.11 \\ \hline
+\end{tabular}
+}
+\end{table}
+
+We consider four canonical single-factor data quality perturbations applied independently to training folds only: 
+(1)~Missing Completely at Random (MCAR); 
+(2)~Additive Gaussian feature noise ($\mu = 0, \sigma = \sigma_{\text{feat}}$) applied to fraction $s$ of numeric cells; 
+(3)~Outlier contamination, injecting extreme values ($\mu \pm 5 \sigma_{\text{feat}}$) into fraction $s$ of numeric cells; and 
+(4)~Symmetric label noise, uniformly flipping true targets on fraction $s$ of training instances. 
+Numeric perturbations bypass purely categorical benchmarks (Mushroom, Car Evaluation). 
+Main experimental severities span $s \in \{0.05, 0.10, 0.20, 0.30\}$, while intermediate severities $s \in \{0.15, 0.25\}$ are held out to test interpolation. 
+All evaluations repeat across five random seeds (42, 123, 456, 789, 1001) using Macro-F1.
+
+\subsection{Experimental Protocol and Scope Separation}
+\label{subsec:protocol_separation}
+
+The experimental campaign enforces strict separation across three scopes: 
+(1)~\textbf{Offline Profiling (3,120 runs):} profiles candidate models across 8 KB datasets, 4 perturbations, up to 4 severities, and 5 seeds. From an unconstrained full factorial design ($8 \times 6 \times 4 \times 4 \times 5 = 3,840$), the actual database contains exactly 3,120 runs because numeric corruptions are excluded on categorical datasets (saving 480 runs) and label noise evaluates three severity tiers ($s \le 0.20$, saving 240 runs); 
+(2)~\textbf{Main Evaluation (950 conditions):} comprises 520 main KB conditions ($s \in \{0.05, 0.10, 0.20, 0.30\}$), 280 held-out severity conditions ($s \in \{0.15, 0.25\}$), and 150 unseen transfer conditions (Adult, Letter); and 
+(3)~\textbf{Matched External Benchmark (520 conditions):} evaluates external baselines (Caruana, KNORA) against RobustSelect on identical main KB splits. 
+During deployment, models train strictly on corrupted folds ($D_{\text{train}} \sim P_{\text{corrupt}}$) with preprocessing fitted in-fold. 
+External baselines access an uncorrupted 20\% validation split ($D_{\text{val}} \sim P_{\text{clean}}$), introducing an informational asymmetry favoring the baselines.
+
+\begin{figure}[t]
+\centerline{\includegraphics[width=0.88\columnwidth]{fig2_vulnerability_heatmap.pdf}}
+\caption{Algorithmic Vulnerability Profiles. Cell values report mean absolute degradation $\Delta = F_1^{\text{clean}} - F_1^{\text{corrupt}}$ across five seeds on KB benchmarks. Distance/margin models degrade sharply under outliers, whereas tree ensembles show structural resilience.}
+\label{fig_heatmap}
+\end{figure}
+
+\subsection{Algorithmic Vulnerabilities and Meta-Features}
+\label{subsec:vulnerability_metafeatures}
+
+Fig.~\ref{fig_heatmap} illustrates empirical degradation across classifier families and corruptions. 
+Under outlier contamination, distance- and margin-sensitive classifiers suffer catastrophic degradation: KNN ($\Delta = 0.1470$), SVM ($\Delta = 0.1329$), and LR ($\Delta = 0.1122$). 
+Conversely, tree ensembles display strong resistance: XGBoost ($\Delta = 0.0195$), DT ($\Delta = 0.0262$), and RF ($\Delta = 0.0309$), as recursive partitioning is invariant to extreme monotonic scaling. 
+Under label noise, Decision Trees incur the steepest decline ($\Delta = 0.0619$), whereas calibrated SVM ($\Delta = 0.0239$) and RF ($\Delta = 0.0241$) remain comparatively stable. 
+MCAR missingness induces modest, uniform degradation ($\Delta \in [0.0119, 0.0267]$) across models under median/mode imputation. 
+Because no single classifier family dominates across perturbations, model selection must adapt dynamically to active noise.
+
+To assess whether static dataset meta-features predict corruption vulnerability, we executed 204 valid univariate Spearman rank correlation tests (excluding 12 zero-variance continuous tests on purely categorical data) with Benjamini-Hochberg FDR control. 
+Strikingly, 203 of 204 tests yielded $p_{\text{adj}} > 0.80$. 
+Only a single exploratory association survived FDR control: RF degradation under label noise correlated with class imbalance ratio ($\rho = 1.0$). 
+For $n = 8$ datasets, exact enumeration over all $8! = 40,320$ permutations yields $p_{\text{exact}} = 2 / 40,320 = 4.96 \times 10^{-5}$ ($p_{\text{adj}} = 0.0102$). 
+However, jackknife testing confirmed this association is driven by Wine Quality's extreme imbalance ($\text{IR} = 68.10$). 
+A Mantel matrix permutation test between meta-feature distances and empirical degradation revealed no significant correlation ($r = -0.2117, p = 0.4239$). 
+Within these eight benchmarks, dataset summary statistics do not reliably predict degradation, motivating active in-situ adaptation.
+
+\begin{table*}[t]
+\caption{Master Performance Scorecard: Macro-F1 Across 520 Matched Knowledge-Base Conditions}
+\label{tab_master_scorecard}
+\centering
+\small
+\resizebox{\textwidth}{!}{
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{|l|c|c|c|c|c|c|c|}
+\hline
+\textbf{Model Selection Strategy} & \textbf{Dataset-Weighted} & \textbf{Condition-Weighted} & \textbf{Missing MCAR} & \textbf{Feature Noise} & \textbf{Outlier Contam.} & \textbf{Label Noise} & \textbf{Clean Val} \\
+& \textbf{Macro-F1 (Grand)} & \textbf{Macro-F1 (Grand)} & ($N=160$) & ($N=120$) & ($N=120$) & ($N=120$) & \textbf{Access?} \\ \hline
+\hline
+\multicolumn{8}{|l|}{\textit{Theoretical Upper Bound}} \\ \hline
+Oracle Ceiling (Non-deployable) & 0.8268 & 0.8047 & 0.8316 & 0.7875 & 0.7659 & 0.8248 & Yes (Test) \\ \hline
+\hline
+\multicolumn{8}{|l|}{\textit{External Baselines (Methodological Asymmetry)}} \\ \hline
+M3 (In-Situ CV Weighting) & \textbf{0.8100} & \textbf{0.7853} & 0.8073 & 0.7594 & \textbf{0.7510} & 0.8162 & \textbf{No} \\ \hline
+Caruana Greedy Selection ($B=20$)~\cite{Caruana2004Ensemble} & 0.8099 & 0.7848 & 0.8131 & \textbf{0.7617} & 0.7435 & 0.8113 & Yes (20\%) \\ \hline
+M5 (RobustSelect Hybrid) & 0.8098 & 0.7851 & 0.8072 & 0.7597 & 0.7498 & \textbf{0.8164} & \textbf{No} \\ \hline
+KNORA-E (Oracle Eliminate)~\cite{Ko2008KNORA,Cruz2018DESlib} & 0.8083 & 0.7831 & \textbf{0.8148} & 0.7574 & 0.7354 & 0.8144 & Yes (20\%) \\ \hline
+KNORA-U (Oracle Union)~\cite{Ko2008KNORA,Cruz2018DESlib} & 0.8051 & 0.7801 & 0.8111 & 0.7583 & 0.7295 & 0.8110 & Yes (20\%) \\ \hline
+\hline
+\multicolumn{8}{|l|}{\textit{Internal Baselines}} \\ \hline
+Prior-Only Soft Voting ($\alpha = 1.0$) & 0.8037 & 0.7789 & 0.8047 & 0.7573 & 0.7335 & 0.8116 & \textbf{No} \\ \hline
+M2 (Equal Weighting Ensemble) & 0.7966 & 0.7707 & 0.8041 & 0.7495 & 0.7164 & 0.8016 & \textbf{No} \\ \hline
+M4 (Historical Prior Baseline) & 0.7919 & 0.7751 & 0.7935 & 0.7674 & 0.7484 & 0.7848 & \textbf{No} \\ \hline
+M1 (Best Single CV Model) & 0.7887 & 0.7682 & 0.7954 & 0.7503 & 0.7447 & 0.7735 & \textbf{No} \\ \hline
+\end{tabular}
+}
+\end{table*}
+
+\subsection{Primary Benchmark and Statistical Analysis}
+\label{subsec:primary_benchmark}
+
+Table~\ref{tab_master_scorecard} reports performance across 520 matched knowledge-base conditions, with low across-seed dispersion (seed SD $\pm 0.0071$–$0.0130$ across paradigms: M3 $0.8100 \pm 0.0097$, Caruana $0.8099 \pm 0.0104$, M5 $0.8098 \pm 0.0100$, KNORA-E $0.8083 \pm 0.0071$, M2 $0.7966 \pm 0.0116$, M1 $0.7887 \pm 0.0130$). 
+In-situ cross-validation weighting (M3) and hybrid weighting (M5) achieve competitive parity with the leading external benchmark, Caruana selection (0.8099), despite lacking clean validation data. 
+Discrete selection strategies degrade markedly: Best Single CV (M1: 0.7887) and Historical Prior Selection (M4: 0.7919) lag behind continuous soft voting by over 1.8 percentage points due to ranking instability. 
+Uniform equal weighting (M2: 0.7966) incurs severe degradation under outliers (0.7164 vs. 0.7510 for M3) because corrupted models contaminate the unweighted consensus. 
+Softmax temperature weighting ($\tau = 0.25$) dampens compromised candidates effectively.
+
+\begin{table}[t]
+\caption{Statistical Comparisons and 95\% Bootstrap CIs (Comparator: M5)}
+\label{tab_statistical_tests}
+\centering
+\resizebox{\columnwidth}{!}{
+\setlength{\tabcolsep}{2.2pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{|l|c|c|c|c|c|c|c|}
+\hline
+\textbf{Comparison (vs. M5)} & \textbf{Diff.} & \textbf{95\% CI} & \textbf{W/L/T} & \textbf{$W$} & \textbf{Raw $p$} & \textbf{Holm $p$} & \textbf{$r_{rb}$} \\ \hline
+\hline
+M5 vs. M2 (Equal Weight) & +0.0132 & [+0.0045, +0.0260] & 8/0/0 & 0.0 & 0.0078 & 0.0547 & +1.0000 \\ \hline
+M5 vs. M1 (Best Single) & +0.0211 & [+0.0015, +0.0435] & 7/1/0 & 5.0 & 0.0781 & 0.4688 & +0.7222 \\ \hline
+M5 vs. KNORA-U & +0.0046 & [+0.0001, +0.0101] & 6/2/0 & 7.0 & 0.1484 & 0.7422 & +0.6111 \\ \hline
+M5 vs. M4 (Hist. Prior) & +0.0179 & [-0.0027, +0.0513] & 5/3/0 & 10.0 & 0.3125 & 1.0000 & +0.4444 \\ \hline
+M5 vs. Caruana Greedy & -0.0002 & [-0.0028, +0.0023] & 5/3/0 & 17.0 & 0.9453 & 1.0000 & +0.0556 \\ \hline
+M5 vs. KNORA-E & +0.0015 & [-0.0026, +0.0062] & 4/4/0 & 18.0 & 1.0000 & 1.0000 & 0.0000 \\ \hline
+M5 vs. M3 (In-Situ CV) & -0.0002 & [-0.0022, +0.0013] & 3/4/1 & 14.0 & 1.0000 & 1.0000 & 0.0000 \\ \hline
+\end{tabular}
+}
+\end{table}
+
+A Friedman omnibus test confirms significant ranking variance across paradigms ($Q = 20.8331, df = 7, p = 0.004025$). 
+Post-hoc paired Wilcoxon signed-rank tests under step-down Holm-Bonferroni correction (Table~\ref{tab_statistical_tests}) mandate cautious interpretation: with $N = 8$ datasets and seven comparisons, the minimum achievable adjusted $p$-value is $0.0547$, so M5 vs. M2 (8/0/0 wins, raw $p = 0.0078, r_{rb} = +1.0$) narrowly misses formal significance at $\alpha = 0.05$. 
+Rather than claiming equivalence from non-significance alone, empirical parity between M5, M3, and Caruana is supported by tight 95\% bootstrap confidence intervals ($[-0.0022, +0.0013]$ vs. M3; $[-0.0028, +0.0023]$ vs. Caruana) and near-zero rank-biserial effect sizes ($r_{rb} \le 0.0556$).
+
+\begin{figure}[t]
+\centerline{\includegraphics[width=0.88\columnwidth]{fig3_severity_trajectories.pdf}}
+\caption{Macro-F1 trajectories across corruption severities on KB benchmarks. Intermediate severities ($s \in \{0.15, 0.25\}$, shaded bands) were held out during prior construction. Methods M3 and M5 maintain smooth interpolation.}
+\label{fig_trajectories}
+\end{figure}
+
+\subsection{Held-Out Severity and Unseen Transfer Evaluation}
+\label{subsec:heldout_transfer}
+
+Across 280 held-out intermediate severity runs ($s \in \{0.15, 0.25\}$, Fig.~\ref{fig_trajectories}), M3 (0.8003) and M5 (0.8002) track the theoretical Oracle ceiling (0.8156) with high fidelity and empirical parity, outperforming M1 (0.7705) and M4 (0.7736). 
+Continuous in-situ weighting provides stable interpolation without requiring severity-specific calibration.
+
+On the two unseen transfer datasets (150 conditions with pre-specified $\alpha^* = 0.25$), candidate methods achieve: 
+Adult ($N=48,842$): M5 = 0.7864, M3 = 0.7861, M1 = 0.7881, Oracle = 0.7889; 
+Letter ($N=20,000$): M5 = 0.9367, M3 = 0.9372, M1 = 0.9274, Oracle = 0.9303; 
+Descriptive Transfer Mean ($N=2$): M5 = 0.8616, M3 = 0.8617, Oracle = 0.8596. 
+Continuous soft voting transfers effectively without performance collapse. 
+Because the Oracle reference is a single-model ceiling ($m^* = \arg\max_m F_1^{\text{test}}(m)$), soft-voting ensembles (M3, M5) can slightly exceed it on complex multi-class tasks like Letter (0.9372 vs. 0.9303). 
+Because this evaluation comprises only two datasets ($N=2$), these results represent descriptive evidence rather than an inferential claim of universal generalizability.

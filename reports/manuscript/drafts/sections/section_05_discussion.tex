@@ -1,0 +1,17 @@
+% ==============================================================================
+% SECTION V: DISCUSSION
+% ==============================================================================
+
+\section{Discussion}
+\label{sec:discussion}
+
+The experimental findings demonstrate that continuous in-situ weighting effectively resolves the trade-off between discrete selection instability and uniform ensemble contamination under corrupted tabular data. 
+Discrete selection (M1: 0.7887) exhibits ranking flips across noisy cross-validation folds, while uniform voting (M2: 0.7966) allows degraded models to pollute predictions, particularly under extreme outliers (0.7164). 
+In contrast, in-situ cross-validation weighting (M3: 0.8100) and the hybrid combination (M5: 0.8098) achieve competitive near-parity with post-hoc Caruana selection (0.8099), despite operating without the clean validation data available to external baselines. 
+Temperature-scaled softmax weighting ($\tau = 0.25$) dampens compromised models smoothly without requiring manual exclusion thresholds.
+
+The near-identical performance of M3 and M5 ($95\%$ CI $[-0.0022, +0.0013]$) indicates that 3-fold cross-validation on corrupted training folds captures active perturbation dynamics with sufficient fidelity, rendering the global historical prior largely redundant on in-domain benchmarks. 
+Importantly, statistical testing confirms empirical parity rather than superiority: with $N=8$ datasets, M5 narrowly misses formal significance against M2 after Holm correction ($p_{\text{adj}} = 0.0547 > 0.05$) and matches M3 ($p_{\text{adj}} = 1.0, r_{rb} = 0.0000$) and Caruana ($p_{\text{adj}} = 1.0$). 
+Furthermore, because external baselines received clean validation access while M3/M5 did not, matched corrupted-validation comparisons for Caruana and KNORA remain an essential next step. 
+While held-out severities interpolate smoothly and unseen transfer indicates out-of-domain stability, the transfer evaluation is restricted to two datasets ($N = 2$) and must be interpreted as descriptive evidence. 
+Broader evaluations across larger repositories, $\tau$/fold-count ablations, and non-stationary or compound corruptions remain priority future work.

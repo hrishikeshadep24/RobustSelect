@@ -1,0 +1,24 @@
+\section{Conclusion and Future Work}
+\label{sec:conclusion}
+
+This paper investigated the resilience of automated algorithm selection and ensembling strategies under controlled tabular data quality variations. Conventional AutoML pipelines rely on clean validation distributions to select models or construct ensembles, rendering them vulnerable to unobserved post-deployment corruptions. To examine this challenge, we developed \textbf{RobustSelect}, a standardized benchmarking framework spanning four corruption modalities across four severity tiers, evaluated on 950 online testing conditions under a zero-leakage cryptographic quarantine protocol.
+
+Our empirical investigations yield five primary scientific insights:
+\begin{enumerate}
+    \item \textbf{In-Situ Ensembling Outperforms Single-Model Selection:} Continuous temperature-scaled soft-voting ensembling over in-situ cross-validation folds (M3: $0.8100$, M5: $0.8098$) consistently outperforms single-model selection (M1: $0.7887$) and static equal-weight voting (M2: $0.7966$). Soft-voting provides continuous model pruning, dynamically suppressing vulnerable algorithms while preventing the catastrophic mispredictions of argmax cross-validation.
+    \item \textbf{Historical Robustness Priors Yield Empirical Parity:} Convexly blending an offline historical robustness prior with in-situ cross-validation weights (M5) produces no statistically detectable performance advantage over in-situ cross-validation alone (M3: Wilcoxon $W = 14.0$, $p = 1.0000$, $r_{rb} = 0.0000$). In-situ cross-validation on corrupted training folds already captures relative model degradation, rendering generic historical priors redundant.
+    \item \textbf{Parity with Clean-Validation Baselines:} In-situ soft-voting ensembling ($0.8098$) achieves predictive parity with Caruana forward greedy selection ($0.8099$, Wilcoxon $p = 1.0000$) and outperforms Dynamic Ensemble Selection baselines (KNORA-E: $0.8083$; KNORA-U: $0.8051$), despite these external baselines accessing an uncorrupted validation partition.
+    \item \textbf{Descriptive Stability on Unseen Tasks:} On strictly isolated transfer datasets ($N=2$), RobustSelect maintains consistent predictive stability (\texttt{adult}: $0.7864$; \texttt{letter}: $0.9367$), achieving a descriptive grand mean of $0.8616$ (matching M3 at $0.8617$).
+    \item \textbf{Failure of Classical Meta-Features:} Across 204 Benjamini-Hochberg \FDR{}-corrected statistical tests, 203 showed no detectable correlation ($p_{\text{adj}} > 0.80$) between standard dataset meta-features and empirical model degradation rates, showing that tabular degradation trajectories cannot be forecasted from classical summary statistics alone.
+\end{enumerate}
+
+\subsection{Future Research Directions}
+Several promising avenues emerge from this study:
+\begin{itemize}
+    \item \textbf{Modality-Conditioned Dynamic Priors:} Rather than deploying a static omnibus prior ($P_{\text{global}}$), future work should develop lightweight, unsupervised corruption-type detectors capable of identifying active distortion signatures (e.g., distinguishing extreme outliers from label noise) and conditioning historical priors dynamically.
+    \item \textbf{Deep Tabular Architectures:} Extending the candidate model zoo to include specialized deep learning architectures for tabular data (e.g., TabNet, FT-Transformer) will clarify whether transformer-based self-attention mechanisms provide superior resilience against tabular corruption relative to tree ensembles.
+    \item \textbf{Real-World Streaming Drift Benchmarks:} Adapting the benchmark harness to streaming and non-stationary production pipelines will test whether in-situ soft-voting ensembling can adapt dynamically to continuous covariate drift without retraining.
+\end{itemize}
+
+\subsection{Declarations and Data Availability}
+The complete experimental dataset, execution plans, model configurations, and cryptographic audit logs are archived within the project repository. Test partition evaluations were logged via immutable write-ahead intent tokens and monitored by hardware counters, ensuring full auditability and computational reproducibility.

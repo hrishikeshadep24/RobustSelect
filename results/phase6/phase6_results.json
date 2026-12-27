@@ -363,7 +363,7 @@
       "ties": 1,
       "wilcoxon_stat": 5.0,
       "raw_p": 0.1562,
-      "holm_p": 0.3125,
+      "holm_p": 0.3281,
       "evidence": "Inconclusive",
       "dataset_diffs_full_precision": {
         "banknote": -0.00015578947368422025,

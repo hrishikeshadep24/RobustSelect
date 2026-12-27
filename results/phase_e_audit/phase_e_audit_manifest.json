@@ -1,0 +1,76 @@
+{
+  "audit_phase": "Phase E \u2014 Independent Statistical Analysis & Research Validation",
+  "target_project": "RobustSelect \u2014 Adaptive Model Selection Under Data Quality Variations",
+  "verdict": "PASS",
+  "total_artifacts": 17,
+  "artifacts": {
+    "phase_e_integrity_audit.json": {
+      "sha256": "14b90e34a727164910d2bba2a857ace245001e081cc72911dd4bb2d044b0b40d",
+      "bytes": 3536
+    },
+    "phase_e_primary_comparison.csv": {
+      "sha256": "2601c395dcfd2ce36fe73bab4dc69c168773be9986515023c1a454d3436c6111",
+      "bytes": 2757
+    },
+    "phase_e_statistical_recomputation.json": {
+      "sha256": "d099df11b0bea73f2b54d6166e89ace834b966f977fce35dbda27b1318eeee7c",
+      "bytes": 4239
+    },
+    "phase_e_perturbation_analysis.csv": {
+      "sha256": "cc5e28fa48c291ba072ba7b385f57b796d6ea55067e9b350873e9731b462639b",
+      "bytes": 2373
+    },
+    "phase_e_severity_analysis.csv": {
+      "sha256": "4319c6173666a46fec94625a40fd5270581eddce8e81b6e939ffe3eb906836b0",
+      "bytes": 1068
+    },
+    "phase_e_dataset_analysis.csv": {
+      "sha256": "f2d674a8ec47489f94dd74f63606ee4b186ef27295652df05e6eab3326e3d894",
+      "bytes": 2555
+    },
+    "phase_e_seed_analysis.csv": {
+      "sha256": "d1417f4e0f2d14283531a8de3605d0b35da74a532cebfe91d14b97bfed13cb5e",
+      "bytes": 637
+    },
+    "phase_e_m3_vs_m5_analysis.md": {
+      "sha256": "f336263388ad3628be66b23a2d078d239cdcde98a237734396dcd83e1632b840",
+      "bytes": 15408
+    },
+    "phase_e_implementation_audit.md": {
+      "sha256": "81a67dee5f900ff0a5dfae781168049bf5b8ec5a90ccc0b04ee5240022d03db8",
+      "bytes": 12023
+    },
+    "phase_e_rq_validation.md": {
+      "sha256": "b98457c6ceca131dba87809a10f7cac6d4cec4b4115b23b55f5c464c7d3f959c",
+      "bytes": 14716
+    },
+    "phase_e_final_findings.md": {
+      "sha256": "609c179933ed06e8e7f89cb97a64a7442b9459377b889c5947d66c324ce1cb9a",
+      "bytes": 17377
+    },
+    "figures/confidence_intervals_comparison.png": {
+      "sha256": "2c09c775e9000d98e65a1925f41c0883ea2810f86d98416e274f9b18cf488120",
+      "bytes": 189699
+    },
+    "figures/m1_m5_overall_comparison.png": {
+      "sha256": "a0aa32954a1b5ce9730108493695f685f4d2c2b475bba377069a3a729ac1240d",
+      "bytes": 198465
+    },
+    "figures/m3_vs_m5_dataset.png": {
+      "sha256": "dfbe66e5bd6bbf804e933581c04ceb8e1517532ca738fad0e3082b9be2069db1",
+      "bytes": 169974
+    },
+    "figures/m3_vs_m5_difference_heatmap.png": {
+      "sha256": "51d1d511b4a0861dc0639cd3e42ce935609c72421a8c0510baa83af32e243d17",
+      "bytes": 225725
+    },
+    "figures/m3_vs_m5_perturbation.png": {
+      "sha256": "da0781f17ade882d234c0befd5948cf2710a9f55cf7fda3d48953dfaed2f428b",
+      "bytes": 141676
+    },
+    "figures/m3_vs_m5_severity.png": {
+      "sha256": "7d9317244748803f811343c80a52dad3dbee7858eed55d8a52f50a81a520174c",
+      "bytes": 188849
+    }
+  }
+}

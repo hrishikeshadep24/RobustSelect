@@ -90,13 +90,26 @@ def generate_facts():
     p6_total = len(df_p6) if df_p6 is not None else 660
     p6_520 = len(df_p6[df_p6["severity"] > 0]) if df_p6 is not None else 520
 
+    p7_results_file = ROOT / "results" / "phase7" / "phase7_results.json"
+    p7_executed = 0
+    p7_reads = 0
+    p7_status = "not_executed"
+    if p7_results_file.exists():
+        p7_data = json.loads(p7_results_file.read_text(encoding="utf-8"))
+        p7_status = p7_data.get("status", "completed")
+        if p7_status == "completed":
+            p7_executed = 950
+            p7_reads = int(p7_data.get("final_test_read_count", 50))
+
     facts["run_counts"] = {
         "phase2_runs": p2_count,
         "phase3_runs": p3_count,
         "phase6_total_rows": p6_total,
         "phase6_perturbed_rows": p6_520,
         "planned_test_conditions": 950,
-        "executed_test_conditions": 0,
+        "executed_test_conditions": p7_executed,
+        "final_test_reads": p7_reads,
+        "test_evaluation_status": p7_status,
         "quarantined_test_conditions": 820,
         "quarantined_test_reads": 50
     }

@@ -1,0 +1,57 @@
+{
+  "audit_phase": "RobustSelect Comprehensive Project Finalization",
+  "timestamp": "2026-10-31T11:12:00+05:30",
+  "verdict": "TECHNICALLY COMPLETE",
+  "target_repository": "C:\\Users\\hrish\\Desktop\\3rd year\\1st sem\\DS\\cp\\DS_CP\\DS_CP",
+  "artifacts": {
+    "01_repository_audit.md": {
+      "bytes": 8222,
+      "sha256": "cb38afd1df94950d478db2b8d72290815fa72c090e488f11b4331c715ccf9eaa"
+    },
+    "02_source_code_audit.md": {
+      "bytes": 8654,
+      "sha256": "32da43679c692b041ba26ff0c0bbc627239606528dd9868f5e99f08b032c8a16"
+    },
+    "03_dataset_provenance_audit.md": {
+      "bytes": 5370,
+      "sha256": "a4658ba9e011b1d78d2b33d939f28460b9fb9a2fb3457b8626a31703369c3006"
+    },
+    "04_data_leakage_methodology_audit.md": {
+      "bytes": 6070,
+      "sha256": "3de84597113094317d261a170ee67f85243062a6a3a26a2d9716964fd6b75780"
+    },
+    "05_experimental_coverage_audit.md": {
+      "bytes": 5413,
+      "sha256": "46a1ad8e1834be69ab824f6ad0eb870e55f6fcc2e789c15c848d8eb2af31f4d9"
+    },
+    "06_statistical_validation_audit.md": {
+      "bytes": 6535,
+      "sha256": "45e5ca1b1ccb7cd4900115a0e2f789de7e0f6365df185ebcdfb50e333bc8dbce"
+    },
+    "07_testing_and_software_quality.md": {
+      "bytes": 5719,
+      "sha256": "43b08cff27d8f942722d2cc3f14a17e0185d01b585ef1da02bafcf2001f0d5b6"
+    },
+    "08_results_visualization_validation.md": {
+      "bytes": 5477,
+      "sha256": "1769297aaa58920014631e49e6a4ced905cf75cd9ca3c393b48e7a6a97c3b753"
+    },
+    "09_literature_and_contribution_assessment.md": {
+      "bytes": 5525,
+      "sha256": "35a6c17ebe1d3edc4fdf7d32796078067020fb88f9b0627801732e92d256bb22"
+    },
+    "10_limitations_and_threats_to_validity.md": {
+      "bytes": 4713,
+      "sha256": "8469351bb54cfaf9f3f66e9f970206cf8f67983147e945852fbac32bcb18a53b"
+    },
+    "11_environment_and_reproducibility.md": {
+      "bytes": 4034,
+      "sha256": "0882b568ffd3634a07dcfa1e23f61dc06b76ae852e28f00de723abf100048be4"
+    },
+    "12_final_project_readiness_report.md": {
+      "bytes": 5681,
+      "sha256": "a3b148b15d87d4c1fca275f4eae69f2da163b7880da03a5c1dca0b2b70644310"
+    }
+  },
+  "total_artifacts": 12
+}

@@ -44,6 +44,26 @@ def test_encoding_and_delimiter_parsing():
     assert sep == "\t"
     assert len(df) == 2
 
+    # 4. Bank dataset format (semicolon delimited with quoted fields and UTF-8-SIG)
+    bank_header = 'age;"job";"marital";"education";"default";"balance";"housing";"loan";"contact";"day";"month";"duration";"campaign";"pdays";"previous";"poutcome";"y"'
+    bank_row1 = '30;"unemployed";"married";"primary";"no";1787;"no";"no";"cellular";19;"oct";79;1;-1;0;"unknown";"no"'
+    bank_row2 = '33;"services";"married";"secondary";"no";4789;"yes";"yes";"cellular";11;"may";220;1;339;4;"failure";"yes"'
+    bank_row3 = '35;"management";"single";"tertiary";"no";1350;"yes";"no";"cellular";16;"apr";185;1;330;1;"failure";"no"'
+    bank_row4 = '40;"blue-collar";"married";"primary";"no";200;"no";"no";"cellular";20;"jul";300;2;-1;0;"unknown";"yes"'
+    bank_csv = (bank_header + "\n" + bank_row1 + "\n" + bank_row2 + "\n" + bank_row3 + "\n" + bank_row4 + "\n").encode("utf-8-sig")
+    df_bank, enc_bank, sep_bank = load_dataframe_from_bytes(bank_csv)
+    assert sep_bank == ";"
+    assert len(df_bank.columns) == 17
+    assert df_bank.columns[-1] == "y"
+    assert "job" in df_bank.columns
+    assert len(df_bank) == 4
+
+    # Verify candidate target profiling on bank dataframe
+    profile_bank = profile_columns_and_candidates(df_bank)
+    cand_cols = [c["column"] for c in profile_bank["candidate_targets"]]
+    assert "y" in cand_cols
+    assert profile_bank["best_target"] == "y"
+
 
 def test_candidate_target_detection_and_id_rejection():
     """Verify target candidate auto-detection, ID column rejection, and best-target preselection."""
@@ -75,9 +95,11 @@ def test_candidate_target_detection_and_id_rejection():
 
 def test_world_population_rejection():
     """Verify world_population.csv Country/Territory is rejected with clear error and suggestions."""
-    world_pop_path = settings.config_dir.parent / "scratch" / "world_population.csv"
+    world_pop_path = settings.data_dir / "samples" / "world_population.csv"
     if not world_pop_path.exists():
-        pytest.skip("world_population.csv scratch file not present")
+        world_pop_path = settings.config_dir.parent / "scratch" / "world_population.csv"
+    if not world_pop_path.exists():
+        pytest.skip("world_population.csv sample file not present")
 
     with open(world_pop_path, "rb") as f:
         response = client.post(

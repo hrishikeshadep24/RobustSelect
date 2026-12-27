@@ -184,36 +184,37 @@ test.describe('RobustSelect E2E Real-Browser Verification Suite', () => {
   test('Page-Specific: Recommender rejects world_population.csv with friendly message', async ({ page }) => {
     await page.goto('/recommender', { waitUntil: 'networkidle' });
 
-    // Upload scratch/world_population.csv
-    const csvPath = path.resolve(__dirname, '../../scratch/world_population.csv');
+    // Upload data/samples/world_population.csv
+    const csvPath = path.resolve(__dirname, '../../data/samples/world_population.csv');
     const fileChooserPromise = page.waitForEvent('filechooser');
     await page.locator('input[type="file"]').click();
     const fileChooser = await fileChooserPromise;
     await fileChooser.setFiles(csvPath);
 
-    // Select or enter target
-    const targetSelect = page.locator('select[aria-label="Target Column Name"]');
-    try {
-      await targetSelect.waitFor({ state: 'visible', timeout: 3000 });
-      await targetSelect.selectOption('Country/Territory');
-    } catch {
-      await page.locator('input[placeholder*="target"]').fill('Country/Territory');
+    // Wait for inspect preview
+    await page.waitForTimeout(1000);
+
+    // Click generate if enabled to trigger rejection banner
+    const genButton = page.locator('button:has-text("Generate Prior Recommendation")');
+    if (await genButton.isEnabled()) {
+      await genButton.click();
+      await page.waitForTimeout(1000);
     }
 
-    // Click generate
-    await page.locator('button:has-text("Generate Prior Recommendation")').click();
-
-    // Assert friendly error message
-    const errorBanner = page.locator('.border-destructive\\/30');
-    await expect(errorBanner).toBeVisible();
-    await expect(errorBanner).toContainText('distinct classes');
+    // Assert friendly error / warning guidance message in preview
+    const content = await page.content();
+    const friendlyErrorShown = content.includes('looks like an ID') ||
+      content.includes('No valid classification target') ||
+      content.includes('Suggested to bin') ||
+      content.includes('cannot be selected as a classification target');
+    expect(friendlyErrorShown).toBe(true);
   });
 
   test('Page-Specific: Recommender accepts sample dataset button and generates results', async ({ page }) => {
     await page.goto('/recommender', { waitUntil: 'networkidle' });
 
-    // Click "Try a sample (heart-disease candidate)"
-    await page.locator('button:has-text("Try a sample")').click();
+    // Click "Try sample (heart-disease)"
+    await page.locator('button:has-text("Try sample")').first().click();
 
     // Wait for recommendation results
     await expect(page.locator('text=Nearest Knowledge Base Neighbors')).toBeVisible({ timeout: 15000 });

@@ -1,0 +1,101 @@
+\section{Results and Comparative Analysis}
+\label{sec:results}
+
+This section presents the primary empirical findings from the 520 matched knowledge-base conditions, the Dem\v{s}ar statistical hypothesis testing battery, the held-out severity evaluations, the zero-shot transfer evaluations, and the modality-specific degradation profiles.
+
+\subsection{Multi-Dataset Omnibus Evaluation}
+To formally test whether algorithmic differences exist across the eight evaluated operational methods (excluding the theoretical Oracle), we conducted a two-way non-parametric Friedman rank-sum test across the $N=8$ independent knowledge-base datasets. The omnibus test yields:
+\begin{equation}
+    Q = 20.8331, \quad df = 7, \quad p = 0.004025.
+\end{equation}
+Because $p < 0.01$, the omnibus test decisively rejects the global null hypothesis that all methods perform equivalently, establishing that statistically detectable performance differences exist across the evaluated selection paradigms.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig3_comparative_performance.pdf}
+\caption{Master Comparative Performance Bar Chart across 520 Matched Knowledge-Base Conditions ($N=8$ Datasets). Horizontal axis is strictly scaled from $0.0$ to $1.0$ to prevent visual clipping of the Oracle upper bound ($0.8268$). Values denote dataset-weighted mean Macro-F1.}
+\label{fig:comparative_performance}
+\end{figure*}
+
+\input{tables/tab4_headline_scorecard.tex}
+\input{tables/tab5_dataset_breakdown.tex}
+
+\subsection{Headline Benchmark Performance}
+Table~\ref{tab:headline_scorecard} and Figure~\ref{fig:comparative_performance} present the master benchmark results across the 520 matched conditions. To maintain methodological rigor, dataset-weighted means (giving equal weight to each of the eight benchmark domains) and condition-weighted means (weighting individual runs equally) are reported separately.
+
+The headline results reveal three fundamental performance tiers:
+\begin{enumerate}
+    \item \textbf{Top Statistical Cluster (Macro-F1 $\approx 0.8098$--$0.8100$):} Softmax in-situ cross-validation ensembling (M3: $0.8100$), Caruana forward greedy selection ($0.8099$), and RobustSelect adaptive hybrid weighting (M5: $0.8098$) form a virtually identical top performance cluster, separated by less than $0.0002$ Macro-F1.
+    \item \textbf{Dynamic Selection Tier (Macro-F1 $\approx 0.8051$--$0.8083$):} KNORA-Eliminate ($0.8083$) and KNORA-Union ($0.8051$) achieve strong results but underperform global ensembling strategies, despite accessing clean validation data.
+    \item \textbf{Single-Model and Static Baseline Tier (Macro-F1 $\le 0.7966$):} Static equal-weight voting (M2: $0.7966$), historical best selection (M4: $0.7919$), and in-situ argmax cross-validation (M1: $0.7887$) experience significant performance degradation. Notably, M5 achieves a $+0.0211$ Macro-F1 advantage over single-model selection M1 ($0.8098$ vs. $0.7887$).
+\end{enumerate}
+
+\subsection{Granular Dataset-Level Breakdown}
+Table~\ref{tab:dataset_breakdown} details the dataset-level performance matrix across the eight knowledge-base tasks. On high-accuracy, stable domains such as \texttt{mushroom} ($0.9996$), \texttt{banknote} ($0.9895$), and \texttt{optdigits} ($0.9793$), all ensembling methods achieve near-ceiling performance with minimal variance. In contrast, on challenging, high-variance domains---notably \texttt{wine-quality} ($0.3156$), \texttt{glass} ($0.6182$), and \texttt{sonar} ($0.7750$)---in-situ soft-voting ensembling prevents severe single-model mispredictions. For example, on \texttt{sonar}, single-model cross-validation M1 drops to $0.7069$, whereas M5 maintains $0.7750$ ($+0.0681$ gain).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.88\textwidth]{figures/fig4_critical_difference.pdf}
+\caption{Dem\v{s}ar Critical Difference Rank Diagram across the Eight Knowledge-Base Datasets ($N=8$). Average ranks are plotted along the axis (lower is better). Horizontal connecting bar denotes the statistically indistinguishable cluster connecting M5, M3, Caruana, and KNORA-E (Holm-adjusted $p > 0.05$).}
+\label{fig:critical_difference}
+\end{figure*}
+
+\input{tables/tab7_demsar_battery.tex}
+
+\subsection{Dem\v{s}ar Non-Parametric Hypothesis Battery}
+Table~\ref{tab:demsar_battery} reports the complete Dem\v{s}ar hypothesis testing battery, displaying Wilcoxon signed-rank statistics ($W$), exact raw $p$-values, rank-biserial effect sizes ($r_{rb}$), 95\% bootstrap confidence intervals, and step-down Holm-Bonferroni adjusted $p$-values. Figure~\ref{fig:critical_difference} visualizes the corresponding Critical Difference rank diagram.
+
+The hypothesis testing battery establishes the following conclusions:
+\begin{enumerate}
+    \item \textbf{M5 vs. M2 (Equal-Weight Voting):} M5 outperforms M2 across all eight datasets ($8\text{W} - 0\text{L} - 0\text{T}$, mean difference $+0.0132$, $r_{rb} = +1.0000$, raw $p = 0.0078$). However, after step-down Holm-Bonferroni correction across the seven pairwise comparisons ($k=7$), the adjusted $p$-value is:
+    \begin{equation}
+        p_{\text{adj}} = 7 \times 0.007812 = \mathbf{0.0547} > 0.05.
+    \end{equation}
+    Consequently, under strict family-wise error control at $\alpha = 0.05$, \textbf{the performance difference between M5 and M2 does not achieve statistical significance}. It represents a strong, consistent directional trend ($8$ wins out of $8$), but falls just short of the conservative threshold.
+    \item \textbf{M5 vs. M3 (In-Situ CV Weighting):} Comparing M5 ($0.8098$) against M3 ($0.8100$) reveals $3$ wins, $4$ losses, and $1$ exact tie (\texttt{sonar}: $0.775031$). The Wilcoxon statistic is $W = 14.0$, yielding an exact raw $p = 1.0000$ and a Kerby rank-biserial effect size of:
+    \begin{equation}
+        r_{rb} = \frac{14.0 - 14.0}{28.0} = \mathbf{0.0000}.
+    \end{equation}
+    Under Holm correction, $p_{\text{adj}} = 1.0000$. \textbf{There is no statistically detectable difference between M5 and M3}. Blending the offline historical robustness prior provides zero empirical benefit over in-situ cross-validation alone.
+    \item \textbf{M5 vs. Caruana Greedy Selection:} M5 wins on $5$ datasets and loses on $3$ ($W = 17.0$, raw $p = 0.9453$, Holm $p_{\text{adj}} = 1.0000$, $r_{rb} = +0.0556$). M5 and Caruana are statistically indistinguishable.
+    \item \textbf{M5 vs. KNORA Variants:} M5 is statistically indistinguishable from KNORA-E ($W = 18.0$, Holm $p_{\text{adj}} = 1.0000$) and KNORA-U ($W = 7.0$, Holm $p_{\text{adj}} = 0.7422$).
+    \item \textbf{M5 vs. Single-Model Selection (M1 and M4):} Although M5 achieves substantial mean gains ($+0.0211$ vs. M1, $+0.0179$ vs. M4), pairwise significance is not reached after conservative Holm correction ($p_{\text{adj}} = 0.4688$ for M1; $p_{\text{adj}} = 1.0000$ for M4), constrained by the sample size of $N=8$ datasets.
+\end{enumerate}
+
+\input{tables/tab8_heldout_severity.tex}
+
+\subsection{Held-Out Severity Evaluation (280 Conditions)}
+To evaluate whether model selection strategies generalize beyond the discrete calibration grid, Phase~7 evaluated 280 intermediate conditions at held-out severities $s \in \{0.15, 0.25\}$ across five seeds (Table~\ref{tab:heldout_severity}). 
+
+Both M3 ($0.7963$) and M5 ($0.7961$) maintain smooth interpolation trajectories, trailing the theoretical Oracle ($0.8139$) by less than $0.018$ Macro-F1. In contrast, single-model selection M1 experiences steep degradation ($0.7758$, a $-0.0381$ gap to Oracle), confirming that in-situ soft-voting ensembling reliably buffers against intermediate corruption levels without suffering degradation cliffs.
+
+\input{tables/tab9_unseen_transfer.tex}
+
+\subsection{Zero-Shot Transfer to Unseen Datasets ($N=2$ Descriptive Case Studies)}
+Table~\ref{tab:unseen_transfer} presents the evaluation on the two strictly isolated transfer datasets: \texttt{adult} ($N=48,842$) and \texttt{letter} ($N=20,000$). Each dataset was tested across 75 online conditions using the pre-frozen prior $P_{\text{global}}$ and frozen $\alpha^* = 0.25$.
+
+The exact test-partition parquet averages are:
+\begin{itemize}
+    \item \textbf{\texttt{adult}:} M3 Macro-F1 = $0.786097$ ($\approx \mathbf{0.7861}$), M5 Macro-F1 = $0.786427$ ($\approx \mathbf{0.7864}$). M5 achieves a minor $+0.0003$ gain.
+    \item \textbf{\texttt{letter}:} M3 Macro-F1 = $0.937219$ ($\approx \mathbf{0.9372}$), M5 Macro-F1 = $0.936717$ ($\approx \mathbf{0.9367}$). M3 holds a minor $+0.0005$ lead.
+    \item \textbf{Descriptive Grand Mean ($N=2$):} M3 = $\frac{0.786097 + 0.937219}{2} = \mathbf{0.8617}$; M5 = $\frac{0.786427 + 0.936717}{2} = \mathbf{0.8616}$.
+\end{itemize}
+
+\textbf{Methodological Qualification:} Because $N=2$ tasks provide insufficient sample size for inferential hypothesis testing, these transfer results are interpreted strictly as \textbf{descriptive case studies}. They confirm that transferring offline robustness priors into novel tasks preserves predictive stability without catastrophic failure, but does not enhance performance beyond in-situ cross-validation alone.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/fig2_degradation_profiles.pdf}
+\caption{Algorithmic Degradation Profiles across the Four Controlled Perturbation Modalities. Horizontal bars depict the mean drop in Macro-F1 ($\Delta$) relative to uncorrupted performance across 120 conditions per perturbation family.}
+\label{fig:degradation_profiles}
+\end{figure*}
+
+\input{tables/tab6_perturbation_breakdown.tex}
+
+\subsection{Modality-Specific Degradation Trajectories}
+Figure~\ref{fig:degradation_profiles} and Table~\ref{tab:perturbation_breakdown} illustrate how algorithm families respond to distinct perturbation modalities ($n=120$ conditions per family across numeric datasets):
+\begin{enumerate}
+    \item \textbf{Tukey Outliers:} Extreme outliers induce dramatic algorithmic divergence. Tree-based models exhibit outstanding intrinsic resistance: XGBoost drops by only $\Delta = 0.0195$, Decision Tree by $\Delta = 0.0262$, and Random Forest by $\Delta = 0.0309$. Conversely, distance- and margin-based classifiers experience catastrophic failure: Logistic Regression drops by $\Delta = 0.1122$, SVM (RBF) by $\Delta = 0.1329$, and KNN by $\Delta = 0.1470$. Crucially, static equal-weight voting (M2) collapses ($0.7164$), because corrupted distance models contaminate the average. In contrast, temperature-scaled soft-voting (M3: $0.7510$; M5: $0.7498$) automatically down-weights corrupted models, preserving ensemble resilience.
+    \item \textbf{Label Noise:} Under symmetric label noise, Decision Trees exhibit extreme vulnerability, dropping by $\Delta = 0.0618$ Macro-F1. SVM ($0.0239$) and Random Forest ($0.0241$) display superior noise resilience. Ensembling proves decisive under label noise: M5 ($0.8164$) outperforms single-model selection M1 ($0.7735$) by $+0.0429$ Macro-F1.
+    \item \textbf{Gaussian Noise and Missingness:} Tree ensembles consistently outperform linear baselines, but all models degrade gracefully ($\Delta \le 0.0267$). Continuous soft-voting ensembling provides a consistent $+0.012$ Macro-F1 buffer over single-model selection.
+\end{enumerate}

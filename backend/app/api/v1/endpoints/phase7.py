@@ -40,7 +40,7 @@ def get_phase7_status():
 
     # Amendments
     amendments = []
-    for am_name in ["phase7_plan_amendment_1.yaml", "phase7_plan_amendment_2.yaml"]:
+    for am_name in ["phase7_plan_amendment_1.yaml", "phase7_plan_amendment_2.yaml", "phase7_plan_amendment_3.yaml"]:
         am_path = CONFIG_DIR / am_name
         if am_path.exists():
             raw = am_path.read_bytes()

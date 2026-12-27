@@ -1,0 +1,72 @@
+\section{Discussion and Mechanistic Interpretation}
+\label{sec:discussion}
+
+This section analyzes the mechanistic foundations of our empirical findings, examines why historical robustness priors yield performance parity with in-situ cross-validation, investigates the failure of classical meta-features under data quality variations, and discusses practical engineering implications.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.88\textwidth]{figures/fig5_alpha_sensitivity.pdf}
+\caption{Sensitivity Analysis of the Prior Blending Parameter $\alpha$. Left: Grand validation Macro-F1 across 520 conditions as $\alpha$ varies from $0.0$ (pure CV) to $1.0$ (pure prior). Right: Distribution of optimal $\alpha^*$ across the eight Leave-One-Dataset-Out (LODO) validation folds, where five out of eight folds select $\alpha^* = 0.25$.}
+\label{fig:alpha_sensitivity}
+\end{figure*}
+
+\subsection{Why Does In-Situ Soft-Voting Outperform Single-Model Selection?}
+A central empirical finding of this work is that in-situ soft-voting ensembling (M3 and M5) consistently outperforms single-model argmax cross-validation selection (M1), achieving a $+0.0211$ Macro-F1 advantage ($0.8098$ vs. $0.7887$) and winning on seven out of eight benchmark domains. 
+
+The mechanism driving this performance gap lies in the \textbf{epistemic vulnerability of argmax selection under active corruption}. Under clean regimes, 3-fold cross-validation reliably identifies the optimal hypothesis. Under severe localized perturbations---such as 30\% label noise or Tukey-type outliers---cross-validation scores become noisy and high-variance. In-situ argmax selection locks deterministically onto a single model family that may exploit an idiosyncratic artifact of a specific corrupted fold. When evaluated on the test partition, this single model suffers severe misclassification cascades.
+
+In contrast, temperature-scaled soft-voting ensembling ($\tau = 0.25$, Equation~\ref{eq:softmax}) functions as a \textbf{continuous, soft model pruning mechanism}. Rather than abruptly discarding five out of six models, it scales weights smoothly according to relative empirical competence:
+\begin{itemize}
+    \item When outlier corruption collapses distance-based models (e.g., KNN dropping to $0.1470$ Macro-F1), their softmax weights decay toward zero ($w_{\text{KNN}} \approx 0.01$), shielding the ensemble from contamination without requiring hard, manual thresholding.
+    \item Under label noise, where Decision Trees experience catastrophic degradation ($\Delta = 0.0618$), the ensemble dynamically reallocates predictive weight to robust tree ensembles (Random Forest and XGBoost), maintaining an overall Macro-F1 of $0.8164$ ($+0.0429$ over M1).
+    \item Crucially, this soft-weighting avoids the fatal flaw of uniform equal-weight voting (M2), which treats all models identically and collapses under outlier noise ($0.7164$ Macro-F1) because degraded models drag down the consensus.
+\end{itemize}
+
+\subsection{The Role of Historical Priors: Explaining Empirical Parity (M5 vs. M3)}
+A critical finding of our study---answering RQ2---is that combining historical offline robustness priors with in-situ cross-validation weights (M5) provides \textbf{no statistically detectable advantage} over in-situ cross-validation alone (M3):
+\begin{align}
+    \text{M5} &= 0.8098 \quad \text{vs.} \quad \text{M3} = 0.8100, \nonumber \\
+    W &= 14.0, \quad p = 1.0000, \quad r_{rb} = 0.0000.
+\end{align}
+
+To understand this empirical parity, we examine the LODO validation response curves illustrated in Figure~\ref{fig:alpha_sensitivity}. When evaluating candidate values of $\alpha$ on the validation partitions across the 520 conditions, the validation Macro-F1 values are:
+\begin{align}
+    \alpha &\in \{0.0, 0.25, 0.50, 0.75, 1.0\} \nonumber \\
+    &\implies \{0.8088, 0.8086, 0.8082, 0.8062, 0.8033\}.
+\end{align}
+Two structural factors explain this flat response curve:
+\begin{enumerate}
+    \item \textbf{Information Redundancy:} In-situ 3-fold cross-validation on the corrupted training split already observes the empirical degradation induced by the active perturbation. If outliers have contaminated the feature space, the out-of-fold performance $v_k$ of KNN and Logistic Regression will directly plummet during cross-validation. Consequently, $\hat{v}$ already captures the necessary relative penalization, rendering the static prior $P_{\text{global}}$ largely redundant.
+    \item \textbf{Prior Blunting Across Heterogeneous Modalities:} The historical prior $P_{\text{global}}$ is an omnibus distribution averaged across all four perturbation types. However, algorithmic resilience is inherently modality-dependent: linear models resist MCAR missingness but collapse under outliers; decision trees resist outliers but collapse under label noise. A static, modality-agnostic prior acts as a mild regularizer, dampening the sharp penalizations that in-situ cross-validation naturally computes.
+\end{enumerate}
+This finding provides a vital cautionary boundary for meta-learning in tabular domains: \emph{unless historical priors can be dynamically conditioned on accurate, fine-grained corruption diagnostics, generic historical priors cannot surpass in-situ cross-validation.}
+
+\subsection{Why Did Classical Meta-Features Fail Under Data Quality Variations?}
+A widespread assumption in automated machine learning literature is that dataset statistical meta-features (e.g., skewness, kurtosis, mutual information, class entropy) can forecast algorithmic suitability and guide model selection~\cite{Parmezan2021MetaFeature,Uddin2024MetaFeatures}. In Phase~4 of our research program, we systematically evaluated whether 17 standard statistical and information-theoretic meta-features could predict algorithmic degradation slopes under corruption across the knowledge-base datasets.
+
+The empirical result was decisive: across 204 Benjamini-Hochberg \FDR{}-corrected correlation tests, \textbf{203 out of 204 tests yielded adjusted $p$-values exceeding $0.80$} ($p_{\text{adj}} > 0.80$). Classical meta-features demonstrated virtually zero correlation with empirical degradation rates.
+
+This failure stems from a fundamental conceptual mismatch:
+\begin{itemize}
+    \item Standard meta-features characterize the \emph{static, global geometry} of the uncorrupted feature distribution (e.g., average feature variance or global label entropy).
+    \item Degradation trajectories under corruption, however, depend on the \emph{interaction between a specific mathematical distortion operator and an algorithm's unique inductive bias}. For example, Tukey outliers do not alter the classification boundary of a decision tree (which relies solely on rank-ordered monotonic splits), but catastrophically distort the hyperplanes of $L_2$-regularized logistic regression and the distance metric of $k$-NN. Simple univariate summary statistics cannot capture these multi-dimensional inductive interactions.
+\end{itemize}
+
+\subsection{Vulnerability of Local Dynamic Selection in Tabular Domains}
+A surprising outcome of our Amendment~4 benchmark is that established Dynamic Ensemble Selection algorithms---KNORA-Eliminate ($0.8083$) and KNORA-Union ($0.8051$)---underperformed global ensembling strategies (M5: $0.8098$; M3: $0.8100$; Caruana: $0.8099$), \textbf{despite KNORA having privileged access to an uncorrupted validation partition (20\%)}.
+
+This dynamic selection penalty is explained by the findings of Walmsley et al.~\cite{Walmsley2022LabelNoise}. Dynamic selection relies on identifying a query instance's $k$-nearest neighbors in validation space to estimate local classifier competence. In tabular feature spaces:
+\begin{enumerate}
+    \item Tabular feature distributions lack continuous manifold structures, making Euclidean neighborhood graphs noisy and high-dimensional.
+    \item When test data suffers from feature noise or missingness, query instances project into erroneous regions of the validation feature space, querying the wrong local competence regions.
+    \item Hard dynamic filtering (e.g., KNORA-E eliminating any model that makes a single error in the 7-instance neighborhood) produces extreme variance at inference time.
+\end{enumerate}
+In contrast, corpus-level soft-voting ensembling (M3, M5, Caruana) integrates predictions globally, providing superior regularized stability across corrupted tabular instances.
+
+\subsection{Practical Guidelines for Tabular ML Pipelines}
+Based on these findings, we offer three concrete recommendations for engineering resilient machine learning pipelines:
+\begin{enumerate}
+    \item \textbf{Decommission Argmax Selection for Tabular Data:} Automated pipelines should never commit to a single best model based on clean or unmonitored validation scores. Continuous soft-voting ensembling over diverse model families confers immediate resilience against unobserved data quality drops.
+    \item \textbf{Replace Equal-Weight Voting with Softmax In-Situ Weighting:} Static uniform ensembling is vulnerable to catastrophic contamination under outlier noise. Deploying temperature-scaled in-situ cross-validation ($\tau = 0.25$) provides automated model pruning without the operational fragility of dynamic local selection.
+    \item \textbf{Avoid Uncalibrated Historical Priors:} In the absence of confirmed, modality-specific corruption detectors, practitioners should rely on in-situ cross-validation on incoming batches rather than imposing generic historical meta-learning priors.
+\end{enumerate}

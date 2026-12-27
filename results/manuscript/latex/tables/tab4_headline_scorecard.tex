@@ -1,0 +1,26 @@
+\begin{table*}[t]
+\centering
+\small
+\caption{Master Headline Performance Scorecard Across 520 Matched Knowledge-Base Conditions.}
+\label{tab:headline_scorecard}
+\begin{tabular}{ccllcc}
+\toprule
+\textbf{Rank} & \textbf{Method Key} & \textbf{Selection Paradigm} & \textbf{Validation Data Partition Access} & \textbf{Dataset-Weighted F1} & \textbf{Condition-Weighted F1} \\
+\midrule
+--- & \textbf{Oracle Ceiling\textsuperscript{*}} & Optimal Model per Condition & Test Partition Oracle (Information Leak) & \textbf{0.8268} & 0.8047 \\
+1 & \textbf{M3} & Softmax In-Situ CV Ensemble ($\tau=0.25$) & Corrupted Training Folds (3-Fold CV) & \textbf{0.8100} & 0.7853 \\
+2 & \textbf{Caruana} & Forward Greedy Selection ($B=20$) & Uncorrupted Clean Validation (20\%) & \textbf{0.8099} & 0.7848 \\
+3 & \textbf{M5} & RobustSelect Adaptive Hybrid ($\alpha^*=0.25$) & Corrupted Training Folds + Historical Prior & \textbf{0.8098} & 0.7851 \\
+4 & \textbf{KNORA-E} & Dynamic Oracle Eliminate ($k=7$) & Uncorrupted Clean Validation (20\%) & \textbf{0.8083} & 0.7831 \\
+5 & \textbf{KNORA-U} & Dynamic Oracle Union ($k=7$) & Uncorrupted Clean Validation (20\%) & \textbf{0.8051} & 0.7801 \\
+6 & \textbf{Prior-Only} & Historical Meta-Prior ($P_{\text{global}}$) & Offline Knowledge Base (No In-Situ Data) & \textbf{0.8037} & 0.7789 \\
+7 & \textbf{M2} & Uniform Equal-Weight Voting ($w_i=1/6$) & None (Static Ensemble) & \textbf{0.7966} & 0.7707 \\
+8 & \textbf{M4} & Historical Best Model (Adapted from Li et al.) & Offline Knowledge Base (No In-Situ Data) & \textbf{0.7919} & 0.7751 \\
+9 & \textbf{M1} & In-Situ Argmax CV Single Model & Corrupted Training Folds (3-Fold CV) & \textbf{0.7887} & 0.7682 \\
+\bottomrule
+\end{tabular}
+\begin{flushleft}
+\footnotesize
+\textsuperscript{*}The Oracle Ceiling evaluates the best base model on the test partition directly and serves as a theoretical performance ceiling rather than an operational model selection algorithm.
+\end{flushleft}
+\end{table*}

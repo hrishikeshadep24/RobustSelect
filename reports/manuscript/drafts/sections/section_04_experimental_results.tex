@@ -1,0 +1,207 @@
+% ==============================================================================
+% SECTION IV: EXPERIMENTAL SETUP AND RESULTS
+% Project: RobustSelect — Adaptive Model Selection Under Data Quality Variations
+% Target Length: ~1.5-1.8 pages (Two-Column Format, Dense Academic Presentation)
+% Governing Standard: IEEE Conference Blueprint & Section Writing Checklist
+% ==============================================================================
+
+\section{Experimental Setup and Results}
+\label{sec:experimental_results}
+
+\subsection{Experimental Datasets and Configuration}
+\label{subsec:datasets_config}
+
+We evaluate RobustSelect across ten tabular benchmarks sourced from OpenML, spanning diverse sample sizes, dimensionality, class balance, and feature modalities. 
+The experimental suite is partitioned into eight knowledge-base (KB) datasets used for historical profiling and leave-one-dataset-out (LODO) evaluation, and two held-out transfer datasets (Adult and Letter) reserved strictly for out-of-domain transfer assessment. 
+Dataset characteristics are summarized in Table~\ref{tab_datasets}.
+
+\begin{table}[t]
+\caption{Benchmark Dataset Characteristics}
+\label{tab_datasets}
+\centering
+\resizebox{\columnwidth}{!}{
+\begin{tabular}{|l|l|r|r|c|c|c|r|}
+\hline
+\textbf{Dataset} & \textbf{Domain} & \textbf{OpenML} & \textbf{Samples} & \textbf{Features} & \textbf{Num/Cat} & \textbf{Classes} & \textbf{Imbalance} \\ \hline
+\hline
+\multicolumn{8}{|l|}{\textit{Knowledge-Base Benchmarks ($N=8$)}} \\ \hline
+Wine Quality & Industrial & 40691 & 1,599 & 11 & 11 / 0 & 6 & 68.10 \\ \hline
+Mushroom & Biology & 24 & 8,124 & 22 & 0 / 22 & 2 & 1.07 \\ \hline
+Churn & Telecom & 40701 & 5,000 & 20 & 16 / 4 & 2 & 6.07 \\ \hline
+Glass & Industrial & 41 & 214 & 9 & 9 / 0 & 6 & 8.44 \\ \hline
+Sonar & Sensor & 40 & 208 & 60 & 60 / 0 & 2 & 1.14 \\ \hline
+Optdigits & Vision & 28 & 5,620 & 64 & 64 / 0 & 10 & 1.03 \\ \hline
+Banknote & Finance & 1462 & 1,372 & 4 & 4 / 0 & 2 & 1.25 \\ \hline
+Car Evaluation & Telecom & 991 & 1,728 & 6 & 0 / 6 & 2 & 2.34 \\ \hline
+\hline
+\multicolumn{8}{|l|}{\textit{Unseen Transfer Benchmarks ($N=2$)}} \\ \hline
+Adult & Census & 179 & 48,842 & 14 & 2 / 12 & 2 & 3.18 \\ \hline
+Letter & Vision & 6 & 20,000 & 16 & 16 / 0 & 26 & 1.11 \\ \hline
+\end{tabular}
+}
+\end{table}
+
+We consider four canonical data quality perturbations representing prevalent tabular corruptions: (1) Missing Completely at Random (MCAR), where feature entries are randomly masked; (2) Additive Gaussian feature noise ($\mu = 0, \sigma = s \cdot \sigma_{\text{feat}}$); (3) Tukey contamination outliers, replacing values with extreme values beyond $3 \times \text{IQR}$; and (4) Symmetric label noise, flipping true class targets uniformly across alternate classes. 
+Continuous feature corruptions (feature noise and outliers) are applied exclusively to numeric attributes, bypassing purely categorical benchmarks (Mushroom and Car Evaluation). 
+Main experimental severities span $s \in \{0.05, 0.10, 0.20, 0.30\}$, while intermediate severities $s \in \{0.15, 0.25\}$ are held out to test interpolation stability. 
+All evaluations are repeated across five canonical random seeds (42, 123, 456, 789, 1001), using Macro-F1 as the primary metric to ensure robustness against class imbalance.
+
+\subsection{Experimental Protocol and Evaluation Separation}
+\label{subsec:protocol_separation}
+
+To avoid circularity and information leakage, the experimental campaign enforces strict separation across three distinct operational scopes:
+
+\begin{enumerate}
+    \item \textbf{Offline Profiling (3,120 runs):} Profiles candidate models across 8 KB datasets, 4 perturbations, up to 4 severities, and 5 seeds. While an unconstrained full factorial design ($8 \times 6 \times 4 \times 4 \times 5$) would yield 3,840 runs, the actual profiling database contains exactly 3,120 runs due to dataset characteristics and experimental constraints: (a) numeric perturbations (feature noise and outliers) are excluded on the two purely categorical datasets (Mushroom and Car Evaluation, saving $2 \times 2 \times 4 \times 6 \times 5 = 480$ runs), and (b) label noise is evaluated across three severity tiers ($s \in \{0.05, 0.10, 0.20\}$, saving $8 \times 1 \times 6 \times 5 = 240$ runs). Unseen transfer datasets and held-out severities are strictly quarantined.
+    \item \textbf{Phase 7 Evaluation (950 conditions):} Comprises 520 main KB conditions ($s \in \{0.05, 0.10, 0.20, 0.30\}$), 280 held-out severity conditions ($s \in \{0.15, 0.25\}$), and 150 unseen transfer conditions (Adult and Letter).
+    \item \textbf{Amendment 4 Matched External Benchmark (520 conditions):} Benchmarks RobustSelect against Caruana greedy selection and KNORA dynamic selection on identical main-grid KB splits.
+\end{enumerate}
+
+During online evaluation, candidate classifiers are trained strictly on corrupted training folds ($D_{\text{train}} \sim P_{\text{corrupt}}$). 
+Preprocessing transformations (median/mode imputation, one-hot encoding, and standard scaling) and SVM Platt calibration are fitted strictly within training folds. 
+Test partitions remain sealed until final evaluation; access to test split indices during training and cross-validation is intercepted and prohibited (enforced via \texttt{SafeSplitDict}). 
+Test split access is restricted to a single read per dataset-seed partition (exactly 50 partition reads for Phase 7 across 10 datasets $\times$ 5 seeds; 40 reads for Amendment 4 across 8 datasets $\times$ 5 seeds), tracked by an append-only intent and commit ledger with SHA-256 partition checksum verification and in-memory split caching in \texttt{phase7\_eval.py}. 
+Crucially, external baselines (Caruana, KNORA-E, KNORA-U) access an \textit{uncorrupted} 20\% validation split ($D_{\text{val}} \sim P_{\text{clean}}$), creating an informational asymmetry favoring the baselines over RobustSelect.
+
+\begin{figure}[t]
+\centerline{\includegraphics[width=0.92\columnwidth]{figures/fig2_vulnerability_heatmap.pdf}}
+\caption{Algorithmic Vulnerability Profiles across corruption modalities. Cell values report mean absolute degradation drop $\Delta = F_1^{\text{clean}} - F_1^{\text{corrupt}}$ across five seeds on the knowledge-base benchmarks. Distance- and margin-based models suffer severe degradation under outliers, whereas ensemble tree architectures maintain structural resilience.}
+\label{fig_heatmap}
+\end{figure}
+
+\subsection{Algorithmic Vulnerability Profiles}
+\label{subsec:vulnerability_profiles}
+
+Fig.~\ref{fig_heatmap} illustrates the empirical vulnerability matrix across the six candidate classifier families and four corruption modalities, reporting mean absolute degradation drop $\Delta = F_1^{\text{clean}} - F_1^{\text{corrupt}}$. 
+
+The empirical degradation patterns reveal pronounced architecture-specific failure modes:
+\begin{itemize}
+    \item \textbf{Outlier Contamination:} Induces catastrophic degradation in distance- and margin-sensitive classifiers: KNN ($\Delta = 0.1470$), SVM ($\Delta = 0.1329$), and Logistic Regression ($\Delta = 0.1122$). Conversely, tree ensembles demonstrate exceptional resistance: XGBoost ($\Delta = 0.0195$), Decision Trees ($\Delta = 0.0262$), and Random Forest ($\Delta = 0.0309$).
+    \item \textbf{Feature Noise:} XGBoost ($\Delta = 0.0065$) and Random Forest ($\Delta = 0.0096$) display strong resilience, whereas single Decision Trees ($\Delta = 0.0181$), KNN ($\Delta = 0.0183$), and SVM ($\Delta = 0.0190$) incur substantially higher degradation.
+    \item \textbf{Label Noise:} Induces widespread performance degradation across all model families. Decision Trees suffer the steepest decline ($\Delta = 0.0619$), reflecting susceptibility to corrupted split thresholds, whereas calibrated SVM ($\Delta = 0.0239$) and Random Forest ($\Delta = 0.0241$) remain comparatively stable.
+    \item \textbf{MCAR Missingness:} Yields moderate and uniform degradation ($\Delta \in [0.0119, 0.0267]$) across all models under standard median/mode imputation.
+\end{itemize}
+
+These findings demonstrate that no individual classifier family dominates across all data quality perturbations, providing an empirical rationale for adaptive model selection.
+
+\subsection{Meta-Feature Predictability Analysis}
+\label{subsec:metafeature_analysis}
+
+A standard paradigm in meta-learning algorithm selection is predicting classifier performance via dataset meta-features~\cite{Li2022FeatureNearest,Tornede2023AlgorithmSelection}. 
+To test whether offline meta-features can predict perturbation vulnerability, we conducted 204 univariate Spearman rank correlation tests (9 dataset meta-features $\times$ 6 models $\times$ 4 perturbations) evaluated with 10,000 permutations and Benjamini-Hochberg False Discovery Rate (BH-FDR) correction.
+
+Strikingly, 203 of the 204 hypothesis tests yielded adjusted $p$-values exceeding 0.80 ($p_{\text{adj}} > 0.80$). 
+Only a single exploratory association survived FDR control: Random Forest degradation under label noise correlated positively with dataset class imbalance ratio ($\rho = 1.0, p_{\text{perm}} = 5 \times 10^{-5}, p_{\text{adj}} = 0.0102$). 
+However, leave-one-dataset-out jackknife testing confirmed this correlation is primarily driven by the extreme imbalance of Wine Quality ($\text{IR} = 68.10$). 
+Furthermore, a Mantel matrix permutation test between standardized meta-feature Euclidean distances and empirical degradation profiles revealed no statistically significant correlation ($r = -0.2117, p = 0.4239$, 10,000 permutations).
+
+Within the scope of these eight benchmarks, dataset summary statistics alone do not reliably predict classifier degradation under unobserved corruptions. 
+This finding demonstrates why static meta-learning selection frequently falters in data-centric settings and motivates dynamic in-situ adaptation.
+
+\begin{table*}[t]
+\caption{Master Performance Scorecard: Macro-F1 Across 520 Matched Knowledge-Base Conditions}
+\label{tab_master_scorecard}
+\centering
+\small
+\resizebox{\textwidth}{!}{
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{|l|c|c|c|c|c|c|c|}
+\hline
+\textbf{Model Selection Strategy} & \textbf{Dataset-Weighted} & \textbf{Condition-Weighted} & \textbf{Missing MCAR} & \textbf{Feature Noise} & \textbf{Outlier Contam.} & \textbf{Label Noise} & \textbf{Clean Val} \\
+& \textbf{Macro-F1 (Grand)} & \textbf{Macro-F1 (Grand)} & ($N=160$) & ($N=120$) & ($N=120$) & ($N=120$) & \textbf{Access?} \\ \hline
+\hline
+\multicolumn{8}{|l|}{\textit{Theoretical Upper Bound}} \\ \hline
+Oracle Ceiling (Non-deployable) & 0.8268 & 0.8047 & 0.8316 & 0.7875 & 0.7659 & 0.8248 & Yes (Test) \\ \hline
+\hline
+\multicolumn{8}{|l|}{\textit{External Baselines (Methodological Asymmetry)}} \\ \hline
+M3 (In-Situ CV Weighting) & \textbf{0.8100} & \textbf{0.7853} & 0.8073 & 0.7594 & \textbf{0.7510} & 0.8162 & \textbf{No} \\ \hline
+Caruana Greedy Selection ($B=20$)~\cite{Caruana2004Ensemble} & 0.8099 & 0.7848 & 0.8131 & \textbf{0.7617} & 0.7435 & 0.8113 & Yes (20\%) \\ \hline
+M5 (RobustSelect Hybrid) & 0.8098 & 0.7851 & 0.8072 & 0.7597 & 0.7498 & \textbf{0.8164} & \textbf{No} \\ \hline
+KNORA-E (Oracle Eliminate)~\cite{Ko2008KNORA,Cruz2018DESlib} & 0.8083 & 0.7831 & \textbf{0.8148} & 0.7574 & 0.7354 & 0.8144 & Yes (20\%) \\ \hline
+KNORA-U (Oracle Union)~\cite{Ko2008KNORA,Cruz2018DESlib} & 0.8051 & 0.7801 & 0.8111 & 0.7583 & 0.7295 & 0.8110 & Yes (20\%) \\ \hline
+\hline
+\multicolumn{8}{|l|}{\textit{Internal Baselines}} \\ \hline
+Prior-Only Soft Voting ($\alpha = 1.0$) & 0.8037 & 0.7789 & 0.8047 & 0.7573 & 0.7335 & 0.8116 & \textbf{No} \\ \hline
+M2 (Equal Weighting Ensemble) & 0.7966 & 0.7707 & 0.8041 & 0.7495 & 0.7164 & 0.8016 & \textbf{No} \\ \hline
+M4 (Historical Prior Baseline)~\cite{Li2022FeatureNearest} & 0.7919 & 0.7751 & 0.7935 & 0.7674 & 0.7484 & 0.7848 & \textbf{No} \\ \hline
+M1 (Best Single CV Model) & 0.7887 & 0.7682 & 0.7954 & 0.7503 & 0.7447 & 0.7735 & \textbf{No} \\ \hline
+\end{tabular}
+}
+\end{table*}
+
+\subsection{Primary Model Selection Benchmark}
+\label{subsec:primary_benchmark}
+
+Table~\ref{tab_master_scorecard} presents the master performance benchmark across all 520 matched knowledge-base conditions. 
+We report both dataset-weighted grand means (unweighted mean of dataset means across the eight benchmarks) and condition-weighted means, alongside breakdown by corruption modality.
+
+The empirical results establish three central findings:
+\begin{enumerate}
+    \item \textbf{In-Situ Adaptation Parity:} Proposed method M3 (In-Situ CV Weighting, Macro-F1 = 0.8100) and M5 (RobustSelect Hybrid, Macro-F1 = 0.8098) achieve competitive parity with the leading external benchmark, Caruana greedy selection (Macro-F1 = 0.8099). Crucially, M3 and M5 achieve this parity without access to uncorrupted validation data.
+    \item \textbf{Failure of Single-Model Selection:} Discrete selection strategies perform poorly under corruptions. Best Single CV (M1, Macro-F1 = 0.7887) and Historical Prior Selection (M4, Macro-F1 = 0.7919) lag behind continuous soft voting (M3 and M5) by over 2.0 percentage points. Under outlier contamination, M1 suffers severely due to argmax instability.
+    \item \textbf{Continuous Softmax vs. Uniform Voting:} Uniform equal weighting (M2, Macro-F1 = 0.7966) incurs substantial degradation under outlier noise (0.7164 vs. 0.7510 for M3), because corrupted candidate models contaminate the unweighted ensemble. Softmax temperature weighting ($\tau = 0.25$) successfully dampens compromised models.
+\end{enumerate}
+
+\subsection{Statistical Comparisons and Significance Testing}
+\label{subsec:statistical_tests}
+
+To evaluate statistical significance across the eight benchmark datasets, we execute non-parametric hypothesis testing following standard ML evaluation guidelines. 
+A Friedman omnibus test across the evaluated model selection strategies confirms statistically significant differences in algorithm rankings ($Q = 20.8331, df = 7, p = 0.004025$).
+
+Table~\ref{tab_statistical_tests} reports post-hoc paired Wilcoxon signed-rank tests with step-down Holm-Bonferroni family-wise error rate adjustment, evaluated with M5 as the primary comparator.
+
+\begin{table}[t]
+\caption{Statistical Comparisons and Effect Sizes (Comparator: Method M5)}
+\label{tab_statistical_tests}
+\centering
+\resizebox{\columnwidth}{!}{
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{|l|c|c|c|c|c|c|}
+\hline
+\textbf{Comparison (vs. M5)} & \textbf{Diff.} & \textbf{W/L/T} & \textbf{$W$} & \textbf{Raw $p$} & \textbf{Holm $p$} & \textbf{$r_{rb}$} \\ \hline
+\hline
+M5 vs. M2 (Equal Weighting) & +0.0132 & 8 / 0 / 0 & 0.0 & 0.0078 & 0.0547 & +1.0000 \\ \hline
+M5 vs. M1 (Best Single CV) & +0.0211 & 7 / 1 / 0 & 5.0 & 0.0781 & 0.4688 & +0.7222 \\ \hline
+M5 vs. KNORA-U & +0.0046 & 6 / 2 / 0 & 7.0 & 0.1484 & 0.7422 & +0.6111 \\ \hline
+M5 vs. M4 (Historical Prior) & +0.0179 & 5 / 3 / 0 & 10.0 & 0.3125 & 1.0000 & +0.4444 \\ \hline
+M5 vs. Caruana Greedy Selection & -0.0002 & 5 / 3 / 0 & 17.0 & 0.9453 & 1.0000 & +0.0556 \\ \hline
+M5 vs. KNORA-E & +0.0015 & 4 / 4 / 0 & 18.0 & 1.0000 & 1.0000 & 0.0000 \\ \hline
+M5 vs. M3 (In-Situ CV Weighting) & -0.0002 & 3 / 4 / 1 & 14.0 & 1.0000 & 1.0000 & 0.0000 \\ \hline
+\end{tabular}
+}
+\end{table}
+
+\textbf{Statistical Integrity Interpretation:}
+\begin{itemize}
+    \item \textbf{M5 vs. M2:} Although M5 achieves 8 wins across all 8 datasets with raw $p = 0.007812$ and maximum rank-biserial effect size ($r_{rb} = +1.0$), its Holm-adjusted $p$-value is $p_{\text{adj}} = 0.0547$. Because $p_{\text{adj}} > 0.05$, the comparison narrowly misses formal significance at the 5\% level. M5 cannot be claimed as statistically superior to M2.
+    \item \textbf{M5 vs. M3 and Caruana:} The Wilcoxon tests yield $p_{\text{adj}} = 1.0$ with near-zero mean differences ($-0.0002$) and a rank-biserial correlation of $r_{rb} = 0.0000$ (reflecting exact rank sum symmetry $W^+ = W^- = 14.0$ with the tie excluded), confirming strong empirical parity rather than statistical dominance.
+\end{itemize}
+
+\begin{figure}[t]
+\centerline{\includegraphics[width=0.92\columnwidth]{figures/fig3_severity_trajectories.pdf}}
+\caption{Model selection Macro-F1 trajectories across corruption severities on the knowledge-base benchmarks. Intermediate severities ($s \in \{0.15, 0.25\}$, shaded bands) were held out during prior construction. Methods M3 and M5 maintain smooth, monotonic interpolation across held-out noise levels. Note: Caruana was evaluated strictly on main-grid severities ($s \in \{0.05, 0.10, 0.20, 0.30\}$).}
+\label{fig_trajectories}
+\end{figure}
+
+\subsection{Held-Out Severity and Unseen Transfer Evaluation}
+\label{subsec:heldout_transfer}
+
+To evaluate model selection resilience beyond the training grid, we analyze performance across held-out corruption severities and unseen transfer benchmarks.
+
+\subsubsection{Held-Out Severity Interpolation}
+Fig.~\ref{fig_trajectories} displays performance trajectories across corruption severities $s \in [0.05, 0.30]$. 
+Across all 280 held-out intermediate severity runs ($s \in \{0.15, 0.25\}$), M3 (dataset-weighted Macro-F1 = 0.8003) and M5 (0.8002) track the non-deployable Oracle ceiling (0.8156) with high fidelity and empirical parity. 
+In comparison, Prior-Only achieves 0.7923, M2 achieves 0.7861, M4 drops to 0.7736, and M1 degrades to 0.7705 (dropping to 0.7529 at $s=0.25$). 
+Continuous in-situ cross-validation weighting enables stable interpolation across intermediate noise levels without requiring severity-specific calibration.
+
+\subsubsection{Unseen Transfer Evaluation}
+On the two unseen transfer datasets (Adult and Letter, 150 conditions evaluated with pre-frozen $\alpha^* = 0.25$), candidate methods achieve:
+\begin{itemize}
+    \item \textbf{Adult (Census, $N=48,842$):} M5 Macro-F1 = 0.7864; M3 = 0.7861; M1 = 0.7881; M2 = 0.7829; Oracle = 0.7889.
+    \item \textbf{Letter (Vision, $N=20,000$):} M5 Macro-F1 = 0.9367; M3 = 0.9372; M1 = 0.9274; M2 = 0.9235; Oracle = 0.9303.
+    \item \textbf{Descriptive Transfer Mean ($N=2$):} M5 = 0.8616; M3 = 0.8617; Oracle = 0.8596.
+\end{itemize}
+These transfer findings confirm that continuous in-situ weighting transfers effectively to large, high-dimensional datasets without performance collapse. 
+However, because this evaluation comprises only two datasets ($N=2$), these results represent descriptive evidence rather than an inferential claim of universal generalizability.

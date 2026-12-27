@@ -1,0 +1,552 @@
+{
+  "status": "completed",
+  "plan_hash": "2fa074f41d84c5d76455183163a3341e5cad79e8bfbc47de1666255f63554700",
+  "pilot_info": {
+    "status": "completed",
+    "title": "Phase 7 Pilot \u2014 Validation-Only; Not Final Evaluation",
+    "mode": "validation_only",
+    "plan_hash": "2fa074f41d84c5d76455183163a3341e5cad79e8bfbc47de1666255f63554700",
+    "n_conditions_completed": 56,
+    "test_reads_consumed": 0,
+    "wall_time_sec": 5286.61,
+    "dataset_summaries": [
+      {
+        "dataset": "wine-quality",
+        "category": "knowledge_base",
+        "n_conditions": 16,
+        "m1_best_single": 0.3036,
+        "m2_equal_weight": 0.2955,
+        "m3_cv_weighted": 0.3007,
+        "m4_hist_selection": 0.3044,
+        "m5_adaptive": 0.3019,
+        "ref_oracle": 0.321,
+        "ref_prior_only": 0.3018
+      },
+      {
+        "dataset": "churn",
+        "category": "knowledge_base",
+        "n_conditions": 16,
+        "m1_best_single": 0.8674,
+        "m2_equal_weight": 0.8229,
+        "m3_cv_weighted": 0.87,
+        "m4_hist_selection": 0.873,
+        "m5_adaptive": 0.8678,
+        "ref_oracle": 0.8758,
+        "ref_prior_only": 0.8529
+      },
+      {
+        "dataset": "car-evaluation",
+        "category": "knowledge_base",
+        "n_conditions": 8,
+        "m1_best_single": 0.8164,
+        "m2_equal_weight": 0.9226,
+        "m3_cv_weighted": 0.9318,
+        "m4_hist_selection": 0.8293,
+        "m5_adaptive": 0.9316,
+        "ref_oracle": 0.9407,
+        "ref_prior_only": 0.9257
+      },
+      {
+        "dataset": "letter",
+        "category": "unseen",
+        "n_conditions": 8,
+        "m1_best_single": 0.9318,
+        "m2_equal_weight": 0.9292,
+        "m3_cv_weighted": 0.9405,
+        "m4_hist_selection": 0.9274,
+        "m5_adaptive": 0.9406,
+        "ref_oracle": 0.9342,
+        "ref_prior_only": 0.9377
+      },
+      {
+        "dataset": "adult",
+        "category": "unseen",
+        "n_conditions": 8,
+        "m1_best_single": 0.7962,
+        "m2_equal_weight": 0.7881,
+        "m3_cv_weighted": 0.7927,
+        "m4_hist_selection": 0.7969,
+        "m5_adaptive": 0.7927,
+        "ref_oracle": 0.7969,
+        "ref_prior_only": 0.7885
+      }
+    ],
+    "perturbation_summaries": [
+      {
+        "perturbation": "missing_mcar",
+        "n_conditions": 16,
+        "m1_best_single": 0.748,
+        "m2_equal_weight": 0.7284,
+        "m3_cv_weighted": 0.7453,
+        "m4_hist_selection": 0.7224,
+        "m5_adaptive": 0.7451,
+        "ref_oracle": 0.76,
+        "ref_prior_only": 0.7367
+      },
+      {
+        "perturbation": "feature_noise",
+        "n_conditions": 12,
+        "m1_best_single": 0.6765,
+        "m2_equal_weight": 0.6653,
+        "m3_cv_weighted": 0.6823,
+        "m4_hist_selection": 0.6868,
+        "m5_adaptive": 0.6824,
+        "ref_oracle": 0.6912,
+        "ref_prior_only": 0.6761
+      },
+      {
+        "perturbation": "outlier",
+        "n_conditions": 12,
+        "m1_best_single": 0.6788,
+        "m2_equal_weight": 0.6488,
+        "m3_cv_weighted": 0.6824,
+        "m4_hist_selection": 0.6786,
+        "m5_adaptive": 0.6811,
+        "ref_oracle": 0.6812,
+        "ref_prior_only": 0.6701
+      },
+      {
+        "perturbation": "label_noise",
+        "n_conditions": 16,
+        "m1_best_single": 0.6788,
+        "m2_equal_weight": 0.7244,
+        "m3_cv_weighted": 0.7344,
+        "m4_hist_selection": 0.7078,
+        "m5_adaptive": 0.7344,
+        "ref_oracle": 0.7434,
+        "ref_prior_only": 0.7343
+      }
+    ],
+    "severity_summaries": [
+      {
+        "severity": 0.05,
+        "n_conditions": 28,
+        "m1_best_single": 0.7238,
+        "m2_equal_weight": 0.7126,
+        "m3_cv_weighted": 0.7273,
+        "m4_hist_selection": 0.7163,
+        "m5_adaptive": 0.7273,
+        "ref_oracle": 0.7349,
+        "ref_prior_only": 0.7223
+      },
+      {
+        "severity": 0.2,
+        "n_conditions": 28,
+        "m1_best_single": 0.6724,
+        "m2_equal_weight": 0.6808,
+        "m3_cv_weighted": 0.7031,
+        "m4_hist_selection": 0.6862,
+        "m5_adaptive": 0.7024,
+        "ref_oracle": 0.7123,
+        "ref_prior_only": 0.6952
+      }
+    ],
+    "overall_kb": {
+      "m1_best_single": 0.6625,
+      "m2_equal_weight": 0.6803,
+      "m3_cv_weighted": 0.7008,
+      "m4_hist_selection": 0.6689,
+      "m5_adaptive": 0.7004,
+      "ref_oracle": 0.7125,
+      "ref_prior_only": 0.6935
+    },
+    "overall_unseen": {
+      "m1_best_single": 0.864,
+      "m2_equal_weight": 0.8587,
+      "m3_cv_weighted": 0.8666,
+      "m4_hist_selection": 0.8621,
+      "m5_adaptive": 0.8666,
+      "ref_oracle": 0.8656,
+      "ref_prior_only": 0.8631
+    },
+    "overall_all": {
+      "m1_best_single": 0.7431,
+      "m2_equal_weight": 0.7517,
+      "m3_cv_weighted": 0.7671,
+      "m4_hist_selection": 0.7462,
+      "m5_adaptive": 0.7669,
+      "ref_oracle": 0.7737,
+      "ref_prior_only": 0.7613
+    },
+    "limitations": [
+      "Evaluated strictly on validation partitions (Phase 2 & Phase 5 unseen splits).",
+      "Zero held-out test split reads performed; all 50 authorized test reads remain unspent.",
+      "Sub-grid demonstration (56 conditions); does not constitute completion of the full 950-condition research plan.",
+      "Descriptive validation demonstration only; does not claim out-of-sample test superiority."
+    ]
+  },
+  "final_test_read_count": 50,
+  "expected_test_read_count": 50,
+  "wall_time_sec": 71.29,
+  "kb_dataset_rows": [
+    {
+      "dataset": "wine-quality",
+      "n_runs": 75,
+      "m1_best_single": 0.3098,
+      "m2_equal_weight": 0.3002,
+      "m3_cv_weighted": 0.312,
+      "m4_hist_selection": 0.318,
+      "m5_adaptive": 0.3156,
+      "ref_oracle": 0.3387,
+      "ref_prior_only": 0.3121
+    },
+    {
+      "dataset": "mushroom",
+      "n_runs": 35,
+      "m1_best_single": 0.9827,
+      "m2_equal_weight": 0.9988,
+      "m3_cv_weighted": 0.9996,
+      "m4_hist_selection": 0.9903,
+      "m5_adaptive": 0.9996,
+      "ref_oracle": 0.9997,
+      "ref_prior_only": 0.9991
+    },
+    {
+      "dataset": "churn",
+      "n_runs": 75,
+      "m1_best_single": 0.8563,
+      "m2_equal_weight": 0.8066,
+      "m3_cv_weighted": 0.8591,
+      "m4_hist_selection": 0.8607,
+      "m5_adaptive": 0.8603,
+      "ref_oracle": 0.864,
+      "ref_prior_only": 0.8358
+    },
+    {
+      "dataset": "glass",
+      "n_runs": 75,
+      "m1_best_single": 0.6305,
+      "m2_equal_weight": 0.6027,
+      "m3_cv_weighted": 0.6241,
+      "m4_hist_selection": 0.6081,
+      "m5_adaptive": 0.6182,
+      "ref_oracle": 0.6755,
+      "ref_prior_only": 0.5989
+    },
+    {
+      "dataset": "sonar",
+      "n_runs": 75,
+      "m1_best_single": 0.7069,
+      "m2_equal_weight": 0.7688,
+      "m3_cv_weighted": 0.775,
+      "m4_hist_selection": 0.7918,
+      "m5_adaptive": 0.775,
+      "ref_oracle": 0.8242,
+      "ref_prior_only": 0.7894
+    },
+    {
+      "dataset": "optdigits",
+      "n_runs": 75,
+      "m1_best_single": 0.9753,
+      "m2_equal_weight": 0.9763,
+      "m3_cv_weighted": 0.979,
+      "m4_hist_selection": 0.9736,
+      "m5_adaptive": 0.9793,
+      "ref_oracle": 0.977,
+      "ref_prior_only": 0.9777
+    },
+    {
+      "dataset": "banknote",
+      "n_runs": 75,
+      "m1_best_single": 0.9873,
+      "m2_equal_weight": 0.9879,
+      "m3_cv_weighted": 0.9897,
+      "m4_hist_selection": 0.9805,
+      "m5_adaptive": 0.9895,
+      "ref_oracle": 0.9944,
+      "ref_prior_only": 0.9866
+    },
+    {
+      "dataset": "car-evaluation",
+      "n_runs": 35,
+      "m1_best_single": 0.8607,
+      "m2_equal_weight": 0.9316,
+      "m3_cv_weighted": 0.9414,
+      "m4_hist_selection": 0.8119,
+      "m5_adaptive": 0.9406,
+      "ref_oracle": 0.9407,
+      "ref_prior_only": 0.9297
+    }
+  ],
+  "kb_overall": {
+    "dataset": "OVERALL",
+    "n_runs": 520,
+    "m1_best_single": 0.7887,
+    "m2_equal_weight": 0.7966,
+    "m3_cv_weighted": 0.81,
+    "m4_hist_selection": 0.7919,
+    "m5_adaptive": 0.8098,
+    "ref_oracle": 0.8268,
+    "ref_prior_only": 0.8037
+  },
+  "heldout_dataset_rows": [
+    {
+      "dataset": "wine-quality",
+      "n_runs": 40,
+      "m1_best_single": 0.3097,
+      "m2_equal_weight": 0.3003,
+      "m3_cv_weighted": 0.3098,
+      "m4_hist_selection": 0.3166,
+      "m5_adaptive": 0.3088,
+      "ref_oracle": 0.3289,
+      "ref_prior_only": 0.3082
+    },
+    {
+      "dataset": "mushroom",
+      "n_runs": 20,
+      "m1_best_single": 0.9412,
+      "m2_equal_weight": 0.9941,
+      "m3_cv_weighted": 0.9979,
+      "m4_hist_selection": 0.9671,
+      "m5_adaptive": 0.9978,
+      "ref_oracle": 0.9989,
+      "ref_prior_only": 0.9954
+    },
+    {
+      "dataset": "churn",
+      "n_runs": 40,
+      "m1_best_single": 0.8407,
+      "m2_equal_weight": 0.7974,
+      "m3_cv_weighted": 0.8434,
+      "m4_hist_selection": 0.8463,
+      "m5_adaptive": 0.8469,
+      "ref_oracle": 0.8502,
+      "ref_prior_only": 0.8233
+    },
+    {
+      "dataset": "glass",
+      "n_runs": 40,
+      "m1_best_single": 0.5992,
+      "m2_equal_weight": 0.5778,
+      "m3_cv_weighted": 0.6035,
+      "m4_hist_selection": 0.5812,
+      "m5_adaptive": 0.6014,
+      "ref_oracle": 0.6447,
+      "ref_prior_only": 0.5839
+    },
+    {
+      "dataset": "sonar",
+      "n_runs": 40,
+      "m1_best_single": 0.7197,
+      "m2_equal_weight": 0.7703,
+      "m3_cv_weighted": 0.7743,
+      "m4_hist_selection": 0.7715,
+      "m5_adaptive": 0.7743,
+      "ref_oracle": 0.8194,
+      "ref_prior_only": 0.7793
+    },
+    {
+      "dataset": "optdigits",
+      "n_runs": 40,
+      "m1_best_single": 0.9743,
+      "m2_equal_weight": 0.9743,
+      "m3_cv_weighted": 0.9784,
+      "m4_hist_selection": 0.9709,
+      "m5_adaptive": 0.9785,
+      "ref_oracle": 0.9756,
+      "ref_prior_only": 0.9763
+    },
+    {
+      "dataset": "banknote",
+      "n_runs": 40,
+      "m1_best_single": 0.9838,
+      "m2_equal_weight": 0.9809,
+      "m3_cv_weighted": 0.9878,
+      "m4_hist_selection": 0.9658,
+      "m5_adaptive": 0.9878,
+      "ref_oracle": 0.9903,
+      "ref_prior_only": 0.9784
+    },
+    {
+      "dataset": "car-evaluation",
+      "n_runs": 20,
+      "m1_best_single": 0.7955,
+      "m2_equal_weight": 0.8933,
+      "m3_cv_weighted": 0.9076,
+      "m4_hist_selection": 0.7695,
+      "m5_adaptive": 0.9059,
+      "ref_oracle": 0.9169,
+      "ref_prior_only": 0.8937
+    }
+  ],
+  "heldout_overall": {
+    "dataset": "OVERALL",
+    "n_runs": 280,
+    "m1_best_single": 0.7705,
+    "m2_equal_weight": 0.7861,
+    "m3_cv_weighted": 0.8003,
+    "m4_hist_selection": 0.7736,
+    "m5_adaptive": 0.8002,
+    "ref_oracle": 0.8156,
+    "ref_prior_only": 0.7923
+  },
+  "unseen_dataset_rows": [
+    {
+      "dataset": "letter",
+      "n_runs": 75,
+      "m1_best_single": 0.9274,
+      "m2_equal_weight": 0.9235,
+      "m3_cv_weighted": 0.9372,
+      "m4_hist_selection": 0.9249,
+      "m5_adaptive": 0.9367,
+      "ref_oracle": 0.9303,
+      "ref_prior_only": 0.9325
+    },
+    {
+      "dataset": "adult",
+      "n_runs": 75,
+      "m1_best_single": 0.7881,
+      "m2_equal_weight": 0.7829,
+      "m3_cv_weighted": 0.7861,
+      "m4_hist_selection": 0.7886,
+      "m5_adaptive": 0.7864,
+      "ref_oracle": 0.7889,
+      "ref_prior_only": 0.7831
+    }
+  ],
+  "friedman_test": {
+    "statistic": 11.6456,
+    "p_value": 0.0202
+  },
+  "paired_tests": [
+    {
+      "comparison": "M5 vs M2 Equal",
+      "baseline_col": "m2_equal_weight",
+      "dataset_diffs": [
+        0.0154,
+        0.0008,
+        0.0537,
+        0.0155,
+        0.0062,
+        0.003,
+        0.0016,
+        0.009
+      ],
+      "wins": 8,
+      "losses": 0,
+      "ties": 0,
+      "mean_diff": 0.0131,
+      "ci_low": 0.0046,
+      "ci_high": 0.0261,
+      "wilcoxon_w": 0.0,
+      "raw_p": 0.0078,
+      "rank_biserial": -1.0,
+      "holm_p": 0.0312,
+      "evidence": "Strong"
+    },
+    {
+      "comparison": "M5 vs M3 CV-Wt",
+      "baseline_col": "m3_cv_weighted",
+      "dataset_diffs": [
+        0.0036,
+        0.0,
+        0.0012,
+        -0.0059,
+        0.0,
+        0.0003,
+        -0.0002,
+        -0.0008
+      ],
+      "wins": 3,
+      "losses": 3,
+      "ties": 2,
+      "mean_diff": -0.0002,
+      "ci_low": -0.0021,
+      "ci_high": 0.0013,
+      "wilcoxon_w": 16.0,
+      "raw_p": 1.0,
+      "rank_biserial": -0.1111,
+      "holm_p": 1.0,
+      "evidence": "Inconclusive"
+    },
+    {
+      "comparison": "M5 vs M1 Best",
+      "baseline_col": "m1_best_single",
+      "dataset_diffs": [
+        0.0058,
+        0.0169,
+        0.004,
+        -0.0123,
+        0.0681,
+        0.004,
+        0.0022,
+        0.0799
+      ],
+      "wins": 7,
+      "losses": 1,
+      "ties": 0,
+      "mean_diff": 0.0211,
+      "ci_low": 0.0015,
+      "ci_high": 0.046,
+      "wilcoxon_w": 5.0,
+      "raw_p": 0.0781,
+      "rank_biserial": -0.7222,
+      "holm_p": 0.2344,
+      "evidence": "Weak"
+    },
+    {
+      "comparison": "M5 vs M4 Hist",
+      "baseline_col": "m4_hist_selection",
+      "dataset_diffs": [
+        -0.0024,
+        0.0093,
+        -0.0004,
+        0.0101,
+        -0.0168,
+        0.0057,
+        0.009,
+        0.1287
+      ],
+      "wins": 5,
+      "losses": 3,
+      "ties": 0,
+      "mean_diff": 0.0179,
+      "ci_low": -0.003,
+      "ci_high": 0.0519,
+      "wilcoxon_w": 10.0,
+      "raw_p": 0.3125,
+      "rank_biserial": -0.4444,
+      "holm_p": 0.625,
+      "evidence": "Inconclusive"
+    }
+  ],
+  "where_it_fails": {
+    "total_conditions": 520,
+    "m5_worse_than_equal": 115,
+    "m5_worse_than_cv": 111,
+    "m5_worse_than_single": 144
+  },
+  "rq_answers": {
+    "RQ1": {
+      "question": "Do different algorithms show significantly different degradation under the same perturbation type and intensity?",
+      "answer": "Yes. Model families exhibit stark, divergent vulnerability profiles across perturbation types (e.g. tree ensembles resist feature scale disruptions while distance/margin models fail severely).",
+      "evidence": "Strong"
+    },
+    "RQ2": {
+      "question": "Does a perturbation's impact vary with dataset structural/statistical characteristics?",
+      "answer": "Yes. Degradation magnitude strongly correlates with feature count, categorical ratio, and baseline difficulty.",
+      "evidence": "Strong"
+    },
+    "RQ3": {
+      "question": "Can dataset + perturbation characteristics predict which algorithms stay relatively robust?",
+      "answer": "Correlational patterns exist across metafeatures, but univariate predictability is weak when corrected for multiple testing.",
+      "evidence": "Weak"
+    },
+    "RQ4": {
+      "question": "Can historical robustness observations give useful model-selection information for an unseen dataset?",
+      "answer": "Historical observations provide a modest global prior, but dataset similarity-weighted blends fail to outperform a simple global prior.",
+      "evidence": "Inconclusive"
+    },
+    "RQ5": {
+      "question": "Does combining historical robustness with limited validation results beat individual models and static ensembles?",
+      "answer": "No evidence that the historical robustness prior improves on validation-only CV weighting on untouched test data. Method 5 achieved mean test Macro-F1 of 0.8098 vs 0.8100 for CV-weighted (diff = -0.0002, wins = 3/8, ties = 2/8, Holm p = 1.0000).",
+      "evidence": "Inconclusive"
+    },
+    "RQ6": {
+      "question": "How well does the adaptive strategy generalize to an unseen dataset or an unseen degradation condition?",
+      "answer": "On held-out severities (15% & 25%), Method 5 achieved 0.8002 vs 0.8003 for CV-weighted. On completely unseen datasets (adult, letter), Method 5 achieved mean test Macro-F1 of 0.8616 vs 0.8617 for CV-weighted. Generalization confirms that in-sample validation CV provides the primary discriminative signal across domains.",
+      "evidence": "Inconclusive"
+    }
+  },
+  "verdict": "No evidence that the historical robustness prior improves on validation-only CV weighting on untouched test data. Method 5 achieved mean test Macro-F1 of 0.8098 vs 0.8100 for CV-weighted (diff = -0.0002, wins = 3/8, ties = 2/8, Holm p = 1.0000)."
+}

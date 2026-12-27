@@ -1,0 +1,18 @@
+\begin{table*}[t]
+\centering
+\small
+\caption{Candidate Base Classifier Library Architecture, Hyperparameters, and Inductive Biases.}
+\label{tab:classifiers}
+\begin{tabular}{lllll}
+\toprule
+\textbf{Algorithm Family} & \textbf{Algorithm ID} & \textbf{Implementation} & \textbf{Key Hyperparameters} & \textbf{Preprocessing / Scaling} \\
+\midrule
+Linear / Margin & \texttt{logistic\_regression} & \texttt{sklearn.linear\_model.LogisticRegression} & $L_2$ penalty, $C=1.0$, \texttt{lbfgs} solver & \texttt{StandardScaler} \\
+Distance-Based & \texttt{knn} & \texttt{sklearn.neighbors.KNeighborsClassifier} & $k=5$, Euclidean metric, uniform weights & \texttt{StandardScaler} \\
+Non-Parametric Tree & \texttt{decision\_tree} & \texttt{sklearn.tree.DecisionTreeClassifier} & Gini impurity, unpruned, \texttt{min\_samples\_split=2} & None (Scale-invariant) \\
+Bagged Ensemble & \texttt{random\_forest} & \texttt{sklearn.ensemble.RandomForestClassifier} & 100 trees, bootstrap=True, max\_features=\textquotesingle sqrt\textquotesingle & None (Scale-invariant) \\
+Kernel Margin & \texttt{svm\_rbf} & \texttt{sklearn.svm.SVC} & $C=1.0$, RBF kernel, $\gamma=\textquotesingle scale\textquotesingle$, probability=True & \texttt{StandardScaler} \\
+Boosted Ensemble & \texttt{xgboost} & \texttt{xgboost.XGBClassifier} & 100 trees, $\eta=0.1$, max\_depth=3, subsample=0.8 & None (Scale-invariant) \\
+\bottomrule
+\end{tabular}
+\end{table*}

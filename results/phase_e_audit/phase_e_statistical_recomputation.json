@@ -1,0 +1,188 @@
+{
+  "friedman_omnibus": {
+    "matrix_shape": [
+      8,
+      5
+    ],
+    "using_rounded_inputs": {
+      "statistic": 11.6456,
+      "p_value": 0.0202
+    },
+    "using_unrounded_inputs": {
+      "statistic": 11.5975,
+      "p_value": 0.0206
+    },
+    "p7_reported": {
+      "statistic": 11.6456,
+      "p_value": 0.0202
+    }
+  },
+  "paired_tests": [
+    {
+      "comparison": "M5 vs M2 Equal",
+      "baseline_col": "m2_equal_weight",
+      "dataset_diffs": [
+        0.0154,
+        0.0008,
+        0.0537,
+        0.0155,
+        0.0062,
+        0.003,
+        0.0016,
+        0.009
+      ],
+      "wins": 8,
+      "losses": 0,
+      "ties": 0,
+      "mean_diff": 0.0131,
+      "ci_low": 0.0046,
+      "ci_high": 0.0261,
+      "bootstrap_stability_across_10_seeds": {
+        "mean_ci_low": 0.0044,
+        "mean_ci_high": 0.0257
+      },
+      "wilcoxon_pratt": {
+        "w_stat": 0.0,
+        "raw_p": 0.0078
+      },
+      "wilcoxon_wilcox": {
+        "w_stat": 0.0,
+        "raw_p": 0.0078
+      },
+      "wilcoxon_zsplit": {
+        "w_stat": 0.0,
+        "raw_p": 0.0078
+      },
+      "rank_biserial": -1.0,
+      "cohens_dz": 0.7575,
+      "holm_p": 0.0312,
+      "evidence": "Strong"
+    },
+    {
+      "comparison": "M5 vs M3 CV-Wt",
+      "baseline_col": "m3_cv_weighted",
+      "dataset_diffs": [
+        0.0036,
+        0.0,
+        0.0012,
+        -0.0059,
+        0.0,
+        0.0003,
+        -0.0002,
+        -0.0008
+      ],
+      "wins": 3,
+      "losses": 3,
+      "ties": 2,
+      "mean_diff": -0.0002,
+      "ci_low": -0.0021,
+      "ci_high": 0.0013,
+      "bootstrap_stability_across_10_seeds": {
+        "mean_ci_low": -0.0022,
+        "mean_ci_high": 0.0013
+      },
+      "wilcoxon_pratt": {
+        "w_stat": 16.0,
+        "raw_p": 1.0
+      },
+      "wilcoxon_wilcox": {
+        "w_stat": 10.0,
+        "raw_p": 1.0
+      },
+      "wilcoxon_zsplit": {
+        "w_stat": 17.5,
+        "raw_p": 1.0
+      },
+      "rank_biserial": -0.1111,
+      "cohens_dz": -0.0845,
+      "holm_p": 1.0,
+      "evidence": "Inconclusive"
+    },
+    {
+      "comparison": "M5 vs M1 Best",
+      "baseline_col": "m1_best_single",
+      "dataset_diffs": [
+        0.0058,
+        0.0169,
+        0.004,
+        -0.0123,
+        0.0681,
+        0.004,
+        0.0022,
+        0.0799
+      ],
+      "wins": 7,
+      "losses": 1,
+      "ties": 0,
+      "mean_diff": 0.0211,
+      "ci_low": 0.0015,
+      "ci_high": 0.046,
+      "bootstrap_stability_across_10_seeds": {
+        "mean_ci_low": 0.0015,
+        "mean_ci_high": 0.0447
+      },
+      "wilcoxon_pratt": {
+        "w_stat": 5.0,
+        "raw_p": 0.0781
+      },
+      "wilcoxon_wilcox": {
+        "w_stat": 5.0,
+        "raw_p": 0.0781
+      },
+      "wilcoxon_zsplit": {
+        "w_stat": 5.0,
+        "raw_p": 0.0781
+      },
+      "rank_biserial": -0.7222,
+      "cohens_dz": 0.6244,
+      "holm_p": 0.2344,
+      "evidence": "Weak"
+    },
+    {
+      "comparison": "M5 vs M4 Hist",
+      "baseline_col": "m4_hist_selection",
+      "dataset_diffs": [
+        -0.0024,
+        0.0093,
+        -0.0004,
+        0.0101,
+        -0.0168,
+        0.0057,
+        0.009,
+        0.1287
+      ],
+      "wins": 5,
+      "losses": 3,
+      "ties": 0,
+      "mean_diff": 0.0179,
+      "ci_low": -0.003,
+      "ci_high": 0.0519,
+      "bootstrap_stability_across_10_seeds": {
+        "mean_ci_low": -0.0028,
+        "mean_ci_high": 0.0514
+      },
+      "wilcoxon_pratt": {
+        "w_stat": 10.0,
+        "raw_p": 0.3125
+      },
+      "wilcoxon_wilcox": {
+        "w_stat": 10.0,
+        "raw_p": 0.3125
+      },
+      "wilcoxon_zsplit": {
+        "w_stat": 10.0,
+        "raw_p": 0.3125
+      },
+      "rank_biserial": -0.4444,
+      "cohens_dz": 0.3921,
+      "holm_p": 0.625,
+      "evidence": "Inconclusive"
+    }
+  ],
+  "pre_registered_decision_rule": {
+    "m5_beats_m2": true,
+    "m5_beats_m3": false,
+    "superiority_demonstrated": false,
+    "verdict": "No evidence that the historical robustness prior improves on validation-only CV weighting on untouched test data."
+  }
+}

@@ -1,0 +1,78 @@
+C:\Users\hrish\Desktop\3rd year\1st sem\DS\cp\DS_CP\DS_CP\.venv\Lib\site-packages\sklearn\svm\_base.py:236: FutureWarning: The `probability` parameter was deprecated in 1.9 and will be removed in version 1.11. Use `CalibratedClassifierCV(SVC(), ensemble=False)` instead of `SVC(probability=True)`
+  warnings.warn(
+C:\Users\hrish\Desktop\3rd year\1st sem\DS\cp\DS_CP\DS_CP\.venv\Lib\site-packages\sklearn\svm\_base.py:236: FutureWarning: The `probability` parameter was deprecated in 1.9 and will be removed in version 1.11. Use `CalibratedClassifierCV(SVC(), ensemble=False)` instead of `SVC(probability=True)`
+  warnings.warn(
+C:\Users\hrish\Desktop\3rd year\1st sem\DS\cp\DS_CP\DS_CP\.venv\Lib\site-packages\sklearn\svm\_base.py:236: FutureWarning: The `probability` parameter was deprecated in 1.9 and will be removed in version 1.11. Use `CalibratedClassifierCV(SVC(), ensemble=False)` instead of `SVC(probability=True)`
+  warnings.warn(
+C:\Users\hrish\Desktop\3rd year\1st sem\DS\cp\DS_CP\DS_CP\.venv\Lib\site-packages\sklearn\svm\_base.py:236: FutureWarning: The `probability` parameter was deprecated in 1.9 and will be removed in version 1.11. Use `CalibratedClassifierCV(SVC(), ensemble=False)` instead of `SVC(probability=True)`
+  warnings.warn(
+C:\Users\hrish\Desktop\3rd year\1st sem\DS\cp\DS_CP\DS_CP\.venv\Lib\site-packages\sklearn\svm\_base.py:236: FutureWarning: The `probability` parameter was deprecated in 1.9 and will be removed in version 1.11. Use `CalibratedClassifierCV(SVC(), ensemble=False)` instead of `SVC(probability=True)`
+  warnings.warn(
+C:\Users\hrish\Desktop\3rd year\1st sem\DS\cp\DS_CP\DS_CP\.venv\Lib\site-packages\sklearn\svm\_base.py:236: FutureWarning: The `probability` parameter was deprecated in 1.9 and will be removed in version 1.11. Use `CalibratedClassifierCV(SVC(), ensemble=False)` instead of `SVC(probability=True)`
+  warnings.warn(
+C:\Users\hrish\Desktop\3rd year\1st sem\DS\cp\DS_CP\DS_CP\.venv\Lib\site-packages\sklearn\svm\_base.py:236: FutureWarning: The `probability` parameter was deprecated in 1.9 and will be removed in version 1.11. Use `CalibratedClassifierCV(SVC(), ensemble=False)` instead of `SVC(probability=True)`
+  warnings.warn(
+C:\Users\hrish\Desktop\3rd year\1st sem\DS\cp\DS_CP\DS_CP\.venv\Lib\site-packages\sklearn\svm\_base.py:236: FutureWarning: The `probability` parameter was deprecated in 1.9 and will be removed in version 1.11. Use `CalibratedClassifierCV(SVC(), ensemble=False)` instead of `SVC(probability=True)`
+  warnings.warn(
+C:\Users\hrish\Desktop\3rd year\1st sem\DS\cp\DS_CP\DS_CP\.venv\Lib\site-packages\sklearn\svm\_base.py:236: FutureWarning: The `probability` parameter was deprecated in 1.9 and will be removed in version 1.11. Use `CalibratedClassifierCV(SVC(), ensemble=False)` instead of `SVC(probability=True)`
+  warnings.warn(
+
+==============================================================================
+       RobustSelect Research Platform - Phase 7 PILOT (Validation-Only)       
+==============================================================================
+joblib.externals.loky.process_executor._RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "C:\Users\hrish\Desktop\3rd year\1st sem\DS\cp\DS_CP\DS_CP\.venv\Lib\site-packages\joblib\_utils.py", line 109, in __call__
+    return self.func(**kwargs)
+           ~~~~~~~~~^^^^^^^^^^
+  File "C:\Users\hrish\Desktop\3rd year\1st sem\DS\cp\DS_CP\DS_CP\.venv\Lib\site-packages\joblib\parallel.py", line 607, in __call__
+    return [func(*args, **kwargs) for func, args, kwargs in self.items]
+            ~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\hrish\Desktop\3rd year\1st sem\DS\cp\DS_CP\DS_CP\backend\app\services\phase7_pilot.py", line 143, in _eval_pilot_single_condition
+    v_hat, _ = convert_v_to_distribution(v_list, tau=TAU, low_spread_thresh=LOW_SPREAD_THRESHOLD)
+               ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: convert_v_to_distribution() got an unexpected keyword argument 'low_spread_thresh'
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\hrish\Desktop\3rd year\1st sem\DS\cp\DS_CP\DS_CP\main.py", line 1563, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\hrish\Desktop\3rd year\1st sem\DS\cp\DS_CP\DS_CP\main.py", line 1559, in main
+    asyncio.run(async_main())
+    ~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "C:\Users\hrish\AppData\Local\Programs\Python\Python313\Lib\asyncio\runners.py", line 195, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "C:\Users\hrish\AppData\Local\Programs\Python\Python313\Lib\asyncio\runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\hrish\AppData\Local\Programs\Python\Python313\Lib\asyncio\base_events.py", line 725, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\hrish\Desktop\3rd year\1st sem\DS\cp\DS_CP\DS_CP\main.py", line 1231, in async_main
+    pilot_res = run_phase7_pilot_evaluation()
+  File "C:\Users\hrish\Desktop\3rd year\1st sem\DS\cp\DS_CP\DS_CP\backend\app\services\phase7_pilot.py", line 210, in run_phase7_pilot_evaluation
+    batch_results = Parallel(n_jobs=n_jobs, prefer="threads")(
+        delayed(_eval_pilot_single_condition)(*task) for task in batch
+    )
+  File "C:\Users\hrish\Desktop\3rd year\1st sem\DS\cp\DS_CP\DS_CP\.venv\Lib\site-packages\joblib\parallel.py", line 2098, in __call__
+    return output if self.return_generator else list(output)
+                                                ~~~~^^^^^^^^
+  File "C:\Users\hrish\Desktop\3rd year\1st sem\DS\cp\DS_CP\DS_CP\.venv\Lib\site-packages\joblib\parallel.py", line 1704, in _get_outputs
+    yield from self._retrieve()
+  File "C:\Users\hrish\Desktop\3rd year\1st sem\DS\cp\DS_CP\DS_CP\.venv\Lib\site-packages\joblib\parallel.py", line 1806, in _retrieve
+    self._raise_error_fast()
+    ~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\hrish\Desktop\3rd year\1st sem\DS\cp\DS_CP\DS_CP\.venv\Lib\site-packages\joblib\parallel.py", line 1885, in _raise_error_fast
+    error_job.get_result(self.timeout)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "C:\Users\hrish\Desktop\3rd year\1st sem\DS\cp\DS_CP\DS_CP\.venv\Lib\site-packages\joblib\parallel.py", line 780, in get_result
+    return self._return_or_raise()
+           ~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\hrish\Desktop\3rd year\1st sem\DS\cp\DS_CP\DS_CP\.venv\Lib\site-packages\joblib\parallel.py", line 795, in _return_or_raise
+    raise self._result
+TypeError: convert_v_to_distribution() got an unexpected keyword argument 'low_spread_thresh'

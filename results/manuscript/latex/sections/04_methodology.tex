@@ -1,0 +1,72 @@
+\section{Proposed Methodology: The RobustSelect Framework}
+\label{sec:methodology}
+
+This section details the architecture of the RobustSelect framework, the composition of the candidate model zoo, the extraction of in-situ cross-validation performance vectors, the formulation of historical robustness priors, and the comparative selection paradigms.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig1_architecture.pdf}
+\caption{The RobustSelect Architectural Workflow and Cryptographic Quarantine Protocol. Offline Phase~3 evaluations generate the global robustness prior $P_{\text{global}}$. For incoming corrupted data, in-situ 3-fold stratified cross-validation extracts temperature-scaled weights $\hat{v}_i$ ($\tau=0.25$). RobustSelect (M5) combines these via a convex linear blend ($\alpha^*=0.25$) to construct a soft-voting ensemble under strict physical test-read caps.}
+\label{fig:architecture}
+\end{figure*}
+
+\subsection{Candidate Classifier Library}
+To guarantee structural and functional diversity, the candidate model library $\mathcal{M} = \{m_1, \dots, m_6\}$ incorporates six distinct algorithm families spanning linear models, non-parametric instance methods, margin classifiers, and decision forest ensembles (detailed in Table~\ref{tab:classifiers}):
+\begin{enumerate}
+    \item \textbf{Logistic Regression ($m_1$):} Standard generalized linear model with $L_2$ regularization ($C=1.0$), optimized via the L-BFGS solver following $Z$-score feature standardization. Represents an inflexible, high-bias linear decision boundary.
+    \item \textbf{$k$-Nearest Neighbors ($m_2$):} Non-parametric instance-based classifier ($k=5$) using Euclidean distance over standardized features. Vulnerable to high dimensionality and attribute noise.
+    \item \textbf{Decision Tree ($m_3$):} Unpruned CART classification tree with Gini impurity splitting criterion. Represents an axis-aligned partitioner with zero bias on training data but high variance.
+    \item \textbf{Random Forest ($m_4$):} Bagged ensemble of 100 de-correlated randomized decision trees with bootstrap subsampling. Exploits variance reduction across randomized sub-spaces.
+    \item \textbf{Support Vector Machine ($m_5$):} Kernel margin classifier with Radial Basis Function (RBF) kernel ($C=1.0$, $\gamma = \text{\textquotesingle scale\textquotesingle}$). Class posterior probabilities are calibrated via Platt sigmoid scaling.
+    \item \textbf{XGBoost ($m_6$):} Extreme gradient-boosted decision tree ensemble comprising 100 boosting rounds with shrinkage rate $\eta=0.1$, maximum tree depth 3, and feature subsampling ratio 0.8. Represents a low-bias, sequential gradient optimization paradigm.
+\end{enumerate}
+
+\subsection{In-Situ Performance Estimation}
+In the absence of an uncorrupted validation partition, RobustSelect estimates model competence directly from the corrupted training split $\mathcal{D}_{\text{train}}$ using 3-fold stratified cross-validation. For each algorithm $m_k$, the out-of-fold validation predictions generate a cross-validation Macro-F1 score $v_k \in [0, 1]$:
+\begin{equation}
+    v = [v_1, v_2, \dots, v_K]^T \in [0, 1]^K.
+\end{equation}
+
+To convert raw validation scores into a normalized probability distribution while penalizing poorly performing models, we apply min-max scaling followed by a temperature-scaled softmax transformation:
+\begin{equation}
+    \label{eq:softmax}
+    \hat{v}_i = \frac{\exp\left( \frac{v_i - \min(v)}{\tau \cdot (\max(v) - \min(v) + \epsilon)} \right)}{\sum_{j=1}^K \exp\left( \frac{v_j - \min(v)}{\tau \cdot (\max(v) - \min(v) + \epsilon)} \right)},
+\end{equation}
+where $\tau = 0.25$ is the softmax temperature parameter and $\epsilon = 10^{-6}$ prevents numerical division by zero. If the score spread is negligible ($\max(v) - \min(v) < 0.01$), the algorithms are deemed empirically indistinguishable, and weights default to uniform: $\hat{v}_i = 1/K$.
+
+\subsection{Historical Robustness Prior Extraction}
+In Phase~3 of the research lifecycle, 3,120 full experimental training and evaluation runs were executed across eight knowledge-base datasets under all perturbation types and severities. From these historical evaluation logs, an offline global robustness prior $P_{\text{global}} \in \mathbb{R}^K$ was extracted by computing the grand mean Macro-F1 for each algorithm family across the entire historical corpus, followed by $L_1$ normalization:
+\begin{equation}
+    P_{\text{global}}(i) \ge 0, \quad \sum_{i=1}^K P_{\text{global}}(i) = 1.
+\end{equation}
+The resulting offline prior reflects the long-run resilience of tree ensembles over linear and instance models when evaluated across diverse noise conditions.
+
+\subsection{RobustSelect Adaptive Hybrid Weighting (M5)}
+Rather than relying exclusively on in-situ cross-validation or purely on historical priors, RobustSelect (M5) constructs a \textbf{convex weighted combination} of the offline prior and in-situ cross-validation weights:
+\begin{equation}
+    \label{eq:convex_combination}
+    w_i = \alpha^* P_{\text{prior}}(i) + (1 - \alpha^*) \hat{v}_i,
+\end{equation}
+where $\alpha^* \in [0, 1]$ is the prior blending parameter. Because both $P_{\text{prior}}$ and $\hat{v}$ are normalized probability distributions, the resulting weights satisfy the simplex constraint:
+\begin{equation}
+    w_i \ge 0, \quad \sum_{i=1}^K w_i = 1.
+\end{equation}
+
+The optimal blending parameter $\alpha^* = 0.25$ was established via Leave-One-Dataset-Out (LODO) nested cross-validation across the eight knowledge-base datasets, where $\alpha = 0.25$ emerged as the optimal parameter in five out of eight validation folds (see Figure~\ref{fig:alpha_sensitivity}). 
+
+The final ensemble prediction for an unlabeled test instance $x \in \mathcal{D}_{\text{test}}$ is computed via weighted soft-voting across class probability distributions:
+\begin{equation}
+    \hat{P}(y = c \mid x) = \sum_{i=1}^K w_i \hat{P}_{m_i}(y = c \mid x),
+\end{equation}
+yielding the predicted class $\hat{y} = \arg\max_{c \in \mathcal{Y}} \hat{P}(y = c \mid x)$.
+
+\subsection{Comparative Selection and Ensembling Baselines}
+To isolate the individual contribution of each component, RobustSelect is benchmarked against four internal baselines operating under the same data access constraints:
+\begin{enumerate}
+    \item \textbf{M1 (Best Single CV Model):} Standard in-situ algorithm selection selecting the single algorithm maximizing out-of-fold cross-validation Macro-F1: $m^* = \arg\max_{k} v_k$.
+    \item \textbf{M2 (Uniform Equal-Weight Ensemble):} Static uniform soft-voting ensemble assigning equal weights to all six models: $w_i = 1/6$.
+    \item \textbf{M3 (In-Situ Softmax CV Ensemble):} Continuous soft-voting ensemble weighted purely by in-situ cross-validation performance ($\alpha = 0.0 \implies w_i = \hat{v}_i$).
+    \item \textbf{M4 (Historical Best Model):} Single-model selection inspired by the feature-nearest meta-learning framework of Li et al.~\cite{Li2022FeatureNearest}, adapted to select the single highest-ranked algorithm according to the offline global prior: $m^* = \arg\max_{k} P_{\text{global}}(k)$.
+    \item \textbf{Prior-Only Ensemble:} Continuous ensemble weighted exclusively by the historical robustness prior ($\alpha = 1.0 \implies w_i = P_{\text{prior}}(i)$).
+    \item \textbf{Oracle Ceiling:} Theoretical upper bound evaluating the best-performing base classifier directly on the test partition $\mathcal{D}_{\text{test}}$.
+\end{enumerate}

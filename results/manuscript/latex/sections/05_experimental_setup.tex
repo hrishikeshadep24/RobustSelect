@@ -1,0 +1,48 @@
+\section{Experimental Setup and Cryptographic Protocol}
+\label{sec:experimental_setup}
+
+This section describes the benchmark datasets, the perturbation execution framework, the cryptographic quarantine protocol, the external baseline configurations, and the statistical hypothesis testing framework.
+
+\input{tables/tab1_datasets.tex}
+\input{tables/tab2_classifiers.tex}
+\input{tables/tab3_perturbations.tex}
+
+\subsection{Benchmark Datasets}
+To ensure domain diversity, the experimental benchmark incorporates ten publicly available datasets from the OpenML repository~\cite{Feurer2022AutoSklearn}, spanning physicochemical analysis, ecology, customer analytics, image recognition, and biometrics (detailed in Table~\ref{tab:datasets}). The datasets are partitioned into two strictly segregated subsets:
+\begin{enumerate}
+    \item \textbf{Knowledge-Base Datasets ($N=8$):} Used to construct the historical robustness prior (Phase~3), tune the prior blending parameter $\alpha^*$ via LODO cross-validation (Phase~5), and conduct the primary benchmark evaluation (Phase~7 and Amendment~4).
+    \item \textbf{Unseen Transfer Datasets ($N=2$):} Comprising \texttt{adult} (census income prediction, $N=48,842$) and \texttt{letter} (optical character recognition, $N=20,000$). These datasets were completely isolated during prior construction and $\alpha^*$ optimization, serving as zero-shot transfer benchmarks.
+\end{enumerate}
+
+\subsection{Controlled Perturbation Protocol}
+Each dataset is split into 60\% training, 20\% validation, and 20\% test partitions using stratified sampling across five independent random seeds ($\{42, 43, 44, 45, 46\}$). Perturbations are applied following Table~\ref{tab:perturbations}. Across the six fully numerical knowledge-base datasets, the $4 \times 4$ perturbation grid over five seeds generates $75$ experimental conditions per dataset ($4 \text{ modalities} \times 4 \text{ severities} \times 5 \text{ seeds} - 5 \text{ clean duplicates} = 75$). For \texttt{mushroom} and \texttt{car-evaluation}, the categorical guard restricts corruptions to missingness and label noise, producing $35$ conditions each. In total, Phase~7 evaluates 950 online testing conditions (520 canonical knowledge-base conditions, 280 held-out severity conditions, and 150 unseen transfer conditions).
+
+\subsection{Cryptographic Test Partition Quarantine}
+To eliminate the risk of test-set snooping, data leakage, and post-hoc hyperparameter tuning, the experimental harness enforces a strict cryptographic isolation protocol (Figure~\ref{fig:architecture}):
+\begin{enumerate}
+    \item \textbf{Pre-Committed Experiment Plans:} The entire experimental grid, hyperparameter configurations, and model definitions were serialized and locked via cryptographic SHA-256 hashes prior to benchmark execution.
+    \item \textbf{Write-Ahead Intent Logging:} Before accessing any physical test partition, the execution harness logs a cryptographically signed intent token specifying the exact dataset, seed, perturbation modality, and severity.
+    \item \textbf{Hardware-Enforced Read Quotas:} Physical read access to the test partitions was restricted by an audited hardware counter. The test partition read ceiling was capped at exactly \textbf{50 reads} for Phase~7 (40 knowledge-base reads + 10 unseen transfer reads) and \textbf{40 reads} for Amendment~4.
+\end{enumerate}
+\emph{Declaration of Pre-Registration Status:} In compliance with open-science reporting standards, we clarify that the experimental protocol was audited and logged internally via cryptographic hashes rather than pre-registered in an external public registry (such as OSF or PROSPERO).
+
+\subsection{External Baseline Architectures and Methodological Asymmetry}
+In Amendment~4, RobustSelect was benchmarked against three established external baselines:
+\begin{enumerate}
+    \item \textbf{Caruana Forward Greedy Selection:} Post-hoc greedy ensemble selection with replacement ($B=20$ iterations)~\cite{Caruana2004Ensemble}, initialized with the best single validation model and iteratively adding models that maximize validation Macro-F1.
+    \item \textbf{KNORA-Eliminate (KNORA-E):} Dynamic ensemble selection selecting only models achieving 100\% local accuracy in the $k$-nearest validation neighborhood ($k=7$) of the query instance~\cite{Ko2008KNORA}.
+    \item \textbf{KNORA-Union (KNORA-U):} Dynamic selection selecting all models correctly classifying at least one validation sample in the $k$-nearest neighborhood ($k=7$)~\cite{Ko2008KNORA}.
+\end{enumerate}
+
+\input{tables/tab10_asymmetry_matrix.tex}
+
+\textbf{Methodological Asymmetry:} We explicitly highlight a fundamental methodological asymmetry governing this comparison (summarized in Table~\ref{tab:asymmetry_matrix}). While RobustSelect (M5) and M3 operate strictly \emph{in-situ} on corrupted training folds via 3-fold cross-validation, Caruana greedy selection, KNORA-E, and KNORA-U were granted access to an \textbf{uncorrupted, clean validation partition (20\%)}. Furthermore, whereas KNORA performs instance-level dynamic neighborhood weighting, RobustSelect and Caruana construct corpus-level global ensembling weights. As demonstrated in Section~\ref{sec:results}, achieving parity with these baselines under harder observational constraints is a notable empirical strength of in-situ soft-voting ensembling.
+
+\subsection{Non-Parametric Statistical Testing Framework}
+In accordance with the recommendations of Dem\v{s}ar~\cite{Demsar2006Statistical}, multi-dataset algorithmic comparisons must treat the independent dataset as the unit of analysis ($N=8$ for knowledge-base datasets) to prevent severe Type~I error inflation from repeated condition runs:
+\begin{enumerate}
+    \item \textbf{Friedman Omnibus Test:} A two-way non-parametric Friedman rank-sum test evaluates the global null hypothesis that all evaluated algorithms perform equivalently across datasets.
+    \item \textbf{Post-Hoc Pairwise Wilcoxon Tests:} Pairwise differences are evaluated using two-tailed Wilcoxon signed-rank tests with exact $p$-value computation.
+    \item \textbf{Step-Down Holm-Bonferroni Correction:} Family-wise error rate (\FWER{}) is strictly controlled at $\alpha = 0.05$ across the seven pairwise hypothesis tests using the step-down Holm-Bonferroni procedure.
+    \item \textbf{Effect Sizes and Confidence Intervals:} Effect sizes are quantified using the Kerby rank-biserial correlation $r_{rb} = \frac{W^+ - W^-}{W^+ + W^-} \in [-1.0, +1.0]$, accompanied by 95\% bootstrap confidence intervals over 10,000 resamples.
+\end{enumerate}

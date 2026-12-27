@@ -1,0 +1,23 @@
+% ==============================================================================
+% SECTION I: INTRODUCTION
+% ==============================================================================
+
+\section{Introduction}
+\label{sec:introduction}
+
+Tabular classification in practical applications frequently confronts compromised data quality, including missing entries, feature noise, outliers, and label corruption~\cite{Whang2021DataCentric,Fu2024TabularDataCentric}. 
+Because inductive biases vary across model families, classifiers exhibiting high accuracy on clean benchmarks often experience severe and disparate performance degradation under unobserved corruptions~\cite{Zha2025DataCentricSurvey}.
+
+Standard model selection typically relies on validation metrics or static meta-features~\cite{Rice1976AlgorithmSelection,Tornede2023AlgorithmSelection}. 
+However, discrete selection exhibits ranking instability under noisy cross-validation folds, while static meta-learning fails to predict empirical degradation under corruptions. 
+Conversely, uniform ensembles combine degraded models indiscriminately. 
+Selecting robust classifiers requires integrating historical robustness profiles with active validation evidence without assuming clean validation feedback.
+
+We introduce \textbf{RobustSelect}, an adaptive framework that decouples model selection into offline historical robustness profiling and online in-situ adaptation. 
+Candidate classifiers are evaluated via stratified cross-validation on corrupted training folds to derive temperature-scaled empirical weights. 
+RobustSelect combines these weights with a dataset-agnostic historical prior via a convex combination, parameterizing a soft-voting ensemble for test inference without clean validation data.
+
+Our contributions are threefold: 
+(1)~formulating a validation-oracle-free, temperature-scaled soft-voting framework (M3) and its convex hybrid with offline robustness priors (M5); 
+(2)~conducting a pre-registered, leak-free empirical audit across eight benchmarks, six classifier families, and four corruptions—demonstrating that in-situ CV weighting supplies the dominant signal while static meta-features and global priors yield no added gain; and 
+(3)~benchmarking against discrete selection, uniform voting, and external paradigms (Caruana, KNORA) under disclosed validation-access asymmetry and complexity bounds.

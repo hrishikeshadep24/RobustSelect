@@ -1,0 +1,27 @@
+\begin{table*}[t]
+\centering
+\small
+\caption{Benchmark Dataset Provenance, Structural Characteristics, and Experimental Roles.}
+\label{tab:datasets}
+\begin{tabular}{llccccccc}
+\toprule
+\textbf{Dataset Name} & \textbf{Domain / Task} & \textbf{Instances ($N$)} & \textbf{Features ($D$)} & \textbf{Numeric} & \textbf{Categorical} & \textbf{Classes ($C$)} & \textbf{OpenML ID} & \textbf{Experimental Role} \\
+\midrule
+\texttt{wine-quality} & Physicochemical wine quality & 1,599 & 11 & 11 & 0 & 6 & 40691 & Knowledge Base \\
+\texttt{mushroom} & Agaricus edible vs. poisonous & 8,124 & 22 & 0 & 22 & 2 & 24 & Knowledge Base\textsuperscript{*} \\
+\texttt{churn} & Telecom customer churn & 5,000 & 20 & 16 & 4 & 2 & 40701 & Knowledge Base \\
+\texttt{glass} & Forensic glass identification & 214 & 9 & 9 & 0 & 6 & 41 & Knowledge Base \\
+\texttt{sonar} & Submarine mine vs. rock & 208 & 60 & 60 & 0 & 2 & 40 & Knowledge Base \\
+\texttt{optdigits} & Optical handwritten digits & 5,620 & 64 & 64 & 0 & 10 & 28 & Knowledge Base \\
+\texttt{banknote} & Authentic vs. forged banknotes & 1,372 & 4 & 4 & 0 & 2 & 1462 & Knowledge Base \\
+\texttt{car-evaluation} & Vehicle acceptability rating & 1,728 & 6 & 0 & 6 & 2 & 991 & Knowledge Base\textsuperscript{*} \\
+\midrule
+\texttt{adult} & Census annual income ($>$\$50k) & 48,842 & 14 & 6 & 8 & 2 & 179 & Unseen Transfer ($N=1$) \\
+\texttt{letter} & Capital letter font recognition & 20,000 & 16 & 16 & 0 & 26 & 6 & Unseen Transfer ($N=2$) \\
+\bottomrule
+\end{tabular}
+\begin{flushleft}
+\footnotesize
+\textsuperscript{*}Categorical guard applied: continuous numeric corruptions (Gaussian noise and Tukey outliers) are mathematically undefined on discrete categorical domains and are strictly omitted, yielding 35 valid conditions per seed rather than 75.
+\end{flushleft}
+\end{table*}

@@ -385,7 +385,8 @@ async def _process_custom_dataset_job(
     """
     try:
         await reporter.update(10, "Loading and validating uploaded CSV data...")
-        df = pd.read_csv(temp_csv)
+        from app.api.v1.endpoints.user_datasets import load_dataframe_from_path
+        df, _, _ = load_dataframe_from_path(temp_csv)
 
         if target_col not in df.columns:
             raise ValueError(f"Target column '{target_col}' not found in columns: {list(df.columns)}")

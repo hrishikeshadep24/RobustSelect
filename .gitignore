@@ -11,6 +11,7 @@ venv/
 .coverage
 htmlcov/
 *.sqlite
+*.orig
 
 # Node
 node_modules/
@@ -20,12 +21,14 @@ dist-ssr/
 .npm
 .eslintcache
 
-# OS
+# OS & Local Build Tools
 .DS_Store
 Thumbs.db
+.tools/
 
-# Scratch directory
+# Scratch, archive, local uploads, and quarantined runs
 scratch/
+archive/
 quarantine*/
 results/phase7/quarantine*/
 results/user_uploads/

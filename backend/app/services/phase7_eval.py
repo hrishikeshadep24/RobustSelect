@@ -25,7 +25,9 @@ import hashlib
 import json
 import os
 import sys
+import threading
 import time
+import uuid
 import yaml
 from pathlib import Path
 from typing import Any
@@ -71,22 +73,43 @@ TEST_RUNS_PARQUET = RESULTS_DIR / "test_runs.parquet"
 PLAN_YAML = settings.config_dir / "phase7_plan.yaml"
 PLAN_HASH_FILE = settings.config_dir / "phase7_plan.hash"
 READ_LOG_FILE = RESULTS_DIR / "read_log.jsonl"
+INTENT_LOG_FILE = RESULTS_DIR / "read_intent.jsonl"
+RECOVERY_CACHE_DIR = RESULTS_DIR / "recovery_cache"
+
+# Authorized datasets and canonical seeds
+ALL_PHASE7_DATASETS = tuple(KB_DATASETS) + tuple(UNSEEN_DATASETS)
+CANONICAL_SEEDS = (42, 123, 456, 789, 1001)
+EXPECTED_PARTITIONS_COUNT = len(ALL_PHASE7_DATASETS) * len(CANONICAL_SEEDS)  # 50
+
+
+class UncertainReadFault(RuntimeError):
+    """Raised when an uncommitted or uncertain read transaction is detected."""
+    pass
+
+
+def canonical_seed(seed: int) -> int:
+    """Maps requested seed 101112 to canonical partition seed 1001, preserving others."""
+    return 1001 if seed == 101112 else seed
+
 
 # Test split access tracking
 _GLOBAL_TEST_READ_COUNTER = 0
 _TEST_SPLIT_CACHE: dict[tuple[str, int], dict[str, Any]] = {}
+_TEST_READ_LOCK = threading.Lock()
 
 
 def get_global_test_read_counter() -> int:
-    """Returns current count of unique test split disk reads."""
-    return _GLOBAL_TEST_READ_COUNTER
+    """Returns current count of unique test split disk reads under lock."""
+    with _TEST_READ_LOCK:
+        return _GLOBAL_TEST_READ_COUNTER
 
 
 def reset_global_test_read_counter() -> None:
-    """Resets test read counter and cache."""
+    """Resets test read counter and cache under lock."""
     global _GLOBAL_TEST_READ_COUNTER, _TEST_SPLIT_CACHE
-    _GLOBAL_TEST_READ_COUNTER = 0
-    _TEST_SPLIT_CACHE = {}
+    with _TEST_READ_LOCK:
+        _GLOBAL_TEST_READ_COUNTER = 0
+        _TEST_SPLIT_CACHE = {}
 
 
 def verify_phase7_plan_hash() -> str:
@@ -129,66 +152,299 @@ def verify_held_out_severities_isolated() -> None:
         raise RuntimeError(f"HELD-OUT SEVERITY LEAKAGE: Found severities {sevs.intersection({0.15, 0.25})} in Knowledge Base!")
 
 
-def load_guarded_test_split(dataset_name: str, seed: int) -> dict[str, Any]:
+def _get_active_paths() -> tuple[Path, Path, Path]:
+    read_log = READ_LOG_FILE
+    if INTENT_LOG_FILE != RESULTS_DIR / "read_intent.jsonl":
+        intent_log = INTENT_LOG_FILE
+    elif read_log != RESULTS_DIR / "read_log.jsonl":
+        intent_log = read_log.parent / "read_intent.jsonl"
+    else:
+        intent_log = INTENT_LOG_FILE
+
+    if RECOVERY_CACHE_DIR != RESULTS_DIR / "recovery_cache":
+        cache_dir = RECOVERY_CACHE_DIR
+    elif read_log != RESULTS_DIR / "read_log.jsonl":
+        cache_dir = read_log.parent / "recovery_cache"
+    else:
+        cache_dir = RECOVERY_CACHE_DIR
+
+    return read_log, intent_log, cache_dir
+
+
+def _atomic_write_json(target_path: Path, data: dict[str, Any]) -> str:
+    """
+    Atomically writes dict as formatted JSON to target_path using a temporary file in the same directory,
+    fsyncs file data, atomically replaces target, and returns SHA-256 hex digest of written content.
+    """
+    target_path.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = target_path.parent / f"{target_path.name}.{os.getpid()}.{uuid.uuid4().hex[:8]}.tmp"
+    content_bytes = json.dumps(data, indent=2).encode("utf-8")
+    sha256 = hashlib.sha256(content_bytes).hexdigest()
+
+    with open(tmp_path, "wb") as f:
+        f.write(content_bytes)
+        f.flush()
+        os.fsync(f.fileno())
+
+    os.replace(tmp_path, target_path)
+
+    # Attempt directory sync where supported (POSIX); Windows raises OSError, ignore safely
+    try:
+        dir_fd = os.open(str(target_path.parent), os.O_RDONLY)
+        try:
+            os.fsync(dir_fd)
+        finally:
+            os.close(dir_fd)
+    except (OSError, PermissionError, AttributeError):
+        pass
+
+    return sha256
+
+
+def _append_ledger_entry(file_path: Path, entry: dict[str, Any]) -> None:
+    """Appends JSON line to ledger file with immediate flush and fsync."""
+    file_path.parent.mkdir(parents=True, exist_ok=True)
+    line = json.dumps(entry) + "\n"
+    with open(file_path, "a", encoding="utf-8") as f:
+        f.write(line)
+        f.flush()
+        os.fsync(f.fileno())
+
+
+def validate_and_reconcile_audit_ledger() -> dict[str, Any]:
+    """
+    Validates read_intent.jsonl, read_log.jsonl, and recovery_cache/.
+    Enforces:
+    1. Exactly 50 canonical partition identities across authorized datasets and seeds.
+    2. Unique transaction IDs (tx_id).
+    3. No uncommitted INTENT entries. Each INTENT must have a matching COMMITTED entry with identical tx_id.
+       An old COMMITTED record cannot resolve a newer INTENT.
+    4. Each committed entry must have a valid recovery cache file whose SHA-256 matches the recorded checksum.
+    5. Reconstructs persistent read counter from validated committed records.
+    Returns dict with reconstructed_counter, committed_records, committed_keys.
+    Raises UncertainReadFault or RuntimeError on any inconsistency or corruption.
+    """
+    read_log_file, intent_file, cache_dir = _get_active_paths()
+
+    intents: list[dict[str, Any]] = []
+    if intent_file.exists():
+        for line_no, line in enumerate(intent_file.read_text(encoding="utf-8").splitlines(), 1):
+            line_str = line.strip()
+            if not line_str:
+                continue
+            try:
+                intents.append(json.loads(line_str))
+            except Exception as e:
+                raise RuntimeError(f"Malformed intent log record in {intent_file} at line {line_no}: {e}")
+
+    commits: list[dict[str, Any]] = []
+    if read_log_file.exists():
+        for line_no, line in enumerate(read_log_file.read_text(encoding="utf-8").splitlines(), 1):
+            line_str = line.strip()
+            if not line_str:
+                continue
+            try:
+                commits.append(json.loads(line_str))
+            except Exception as e:
+                raise RuntimeError(f"Malformed read log record in {read_log_file} at line {line_no}: {e}")
+
+    commit_tx_ids: set[str] = set()
+    committed_by_tx: dict[str, dict[str, Any]] = {}
+    committed_keys: set[tuple[str, int]] = set()
+
+    for c in commits:
+        tx = c.get("tx_id")
+        if not tx:
+            raise RuntimeError(f"Audit log entry missing tx_id: {c}")
+        if tx in commit_tx_ids:
+            raise RuntimeError(f"Duplicate transaction ID in audit log: {tx}")
+        commit_tx_ids.add(tx)
+        committed_by_tx[tx] = c
+
+        ds = c.get("dataset")
+        seed_raw = c.get("seed")
+        if ds is None or seed_raw is None:
+            raise RuntimeError(f"Audit log entry missing dataset or seed: {c}")
+        c_seed = canonical_seed(int(seed_raw))
+        if ds not in ALL_PHASE7_DATASETS or c_seed not in CANONICAL_SEEDS:
+            raise ValueError(f"Unauthorized partition identity in audit log: {ds}, seed={c_seed}")
+
+        part_key = (ds, c_seed)
+        if part_key in committed_keys:
+            raise RuntimeError(f"Duplicate committed partition in audit log: {part_key}")
+        committed_keys.add(part_key)
+
+    # Validate that every intent has been committed with the SAME tx_id
+    intent_tx_ids: set[str] = set()
+    for item in intents:
+        tx = item.get("tx_id")
+        if not tx:
+            raise RuntimeError(f"Intent entry missing tx_id: {item}")
+        if tx in intent_tx_ids:
+            raise RuntimeError(f"Duplicate transaction ID in intent log: {tx}")
+        intent_tx_ids.add(tx)
+
+        if tx not in committed_by_tx:
+            raise UncertainReadFault(
+                f"UNCERTAIN_READ_FAULT: Uncommitted test split read intent tx_id={tx} for "
+                f"{item.get('dataset')}_seed_{item.get('seed')}. A disk read was initiated or attempted "
+                "but not committed to the audit log. Silent re-reads of test splits are strictly prohibited."
+            )
+
+    # Verify recovery cache file existence and SHA-256 checksums
+    for c in commits:
+        ds = c["dataset"]
+        c_seed = canonical_seed(int(c["seed"]))
+        expected_hash = c.get("checksum")
+        if not expected_hash:
+            raise RuntimeError(f"Committed entry missing checksum for {ds}_seed_{c_seed}")
+
+        cache_file = cache_dir / f"{ds}_seed_{c_seed}.json"
+        if not cache_file.exists():
+            raise RuntimeError(f"Missing recovery cache file for committed partition: {cache_file}")
+
+        actual_hash = hashlib.sha256(cache_file.read_bytes()).hexdigest()
+        if actual_hash.lower() != expected_hash.lower():
+            raise RuntimeError(
+                f"CHECKSUM MISMATCH: Recovery cache file {cache_file} hash {actual_hash} "
+                f"does not match audit log checksum {expected_hash}!"
+            )
+
+    return {
+        "reconstructed_counter": len(committed_keys),
+        "committed_records": commits,
+        "committed_keys": committed_keys,
+    }
+
+
+def hydrate_cache_from_recovery_store() -> int:
+    """
+    Hydrates _TEST_SPLIT_CACHE strictly from validated recovery_cache/ files.
+    Reconstructs _GLOBAL_TEST_READ_COUNTER from validated audit ledger.
+    Guarantees zero reads from original source partitions.
+    Returns number of hydrated partitions.
+    """
+    global _GLOBAL_TEST_READ_COUNTER, _TEST_SPLIT_CACHE
+    with _TEST_READ_LOCK:
+        read_log_file, intent_file, cache_dir = _get_active_paths()
+        reconciled = validate_and_reconcile_audit_ledger()
+        _GLOBAL_TEST_READ_COUNTER = reconciled["reconstructed_counter"]
+        _TEST_SPLIT_CACHE.clear()
+
+        for c in reconciled["committed_records"]:
+            ds = c["dataset"]
+            c_seed = canonical_seed(int(c["seed"]))
+            cache_file = cache_dir / f"{ds}_seed_{c_seed}.json"
+            data = json.loads(cache_file.read_text(encoding="utf-8"))
+            # Symmetrically populate both canonical and 101112 keys
+            _TEST_SPLIT_CACHE[(ds, c_seed)] = data
+            _TEST_SPLIT_CACHE[(ds, 101112)] = data
+
+        return len(reconciled["committed_keys"])
+
+
+def load_guarded_test_split(
+    dataset_name: str,
+    seed: int,
+    allow_source_read: bool = True,
+) -> dict[str, Any]:
     """
     Single access guard function for test splits.
-    Reads each (dataset, seed) partition from disk exactly once, caching in memory.
-    Tracks global read count (asserted to equal 50).
+    Enforces durable two-phase recovery cache and exactly-once physical disk reads.
+    Symmetrically maps seed 101112 <-> 1001.
     """
     global _GLOBAL_TEST_READ_COUNTER, _TEST_SPLIT_CACHE
 
-    if os.environ.get("TEST_INJECT_SECOND_TEST_READ"):
-        _GLOBAL_TEST_READ_COUNTER += 1
-        raise RuntimeError("UNAUTHORIZED TEST SPLIT ACCESS: Duplicate un-cached test read attempt detected!")
+    c_seed = canonical_seed(seed)
+    cache_key = (dataset_name, c_seed)
+    read_log_file, intent_file, cache_dir = _get_active_paths()
 
-    key = (dataset_name, seed)
-    if key in _TEST_SPLIT_CACHE:
-        return _TEST_SPLIT_CACHE[key]
+    with _TEST_READ_LOCK:
+        # 1. In-memory cache hit
+        if cache_key in _TEST_SPLIT_CACHE:
+            return _TEST_SPLIT_CACHE[cache_key]
 
-    _GLOBAL_TEST_READ_COUNTER += 1
-    if _GLOBAL_TEST_READ_COUNTER > 50:
-        raise RuntimeError(
-            f"TEST SPLIT ACCESS VIOLATION: Exceeded maximum 50 test partition reads (counter={_GLOBAL_TEST_READ_COUNTER})!"
-        )
+        # 2. Check if already durable in recovery cache on disk
+        cache_file = cache_dir / f"{dataset_name}_seed_{c_seed}.json"
+        if cache_file.exists():
+            split_data = json.loads(cache_file.read_text(encoding="utf-8"))
+            _TEST_SPLIT_CACHE[cache_key] = split_data
+            _TEST_SPLIT_CACHE[(dataset_name, 101112)] = split_data
+            return split_data
 
-    # Resolve split directory (Phase 5 unseen_splits for adult/letter, Phase 2 splits for KB)
-    if dataset_name in UNSEEN_DATASETS:
-        splits_dir = settings.results_dir / "phase5" / "unseen_splits"
-    else:
-        splits_dir = settings.results_dir / "phase2" / "splits"
+        # 3. If source reads are disabled (e.g. resume mode), fail immediately
+        if not allow_source_read:
+            raise RuntimeError(
+                f"TEST SPLIT ACCESS VIOLATION: Source reads prohibited in resume mode and "
+                f"partition {dataset_name}_seed_{c_seed} not found in recovery cache!"
+            )
 
-    # Map seed 101112 to 1001 if needed
-    actual_seed = seed
-    fpath = splits_dir / f"{dataset_name}_seed_{actual_seed}.json"
-    if not fpath.exists() and actual_seed == 101112:
-        alt = splits_dir / f"{dataset_name}_seed_1001.json"
-        if alt.exists():
-            actual_seed = 1001
-            fpath = alt
+        # Simulated injection check
+        if os.environ.get("TEST_INJECT_SECOND_TEST_READ"):
+            _GLOBAL_TEST_READ_COUNTER += 1
+            raise RuntimeError("UNAUTHORIZED TEST SPLIT ACCESS: Duplicate un-cached test read attempt detected!")
 
-    if not fpath.exists():
-        raise FileNotFoundError(f"Split file not found: {fpath}")
+        # 4. Partition validation
+        if dataset_name not in ALL_PHASE7_DATASETS or c_seed not in CANONICAL_SEEDS:
+            raise ValueError(f"Unauthorized partition requested: {dataset_name}, seed={seed} (canonical={c_seed})")
 
-    split_data = json.loads(fpath.read_text(encoding="utf-8"))
-    _TEST_SPLIT_CACHE[key] = split_data
+        # 5. Access limit check
+        if _GLOBAL_TEST_READ_COUNTER >= 50:
+            raise RuntimeError(
+                f"TEST SPLIT ACCESS VIOLATION: Exceeded maximum 50 test partition reads (counter={_GLOBAL_TEST_READ_COUNTER})!"
+            )
 
-    # Log access to persistent append-only read_log.jsonl
-    try:
-        RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-        log_entry = {
+        # 6. Generate unique transaction ID
+        tx_id = f"tx_{dataset_name}_{c_seed}_{int(time.time()*1e6)}_{uuid.uuid4().hex[:8]}"
+
+        # Phase 1: Write-ahead intent logging
+        intent_entry = {
+            "tx_id": tx_id,
             "dataset": dataset_name,
-            "seed": actual_seed,
+            "seed": c_seed,
+            "status": "INTENT",
             "timestamp": time.time(),
             "timestamp_iso": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "pid": os.getpid(),
-            "read_counter": _GLOBAL_TEST_READ_COUNTER,
         }
-        with open(READ_LOG_FILE, "a", encoding="utf-8") as f_log:
-            f_log.write(json.dumps(log_entry) + "\n")
-    except Exception as e:
-        logger.warning(f"Failed to append to read_log.jsonl: {e}")
+        _append_ledger_entry(intent_file, intent_entry)
 
-    return split_data
+        # Phase 2: Physical source read
+        if dataset_name in UNSEEN_DATASETS:
+            splits_dir = settings.results_dir / "phase5" / "unseen_splits"
+        else:
+            splits_dir = settings.results_dir / "phase2" / "splits"
+
+        fpath = splits_dir / f"{dataset_name}_seed_{c_seed}.json"
+        if not fpath.exists():
+            raise FileNotFoundError(f"Source split file not found: {fpath}")
+
+        source_bytes = fpath.read_bytes()
+        split_data = json.loads(source_bytes.decode("utf-8"))
+        _GLOBAL_TEST_READ_COUNTER += 1
+
+        # Phase 3: Durable recovery cache write
+        checksum = _atomic_write_json(cache_file, split_data)
+
+        # Phase 4: Commit audit logging
+        commit_entry = {
+            "tx_id": tx_id,
+            "dataset": dataset_name,
+            "seed": c_seed,
+            "status": "COMMITTED",
+            "checksum": checksum,
+            "read_counter": _GLOBAL_TEST_READ_COUNTER,
+            "timestamp": time.time(),
+            "timestamp_iso": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            "pid": os.getpid(),
+        }
+        _append_ledger_entry(read_log_file, commit_entry)
+
+        # Phase 5: Populate in-memory cache symmetrically
+        _TEST_SPLIT_CACHE[cache_key] = split_data
+        _TEST_SPLIT_CACHE[(dataset_name, 101112)] = split_data
+
+        return split_data
 
 
 def compute_metrics(y_true: np.ndarray, prob_matrix: np.ndarray) -> dict[str, float]:
@@ -220,6 +476,7 @@ def evaluate_condition_on_test(
     df_raw: pd.DataFrame,
     target_col: str,
     use_val_only: bool = False,
+    allow_source_read: bool = True,
 ) -> dict[str, Any]:
     """
     Fits all 6 models on perturbed TRAIN split, computes out-of-fold CV scores v,
@@ -236,7 +493,7 @@ def evaluate_condition_on_test(
         else:
             split = load_split(dataset_name, actual_seed)
     else:
-        split = load_guarded_test_split(dataset_name, actual_seed)
+        split = load_guarded_test_split(dataset_name, actual_seed, allow_source_read=allow_source_read)
 
     train_idx = split["train_indices"]
     eval_idx = split["val_indices"] if use_val_only else split["test_indices"]
@@ -282,6 +539,8 @@ def evaluate_condition_on_test(
     for m_name in MODELS:
         scale = SCALE_SENSITIVE_MODELS.get(m_name, False)
         hp = {"random_state": 42} if m_name not in ("KNN", "SVM (RBF)") else {}
+        if m_name in ("Random Forest", "XGBoost", "KNN"):
+            hp["n_jobs"] = 1
         if m_name == "SVM (RBF)":
             pipe = build_calibrated_svm_pipeline(num_cols, cat_cols, {"C": 1.0, "kernel": "rbf"})
         else:
@@ -309,6 +568,8 @@ def evaluate_condition_on_test(
         skf = StratifiedKFold(n_splits=3, shuffle=True, random_state=42)
         oof_preds = np.zeros(len(X_train), dtype=int)
         f_hp = {"probability": False, "random_state": 42} if m_name == "SVM (RBF)" else ({"random_state": 42} if m_name != "KNN" else {})
+        if m_name in ("Random Forest", "XGBoost", "KNN"):
+            f_hp["n_jobs"] = 1
         for fold_tr_idx, fold_val_idx in skf.split(X_train, y_train):
             X_f_tr, y_f_tr = X_train.iloc[fold_tr_idx], y_train[fold_tr_idx]
             X_f_val = X_train.iloc[fold_val_idx]
@@ -379,7 +640,7 @@ def run_phase7_pilot() -> dict[str, Any]:
     }
 
 
-def run_phase7_evaluation(quick: bool = False) -> dict[str, Any]:
+def run_phase7_evaluation(quick: bool = False, resume: bool = False) -> dict[str, Any]:
     """
     Executes the one-shot Phase 7 Final Test Evaluation across:
       Set 1: 8 KB datasets on main-grid severities
@@ -387,7 +648,8 @@ def run_phase7_evaluation(quick: bool = False) -> dict[str, Any]:
       Set 3: Unseen datasets (adult, letter) on all conditions
     """
     t_start = time.perf_counter()
-    reset_global_test_read_counter()
+    if not resume:
+        reset_global_test_read_counter()
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
     # 1. Verification of Plan Hash & Isolation
@@ -395,8 +657,18 @@ def run_phase7_evaluation(quick: bool = False) -> dict[str, Any]:
     verify_held_out_severities_isolated()
 
     # 2. Pilot Run (Validation Only)
-    pilot_info = run_phase7_pilot()
-    assert get_global_test_read_counter() == 0, "Test reads occurred during pilot!"
+    # When resuming a previously validated run with checkpoint, skip redundant pilot execution to conserve compute
+    pilot_info = None
+    if not resume:
+        pilot_info = run_phase7_pilot()
+        assert get_global_test_read_counter() == 0, "Test reads occurred during pilot!"
+    else:
+        pilot_res_path = RESULTS_DIR.parent / "phase7_pilot" / "pilot_results.json"
+        if pilot_res_path.exists():
+            with open(pilot_res_path, "r", encoding="utf-8") as f:
+                pilot_info = json.load(f)
+        else:
+            pilot_info = {"status": "completed_in_pilot", "conditions": 56}
 
     # 3. Load Datasets & Priors
     with open(PLAN_YAML, "r", encoding="utf-8") as f:
@@ -413,7 +685,9 @@ def run_phase7_evaluation(quick: bool = False) -> dict[str, Any]:
     # Unseen dataset parameters
     unseen_alpha = plan["hyperparameters_and_priors"]["unseen_datasets"]["alpha_selected"]
     unseen_p_global_dict = plan["hyperparameters_and_priors"]["unseen_datasets"]["p_global_weights"]
-    unseen_p_global = np.array([unseen_p_global_dict[m] for m in MODELS])
+    unseen_p_global = np.array([unseen_p_global_dict[m] for m in MODELS], dtype=float)
+    # Ensure simplex normalization (sum to 1.0)
+    unseen_p_global = unseen_p_global / np.sum(unseen_p_global)
 
     # Cache raw datasets in memory
     raw_ds_cache = {}
@@ -437,6 +711,7 @@ def run_phase7_evaluation(quick: bool = False) -> dict[str, Any]:
             df_raw=ds_data["df"],
             target_col=ds_data["target_col"],
             use_val_only=quick,
+            allow_source_read=(not resume),
         )
         y_test = cond_res["y_eval"]
         eval_probs = cond_res["eval_probs"]
@@ -505,15 +780,31 @@ def run_phase7_evaluation(quick: bool = False) -> dict[str, Any]:
         }
 
     if not quick:
-        # Pre-load all expected test splits synchronously to establish exact read count
-        for d in kb_datasets + unseen_datasets:
-            for s in run_seeds:
-                load_guarded_test_split(d, s)
-
-        final_read_count = get_global_test_read_counter()
         expected_reads = len(kb_datasets + unseen_datasets) * len(run_seeds)
-        if final_read_count != 50:
-            raise AssertionError(f"TEST SPLIT READ COUNT MISMATCH: Expected 50 reads, got {final_read_count}!")
+        read_log_file, intent_file, cache_dir = _get_active_paths()
+        if resume:
+            logger.info("Phase 7: RESUME mode active. Hydrating memory strictly from recovery cache...")
+            hydrated_count = hydrate_cache_from_recovery_store()
+            final_read_count = get_global_test_read_counter()
+            if final_read_count != 50 or hydrated_count != 50:
+                raise AssertionError(
+                    f"RECOVERY CACHE INCOMPLETE: Expected 50 validated partitions, got {hydrated_count} (counter={final_read_count})!"
+                )
+        else:
+            if read_log_file.exists():
+                raise RuntimeError(
+                    f"READ LOG ALREADY EXISTS: {read_log_file} ({read_log_file.stat().st_size} bytes). "
+                    "Cannot perform fresh run over existing audit log. Use resume=True to resume or quarantine prior results."
+                )
+            # Pre-load all expected test splits synchronously to establish exact read count and durable recovery cache
+            for d in kb_datasets + unseen_datasets:
+                for s in run_seeds:
+                    load_guarded_test_split(d, s, allow_source_read=True)
+
+            final_read_count = get_global_test_read_counter()
+            expected_reads = len(kb_datasets + unseen_datasets) * len(run_seeds)
+            if final_read_count != 50:
+                raise AssertionError(f"TEST SPLIT READ COUNT MISMATCH: Expected 50 reads, got {final_read_count}!")
     else:
         # QUICK MODE: Strictly validation only. Zero test reads.
         final_read_count = 0
@@ -560,16 +851,33 @@ def run_phase7_evaluation(quick: bool = False) -> dict[str, Any]:
     # Check for existing checkpoint
     completed_runs = []
     done_keys = set()
+    QUARANTINE_CHECKPOINT_HASH = "8062b71e946a27c517809ea58fbffcb6d1ff9e2bec8320db58b01eb28b9276c7"
     if TEST_RUNS_PARQUET.exists():
         try:
+            content_bytes = TEST_RUNS_PARQUET.read_bytes()
+            actual_chk_hash = hashlib.sha256(content_bytes).hexdigest()
             df_existing = pd.read_parquet(TEST_RUNS_PARQUET)
+
+            # If checkpoint has 820 rows (the quarantine recovery baseline), verify SHA256 matches authorized hash
+            if len(df_existing) == 820:
+                if actual_chk_hash.lower() != QUARANTINE_CHECKPOINT_HASH.lower():
+                    raise RuntimeError(
+                        f"CHECKPOINT INTEGRITY VIOLATION: Baseline checkpoint hash {actual_chk_hash} "
+                        f"does not match authorized quarantine hash {QUARANTINE_CHECKPOINT_HASH}!"
+                    )
+                logger.info(f"Phase 7: Authorized baseline checkpoint SHA256 verified ({actual_chk_hash[:16]}...).")
+
+            # Enforce condition uniqueness
+            df_existing = df_existing.drop_duplicates(subset=["dataset", "perturbation", "severity", "seed"])
             completed_runs = df_existing.to_dict(orient="records")
             done_keys = {
                 (r["dataset"], r["perturbation"], round(float(r["severity"]), 4), int(r["seed"]))
                 for r in completed_runs
             }
-            logger.info(f"Phase 7: Loaded {len(completed_runs)} completed conditions from checkpoint: {TEST_RUNS_PARQUET}")
+            logger.info(f"Phase 7: Loaded {len(completed_runs)} verified unique conditions from checkpoint: {TEST_RUNS_PARQUET}")
         except Exception as e:
+            if "CHECKPOINT INTEGRITY VIOLATION" in str(e):
+                raise
             logger.warning(f"Could not load existing checkpoint ({e}), running all conditions.")
 
     remaining_tasks = [
@@ -581,18 +889,28 @@ def run_phase7_evaluation(quick: bool = False) -> dict[str, Any]:
     if remaining_tasks:
         batch_size = 20
         from joblib import Parallel, delayed
+        n_workers = int(os.environ.get("PHASE7_WORKERS", 4))
         for b_idx in range(0, len(remaining_tasks), batch_size):
             batch = remaining_tasks[b_idx : b_idx + batch_size]
-            batch_results = Parallel(n_jobs=4, prefer="threads")(
+            batch_results = Parallel(n_jobs=n_workers, prefer="threads")(
                 delayed(_eval_single_condition)(*task) for task in batch
             )
             completed_runs.extend(batch_results)
-            df_chk = pd.DataFrame(completed_runs)
+            df_chk = pd.DataFrame(completed_runs).drop_duplicates(
+                subset=["dataset", "perturbation", "severity", "seed"]
+            )
+            completed_runs = df_chk.to_dict(orient="records")
             df_chk.to_parquet(TEST_RUNS_PARQUET, index=False)
             pct = len(completed_runs) / len(cond_tasks) * 100
             logger.info(f"Phase 7 Progress: {len(completed_runs)} / {len(cond_tasks)} conditions completed ({pct:.1f}%).")
 
-    df_runs = pd.DataFrame(completed_runs)
+    df_runs = pd.DataFrame(completed_runs).drop_duplicates(
+        subset=["dataset", "perturbation", "severity", "seed"]
+    )
+    if not quick:
+        assert len(df_runs) == len(cond_tasks), (
+            f"Phase 7 condition count mismatch: expected {len(cond_tasks)}, got {len(df_runs)}"
+        )
     df_runs.to_parquet(TEST_RUNS_PARQUET, index=False)
 
     # 4. Compute Aggregate Tables

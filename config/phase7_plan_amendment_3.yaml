@@ -1,0 +1,84 @@
+# Phase 7 Evaluation Plan - Amendment 3 (RATIFIED)
+# RobustSelect Research Platform
+# Pre-registered, ratified by research authorization, and cryptographically hashed.
+
+amendment_id: 3
+status: "RATIFIED_AND_LOCKED"
+date: "2026-10-30"
+timestamp_iso: "2026-10-30T07:55:00Z"
+ratified_by: "Project Principal Investigator / Research Lead (Phase 2D Authorization)"
+target_plan: "config/phase7_plan.yaml"
+target_plan_hash: "2fa074f41d84c5d76455183163a3341e5cad79e8bfbc47de1666255f63554700"
+amendment_2_hash: "21ad07c76615534b0200c2c94d681a51851649bdf5d0bd1a2572b982f88b5506"
+parent_git_commit: "af5f34ceb38bdebe4a587b28e9f5d0d70d00674c"
+
+amendments:
+  - id: "AMEND-05"
+    section: "evaluation_sets.set_1_kb_main_grid"
+    title: "Reconciling Set 1 Severities and Metadata Count with Master Experiment Protocol"
+    rationale: >
+      A pre-execution audit identified a discrepancy between the legacy draft text in
+      config/phase7_plan.yaml lines 65-69 and the canonical experiment protocol specified in
+      config/experiment.yaml (version 1.2.0, hash acddc2117502). The frozen plan text listed
+      un-standardized draft severities (feature_noise: [0.05, 0.10, 0.20, 0.50], missing_mcar:
+      [0.05, 0.10, 0.20, 0.40], outlier: [0.01, 0.05, 0.10, 0.20]) and labeled conditions_count
+      as 624 (which was the row count of results/phase5/knowledge_base.parquet).
+      The canonical experiment specification, the actual Phase 5 Knowledge Base, and the 820
+      evaluated conditions in quarantine_run2 (PID 7988) all standardize the main-grid severities
+      to [0.05, 0.10, 0.20, 0.30] and held-out severities to [0.15, 0.25].
+    rule: >
+      The authoritative severity schedule and condition counts for Phase 7 are formally reconciled
+      as follows:
+      1. Set 1 (Knowledge Base Main Grid) severities are established as:
+         - feature_noise: [0.05, 0.10, 0.20, 0.30]
+         - missing_mcar: [0.05, 0.10, 0.20, 0.30]
+         - outlier: [0.05, 0.10, 0.20, 0.30]
+         - label_noise: [0.05, 0.10, 0.20]
+      2. Set 2 (Knowledge Base Held-Out Severities) severities are established as:
+         - held_out: [0.15, 0.25]
+      3. Set 1 metadata count is corrected from the legacy label 624 to exactly 520 conditions:
+         (6 numeric datasets * 15 conditions * 5 seeds = 450) +
+         (2 categorical datasets * 7 conditions * 5 seeds = 70) = 520 conditions.
+      4. Total Phase 7 evaluation conditions are preserved at exactly 950 conditions:
+         - Set 1 (KB Main Grid): 520 conditions
+         - Set 2 (KB Held-Out Severities): 280 conditions
+         - Set 3 (Unseen Datasets adult & letter): 150 conditions
+         Total: 520 + 280 + 150 = 950 conditions.
+
+  - id: "AMEND-06"
+    section: "research_methodology_invariance"
+    title: "Explicit Scope Boundary and Preservation of Research Methodology"
+    rule: >
+      This amendment strictly reconciles documentation discrepancies with the master experimental
+      specification. It does NOT authorize, permit, or imply any modification to:
+      1. The 10 evaluated datasets (8 Knowledge Base datasets and 2 Unseen datasets).
+      2. The 6 evaluated classification algorithms (Logistic Regression, KNN, Decision Tree,
+         Random Forest, SVM RBF with calibration, XGBoost).
+      3. The primary evaluation metric (Macro-F1) or secondary metrics (Accuracy, Log Loss).
+      4. The 5 evaluated seeds (42, 123, 456, 789, 1001/101112).
+      5. The 5 model selection and weighting methods (M1 Best Single, M2 Equal-Weight,
+         M3 CV-Weighted, M4 Historical Selection, M5 Adaptive Hybrid Ensemble, and references).
+      6. The statistical protocol (Wilcoxon signed-rank test with Pratt zero-handling,
+         Holm-Bonferroni step-down correction, 95% bootstrap CIs across datasets, Friedman test,
+         and descriptive reporting for unseen datasets).
+
+  - id: "AMEND-07"
+    section: "test_split_access_guard.durable_recovery_cache"
+    title: "Durable Ingestion Protocol and Safe Resumption Policy"
+    rule: >
+      To enforce strict access accounting and safe recovery across the experiment lifecycle:
+      1. Ingestion of the 50 authorized test partitions must follow a two-phase transactional
+         protocol: write-ahead intent logging -> source read -> payload checksumming ->
+         atomic durable cache persistence (`results/phase7/recovery_cache/{dataset}_seed_{canonical_seed}.json`) ->
+         immutable audit log commit (`results/phase7/read_log.jsonl`).
+      2. Exactly-Once Ingestion Boundary: Once a partition achieves `CACHE_COMMITTED` status,
+         its original source file is permanently retired; all subsequent evaluations and resumed
+         processes must hydrate strictly from the durable recovery cache without reopening original files.
+      3. Strict Crash Fail-Stop Policy: If a crash occurs after intent logging but before
+         durable cache commitment (`INTENT_RECORDED` or uncommitted read), the recovery manager
+         is strictly prohibited from silently re-reading the source file. Execution must halt
+         with an `UNCERTAIN_READ_FAULT`, requiring human audit and explicit authorization.
+      4. Checkpoint Resumption Guarantee: During the 950-condition evaluation phase, resuming an
+         interrupted run via `--resume` hydrates memory exclusively from the durable recovery cache
+         and evaluates only remaining un-checkpointed conditions from `test_runs.parquet`,
+         guaranteeing exactly zero original source file disk reads during recovery.

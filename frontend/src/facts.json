@@ -188,7 +188,9 @@
     "phase6_total_rows": 660,
     "phase6_perturbed_rows": 520,
     "planned_test_conditions": 950,
-    "executed_test_conditions": 0,
+    "executed_test_conditions": 950,
+    "final_test_reads": 50,
+    "test_evaluation_status": "completed",
     "quarantined_test_conditions": 820,
     "quarantined_test_reads": 50
   },
@@ -374,7 +376,7 @@
       "ties": 1,
       "wilcoxon_stat": 5.0,
       "raw_p": 0.1562,
-      "holm_p": 0.3125,
+      "holm_p": 0.3281,
       "evidence": "Inconclusive",
       "dataset_diffs_full_precision": {
         "banknote": -0.00015578947368422025,

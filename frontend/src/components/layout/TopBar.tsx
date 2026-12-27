@@ -85,9 +85,9 @@ export function TopBar({ jobs = [] }: { jobs?: Job[] }) {
           className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-border bg-muted/40
                      text-muted-foreground text-xs hover:bg-muted hover:text-foreground transition-colors"
         >
-          <Search size={14} />
-          <span className="hidden sm:inline">Search findings, models…</span>
-          <kbd className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] bg-background border border-border font-mono">
+          <Search size={14} aria-hidden="true" />
+          <span className="sr-only sm:not-sr-only sm:inline">Search findings, models…</span>
+          <kbd aria-hidden="true" className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] bg-background border border-border font-mono">
             Ctrl+K
           </kbd>
         </button>

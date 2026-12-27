@@ -1,4 +1,5 @@
 import os
+import json
 from pathlib import Path
 import pytest
 import numpy as np
@@ -25,9 +26,16 @@ def isolate_test_read_log(tmp_path, monkeypatch):
 
 
 def test_no_test_touches_results_phase7_read_log():
-    """Fails if any test touches or creates results/phase7/read_log.jsonl."""
+    """Fails if any test touches, pollutes or corrupts results/phase7/read_log.jsonl."""
+    from app.services import phase7_eval
+    # The fixture isolate_test_read_log must ensure READ_LOG_FILE points to a temporary directory
+    assert phase7_eval.READ_LOG_FILE != Path("results/phase7/read_log.jsonl")
+
     real_log = Path("results/phase7/read_log.jsonl")
-    assert not real_log.exists(), f"HYGIENE VIOLATION: {real_log} was touched or created during test execution!"
+    if real_log.exists():
+        # Assert the real frozen log contains exactly 50 validated entries and is never appended to by tests
+        lines = [l for l in real_log.read_text(encoding="utf-8").strip().splitlines() if l]
+        assert len(lines) == 50, f"HYGIENE VIOLATION: Real log has {len(lines)} lines, expected exactly 50."
 
 
 
@@ -158,4 +166,41 @@ def test_evaluate_condition_validation_only_zero_test_reads():
     )
     assert "eval_probs" in res
     assert get_global_test_read_counter() == 0, "Validation-only mode must not increment test read counter!"
+
+
+def test_checkpoint_hash_tampering_raises(tmp_path, monkeypatch):
+    """Verifies that an unauthorized/tampered 820-row checkpoint raises RuntimeError."""
+    import pandas as pd
+    from app.services import phase7_eval
+    fake_chk = tmp_path / "test_runs.parquet"
+    df_fake = pd.DataFrame([{"dataset": f"d_{i}", "perturbation": "p", "severity": 0.05, "seed": 42} for i in range(820)])
+    df_fake.to_parquet(fake_chk)
+    monkeypatch.setattr(phase7_eval, "TEST_RUNS_PARQUET", fake_chk)
+
+    with pytest.raises(RuntimeError, match="CHECKPOINT INTEGRITY VIOLATION"):
+        phase7_eval.run_phase7_evaluation(quick=True)
+
+
+def test_read_log_records_every_physical_disk_read(tmp_path, monkeypatch):
+    """Verifies that read_log.jsonl authenticates every physical disk read without suppression."""
+    from app.services import phase7_eval
+    test_log = tmp_path / "read_log.jsonl"
+    monkeypatch.setattr(phase7_eval, "READ_LOG_FILE", test_log)
+    phase7_eval.reset_global_test_read_counter()
+
+    # First load: reads from disk, caches in memory, logs entry
+    phase7_eval.load_guarded_test_split("wine-quality", 42)
+    lines_1 = test_log.read_text(encoding="utf-8").strip().splitlines()
+    assert len(lines_1) == 1
+    entry1 = json.loads(lines_1[0])
+    assert entry1["dataset"] == "wine-quality"
+    assert entry1["seed"] == 42
+    assert entry1["read_counter"] == 1
+
+    # Second load in same process: served from in-memory cache, ZERO disk reads, ZERO log additions
+    phase7_eval.load_guarded_test_split("wine-quality", 42)
+    lines_2 = test_log.read_text(encoding="utf-8").strip().splitlines()
+    assert len(lines_2) == 1, "In-memory cache must prevent duplicate disk reads and log writes"
+    assert phase7_eval.get_global_test_read_counter() == 1
+
 

@@ -1,0 +1,151 @@
+{
+  "audit_version": "1.0.0",
+  "target_file": "results\\phase7\\test_runs.parquet",
+  "sha256": "606515197b27e3bbe832f72fab1f8c205e6c4fd9b438f58bbff46f76f2324a35",
+  "total_rows": 950,
+  "expected_rows": 950,
+  "duplicate_rows": 0,
+  "null_counts": {
+    "dataset": 0,
+    "perturbation": 0,
+    "severity": 0,
+    "seed": 0,
+    "is_heldout_severity": 0,
+    "is_unseen_dataset": 0,
+    "m1_best_single_f1": 0,
+    "m2_equal_weight_f1": 0,
+    "m3_cv_weighted_f1": 0,
+    "m4_hist_selection_f1": 0,
+    "m5_adaptive_f1": 0,
+    "ref_oracle_f1": 0,
+    "ref_prior_only_f1": 0,
+    "m1_best_single_model": 0,
+    "m4_hist_model": 0,
+    "ref_oracle_model": 0
+  },
+  "nan_counts": {
+    "dataset": 0,
+    "perturbation": 0,
+    "severity": 0,
+    "seed": 0,
+    "is_heldout_severity": 0,
+    "is_unseen_dataset": 0,
+    "m1_best_single_f1": 0,
+    "m2_equal_weight_f1": 0,
+    "m3_cv_weighted_f1": 0,
+    "m4_hist_selection_f1": 0,
+    "m5_adaptive_f1": 0,
+    "ref_oracle_f1": 0,
+    "ref_prior_only_f1": 0,
+    "m1_best_single_model": 0,
+    "m4_hist_model": 0,
+    "ref_oracle_model": 0
+  },
+  "inf_counts": {
+    "dataset": 0,
+    "perturbation": 0,
+    "severity": 0,
+    "seed": 0,
+    "is_heldout_severity": 0,
+    "is_unseen_dataset": 0,
+    "m1_best_single_f1": 0,
+    "m2_equal_weight_f1": 0,
+    "m3_cv_weighted_f1": 0,
+    "m4_hist_selection_f1": 0,
+    "m5_adaptive_f1": 0,
+    "ref_oracle_f1": 0,
+    "ref_prior_only_f1": 0,
+    "m1_best_single_model": 0,
+    "m4_hist_model": 0,
+    "ref_oracle_model": 0
+  },
+  "all_valid_ranges": true,
+  "metric_ranges": {
+    "m1_best_single_f1": {
+      "min": 0.1429,
+      "max": 1.0,
+      "mean": 0.7789,
+      "valid_range_0_1": true
+    },
+    "m2_equal_weight_f1": {
+      "min": 0.23,
+      "max": 1.0,
+      "mean": 0.7816,
+      "valid_range_0_1": true
+    },
+    "m3_cv_weighted_f1": {
+      "min": 0.2382,
+      "max": 1.0,
+      "mean": 0.7954,
+      "valid_range_0_1": true
+    },
+    "m4_hist_selection_f1": {
+      "min": 0.248,
+      "max": 1.0,
+      "mean": 0.7835,
+      "valid_range_0_1": true
+    },
+    "m5_adaptive_f1": {
+      "min": 0.2509,
+      "max": 1.0,
+      "mean": 0.7952,
+      "valid_range_0_1": true
+    },
+    "ref_oracle_f1": {
+      "min": 0.276,
+      "max": 1.0,
+      "mean": 0.8106,
+      "valid_range_0_1": true
+    },
+    "ref_prior_only_f1": {
+      "min": 0.2428,
+      "max": 1.0,
+      "mean": 0.7889,
+      "valid_range_0_1": true
+    }
+  },
+  "model_name_valid": {
+    "m1_best_single_model": true,
+    "m4_hist_model": true,
+    "ref_oracle_model": true
+  },
+  "grid_coverage": {
+    "set1_kb_main_grid_rows": 520,
+    "set2_kb_heldout_severity_rows": 280,
+    "set3_unseen_dataset_rows": 150,
+    "dataset_counts": {
+      "wine-quality": 115,
+      "churn": 115,
+      "glass": 115,
+      "sonar": 115,
+      "optdigits": 115,
+      "banknote": 115,
+      "letter": 75,
+      "adult": 75,
+      "mushroom": 55,
+      "car-evaluation": 55
+    },
+    "perturbation_counts": {
+      "missing_mcar": 280,
+      "label_noise": 230,
+      "feature_noise": 220,
+      "outlier": 220
+    },
+    "severity_counts": {
+      "0.05": 180,
+      "0.10": 180,
+      "0.20": 180,
+      "0.15": 140,
+      "0.25": 140,
+      "0.30": 130
+    },
+    "seed_counts": {
+      "42": 190,
+      "123": 190,
+      "456": 190,
+      "789": 190,
+      "1001": 190
+    }
+  },
+  "integrity_status": "PASS"
+}

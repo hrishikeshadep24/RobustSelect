@@ -1,0 +1,134 @@
+% ==============================================================================
+% SECTION III: METHODOLOGY
+% Project: RobustSelect — Adaptive Model Selection Under Data Quality Variations
+% Target Length: ~1.0-1.2 pages (Two-Column Format, ~750 words + Figure 1)
+% Governing Standard: IEEE Conference Blueprint & Section Writing Checklist
+% ==============================================================================
+
+\section{Methodology}
+\label{sec:methodology}
+
+\subsection{Overall RobustSelect Framework}
+\label{subsec:framework_overview}
+
+The RobustSelect framework decouples model selection into two operational regimes: offline profiling across historical benchmarks, and online in-situ adaptation on target datasets subject to unobserved corruptions. 
+
+As depicted in Fig.~\ref{fig_architecture}, offline profiling evaluates candidate classifiers across canonical corruption types and severities to construct a dataset-agnostic robustness prior, $P_{\text{global}}$. 
+During operational deployment, candidate models are trained on available, potentially degraded training data. 
+To adapt to the active corruption without assuming an uncorrupted validation oracle, RobustSelect computes validation scores via stratified cross-validation (CV) on corrupted training folds. 
+These empirical scores are converted to temperature-scaled softmax weights and combined with the historical prior via a convex combination. 
+The blended weights parameterize a soft-voting ensemble for test inference.
+
+\begin{figure}[t]
+\centerline{\includegraphics[width=\columnwidth]{figures/fig1_robustselect_architecture.pdf}}
+\caption{RobustSelect operational workflow: Offline profiling on knowledge-base datasets constructs historical robustness prior $P_{\text{global}}$; in operational deployment, candidate models are evaluated via 3-fold cross-validation on corrupted training folds to yield temperature-scaled weights $\hat{\mathbf{v}}$ ($\tau = 0.25$); convex combination yields adaptive weights $\mathbf{w}$ for soft-voting inference without requiring clean validation data.}
+\label{fig_architecture}
+\end{figure}
+
+\subsection{Candidate Models and Historical Robustness Priors}
+\label{subsec:candidate_models_priors}
+
+We evaluate a portfolio $\mathcal{M} = \{m_1, \dots, m_K\}$ of $K = 6$ diverse classifier families: Logistic Regression (LR, $L_2$, $C=1.0$, lbfgs), $k$-Nearest Neighbors (KNN, $k=5$, Euclidean metric), Decision Trees (DT, depth $\le 10$, min samples split 5), Random Forests (RF, 100 trees, min samples split 2), Support Vector Machines (SVM, RBF kernel, $C=1.0$, with internal 3-fold sigmoid calibration), and XGBoost (100 estimators, depth 6, learning rate 0.1, subsample 0.8). 
+Preprocessing imputes missing values (median for continuous numeric attributes, mode for discrete categorical attributes) and applies one-hot encoding for categorical variables. 
+Standard scaling is fitted strictly on training partitions for scale-sensitive models (LR, KNN, SVM). 
+For calibrated SVM, Platt scaling folds are partitioned strictly within training data, preserving complete isolation.
+
+Offline profiling evaluates model degradation under perturbation $p$ at severity $s$ across five random seeds. 
+Let $F_1^{\text{clean}}(m)$ and $F_1^{\text{corrupt}}(m, p, s)$ denote clean and corrupted validation Macro-F1 scores, respectively. 
+The absolute drop $\Delta_{\text{abs}} = F_1^{\text{clean}} - F_1^{\text{corrupt}}$ yields relative degradation:
+\begin{equation}
+\delta(m, p, s) = \frac{F_1^{\text{clean}}(m) - F_1^{\text{corrupt}}(m, p, s)}{F_1^{\text{clean}}(m)}
+\label{eq:relative_drop}
+\end{equation}
+(for $F_1^{\text{clean}} \ge 0.05$). 
+For dataset $d$ and perturbation $p$, the mean relative degradation across evaluated severities and seeds, $\bar{\delta}(m, d, p)$, is normalized via MinMax scaling across candidate models:
+\begin{equation}
+R(m, d, p) = 1 - \frac{\bar{\delta}(m, d, p) - \min_{j \in \mathcal{M}} \bar{\delta}(j, d, p)}{\max_{j \in \mathcal{M}} \bar{\delta}(j, d, p) - \min_{j \in \mathcal{M}} \bar{\delta}(j, d, p)}
+\label{eq:robustness_score}
+\end{equation}
+yielding normalized robustness scores $R(m, d, p) \in [0, 1]$. 
+Under Leave-One-Dataset-Out (LODO) isolation, when evaluating target dataset $D$, the perturbation-conditioned prior is computed exclusively from the remaining $N - 1 = 7$ knowledge-base datasets $\mathcal{D}_{\text{train}}$:
+\begin{equation}
+P(m \mid p) = \frac{\exp(\bar{R}(m, p) / \tau)}{\sum_{j=1}^K \exp(\bar{R}(j, p) / \tau)}, \quad \tau = 0.25
+\label{eq:pert_prior}
+\end{equation}
+where $\bar{R}(m, p)$ is the mean robustness score across $\mathcal{D}_{\text{train}}$. 
+Because active corruptions are unobserved during deployment, the global prior $P_{\text{global}}(m)$ represents the unweighted expectation averaged across all applicable perturbations $\mathcal{P}$:
+\begin{equation}
+P_{\text{global}}(m) = \frac{1}{|\mathcal{P}|} \sum_{p \in \mathcal{P}} P(m \mid p)
+\label{eq:global_prior}
+\end{equation}
+re-normalized to sum to one. 
+Baseline M4 adapts this prior by selecting the single classifier family maximizing the historical distribution: $m^* = \arg\max_m P_{\text{global}}(m)$, outputting single-model predictions. 
+While inspired by meta-learning algorithm selection~\cite{Li2022FeatureNearest}, M4 relies on global historical robustness rather than local meta-feature retrieval, as dataset meta-features did not exhibit statistically significant correlation with degradation after FDR adjustment.
+
+\subsection{In-Situ Cross-Validation Weighting (Method M3)}
+\label{subsec:m3_weighting}
+
+In operational deployment, test labels are unavailable. 
+Method M3 estimates candidate model competence directly on the target dataset using 3-fold stratified cross-validation on corrupted training folds. 
+Let $\mathbf{v} = [v_1, \dots, v_K]^T$ denote out-of-fold validation Macro-F1 scores. 
+To standardize performance spreads across diverse classification tasks, raw scores are normalized via MinMax scaling:
+\begin{equation}
+\tilde{v}_m = \frac{v_m - \min(\mathbf{v})}{\max(\mathbf{v}) - \min(\mathbf{v})}
+\label{eq:minmax}
+\end{equation}
+Continuous empirical weights $\hat{\mathbf{v}} = [\hat{v}_1, \dots, \hat{v}_K]^T$ are computed via temperature-scaled softmax:
+\begin{equation}
+\hat{v}_m = \frac{\exp(\tilde{v}_m / \tau)}{\sum_{j=1}^K \exp(\tilde{v}_j / \tau)}, \quad \tau = 0.25
+\label{eq:v_hat}
+\end{equation}
+If the validation spread is negligible ($\max(\mathbf{v}) - \min(\mathbf{v}) < 0.01$), $\hat{v}_m$ reverts to a uniform distribution ($1/K$). 
+The resulting weights define a soft-voting ensemble: with model predicted probabilities $\mathbf{p}_m(\mathbf{x}) \in \Delta^{C-1}$, final predictions are generated via:
+\begin{equation}
+\hat{y} = \arg\max_{c \in \{1, \dots, C\}} \sum_{m=1}^K \hat{v}_m p_{m, c}(\mathbf{x})
+\label{eq:soft_voting}
+\end{equation}
+
+\subsection{Hybrid Historical and Empirical Weighting (Method M5)}
+\label{subsec:m5_hybrid}
+
+Method M5 synthesizes historical prior knowledge with in-situ cross-validation via a convex combination:
+\begin{equation}
+\mathbf{w}^{\text{M5}} = \alpha^* \mathbf{w}^{\text{prior}} + (1 - \alpha^*) \mathbf{w}^{\text{CV}}
+\label{eq:m5_convex}
+\end{equation}
+where $\mathbf{w}^{\text{prior}} = P_{\text{global}}$ and $\mathbf{w}^{\text{CV}} = \hat{\mathbf{v}}$. 
+The parameter $\alpha^* \in [0, 1]$ governs the trade-off between offline experience and active empirical signals~\cite{Tornede2023AlgorithmSelection}. 
+Method M5 is formulated strictly as a linear convex weighting heuristic rather than a formal Bayesian posterior.
+
+The parameter $\alpha^*$ is evaluated over a discrete grid $\alpha \in \{0.0, 0.25, 0.50, 0.75, 1.0\}$. 
+In the pre-registered evaluation protocol, $\alpha^*$ was pre-frozen: for knowledge-base datasets under nested LODO, maximizing validation Macro-F1 across the other seven datasets selected $\alpha^* = 0.25$ for seven datasets and $\alpha^* = 0.00$ for Sonar. 
+For unseen transfer evaluations (Adult, Letter), $\alpha^* = 0.25$ was pre-frozen prior to test execution, corresponding to the global validation optimum across all knowledge-base conditions.
+
+\subsection{Baselines and Prediction Strategy}
+\label{subsec:baselines_prediction}
+
+We benchmark ten model selection paradigms (comprising five internal methods, two reference bounds, and three external baselines):
+\begin{itemize}
+    \item \textbf{M1 (Best Single CV):} Discrete argmax selection: $m^* = \arg\max_m v_m$.
+    \item \textbf{M2 (Equal Weighting):} Uniform soft voting ($w_m = 1/K$).
+    \item \textbf{M3 (In-Situ CV Weighting):} Continuous validation softmax ($\alpha = 0.0$ in \eqref{eq:m5_convex}).
+    \item \textbf{M4 (Historical Prior Baseline):} Discrete selection: $m^* = \arg\max_m P_{\text{global}}(m)$~\cite{Li2022FeatureNearest}.
+    \item \textbf{M5 (RobustSelect Hybrid):} Convex combination of $P_{\text{global}}$ and $\hat{\mathbf{v}}$ with tuned $\alpha^*$.
+    \item \textbf{Prior-Only Reference:} Static soft voting via prior weights: $w_m = P_{\text{global}}(m)$ ($\alpha = 1.0$).
+    \item \textbf{Oracle Reference:} Theoretical upper bound selecting the best test-performing model for each condition (non-deployable).
+    \item \textbf{Caruana Greedy Selection:} Post-hoc forward selection with replacement ($B=20$ bags) optimizing validation Macro-F1~\cite{Caruana2004Ensemble}.
+    \item \textbf{KNORA-E (Oracle Eliminate):} Dynamic selection over $k=7$ nearest validation neighbors requiring 100\% local accuracy, with dynamic relaxation down to $k=1$ and uniform fallback~\cite{Ko2008KNORA,Cruz2018DESlib}.
+    \item \textbf{KNORA-U (Oracle Union):} Dynamic selection over $k=7$ nearest validation neighbors, weighting base models by the number of correct neighbor predictions~\cite{Ko2008KNORA,Cruz2018DESlib}.
+\end{itemize}
+
+\subsection{Information Constraints and Evaluation Separation}
+\label{subsec:information_constraints}
+
+A rigorous comparative evaluation requires transparent disclosure of asymmetric information constraints:
+
+\begin{enumerate}
+    \item \textbf{Validation Access Asymmetry:} External baselines (Caruana, KNORA-E, KNORA-U) access an \textit{uncorrupted} 20\% validation split ($D_{\text{val}} \sim P_{\text{clean}}$). 
+    In contrast, proposed in-situ methods (M1, M3, M5) operate strictly on corrupted training folds ($D_{\text{train}} \sim P_{\text{corrupt}}$) via 3-fold cross-validation without clean validation feedback.
+    
+    \item \textbf{Selection Granularity:} KNORA performs query-level dynamic selection for each test query $\mathbf{x} \in \tilde{D}_{\text{test}}$, whereas RobustSelect (M3, M5) and Caruana produce static corpus-level ensemble weights $\mathbf{w}$.
+    
+    \item \textbf{Test Partition Isolation:} Test splits $\tilde{D}_{\text{test}}$ remain sealed until final evaluation; unauthorized access during training or CV weighting is intercepted and prohibited. 
+    Test execution is constrained by physical read caps (exactly 50 partition reads for Phase 7 across 10 datasets $\times$ 5 seeds, and 40 for Amendment 4 across 8 datasets $\times$ 5 seeds) verified by an append-only audit ledger and persistent partition caching.
+\end{enumerate}

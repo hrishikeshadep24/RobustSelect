@@ -1,0 +1,5 @@
+# Section VI: Conclusion and Future Work
+
+Selecting tabular classifiers under unobserved quality defects is hindered by the ranking instability of discrete selection and the vulnerability of uniform ensembles. RobustSelect combines offline historical robustness priors with in-situ cross-validation weighting on corrupted training folds via convex combination. Across eight benchmarks and four corruptions, in-situ weighting (M3: 0.8100) and hybrid weighting (M5: 0.8098) achieve competitive parity with clean-validation post-hoc selection; however, statistical testing confirms empirical parity rather than statistical superiority over in-situ weighting or external baselines.
+
+Our findings are bounded by an eight-dataset knowledge base, two descriptive transfer benchmarks, and stationary synthetic corruptions. Future research should expand historical repositories, evaluate compound corruptions, and explore instance-adaptive prior calibration. In deployments lacking clean validation data, continuous in-situ adaptation provides a grounded foundation for robust tabular classification.

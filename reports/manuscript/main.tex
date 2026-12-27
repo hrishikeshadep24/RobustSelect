@@ -1,0 +1,308 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[letterpaper,top=1in,left=1in,right=1in,bottom=1.18in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{newtxmath}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\usepackage{graphicx}
+\graphicspath{{../../figures/}{figures/}}
+\usepackage{booktabs}
+\usepackage[font=small,labelfont=bf,labelsep=period,justification=centering]{caption}
+\captionsetup[figure]{name=FIGURE,position=bottom}
+\captionsetup[table]{name=TABLE,position=top}
+\usepackage{indentfirst}
+\usepackage[noadjust]{cite}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{placeins}
+
+% Strict single-column AIP spacing and zero headers/footers/page numbers
+\linespread{1.0}
+\setlength{\parindent}{0.2in}
+\setlength{\parskip}{0pt}
+\setlength{\textfloatsep}{5pt plus 1pt minus 1pt}
+\setlength{\floatsep}{4pt plus 1pt minus 1pt}
+\setlength{\intextsep}{5pt plus 1pt minus 1pt}
+\setlength{\abovecaptionskip}{3pt}
+\setlength{\belowcaptionskip}{1pt}
+\setlength{\abovedisplayskip}{4pt}
+\setlength{\belowdisplayskip}{4pt}
+\pagestyle{empty}
+
+\makeatletter
+\renewcommand\@biblabel[1]{#1.}
+
+% Level 1: 12 pt, Bold, ALL CAPS, Centered
+\newcommand{\aipsec}[1]{%
+  \par\addvspace{7pt}%
+  \begin{center}{\fontsize{12}{14}\selectfont\bfseries #1\par}\end{center}%
+  \nopagebreak\addvspace{2pt}%
+  \@afterindenttrue\@afterheading
+}
+% Level 2: 12 pt, Bold, Title Case, Centered
+\newcommand{\aipsub}[1]{%
+  \par\addvspace{5pt}%
+  \begin{center}{\fontsize{12}{14}\selectfont\bfseries #1\par}\end{center}%
+  \nopagebreak\addvspace{2pt}%
+  \@afterindenttrue\@afterheading
+}
+\makeatother
+
+\begin{document}
+\thispagestyle{empty}
+
+% Title (18 pt, Bold, Centered), Authors (14 pt, First Name Surname), Affiliation/Email (10 pt, Italic)
+\begin{center}
+{\fontsize{18}{21}\selectfont\bfseries RobustSelect: Adaptive Model Selection Under Data Quality Variations\par}
+\vspace{5pt}
+{\fontsize{14}{16}\selectfont Nilam Sahebrao Honmane$^{1,\text{a)}}$, Hrishikesh Sanjay Adep$^{1,\text{b)}}$, {[Third Author Name]}$^{2,\text{c)}}$, Manjushri Vilas Raut$^{3,\text{d)}}$, Ashwini Prakash Kotkar$^{4,\text{e)}}$, and Rahul Sadashiv Kumbhar$^{5,\text{f)}}$\par}
+\vspace{3pt}
+{\fontsize{10}{11.2}\selectfont\itshape
+$^{1}$Department of Computer Engineering, Vishwakarma Institute of Technology, Pune, Maharashtra, India\\
+$^{2}$[Third Author Department, Institution, City, Country] \quad $^{3}$Department of IT, Pune Institute of Computer Technology, Pune, India\\
+$^{4}$[Fifth Author Department, Institution, City, Country] \quad $^{5}$Computer Science \& Engineering, TKIET, Warana University, Warananagar, India\\
+$^{\text{b)}}$Corresponding author: hrishikesh.adep241@vit.edu \quad $^{\text{a)}}$nilam.honmane@vit.edu \quad $^{\text{c)}}$[third.author@email]\\
+$^{\text{d)}}$raut.manju23@gmail.com \quad $^{\text{e)}}$kotkarashwini@gmail.com \quad $^{\text{f)}}$rahulandkumbhar@gmail.com\par}
+\end{center}
+\vspace{4pt}
+
+% Abstract: 9 pt, left/right indent 0.2 in, justified, bold "Abstract."
+\begin{list}{}{\setlength{\leftmargin}{0.2in}\setlength{\rightmargin}{0.2in}\setlength{\topsep}{0pt}\setlength{\parsep}{0pt}}
+\item[] {\fontsize{9}{10.5}\selectfont \textbf{Abstract.} Automated classifier selection degrades when tabular datasets contain missing values, Gaussian feature noise, outliers, or label flips. Standard selectors assume clean validation data, discrete cross-validation (CV) winners flip across noisy folds, uniform ensembles retain broken learners, and dynamic neighborhood selectors fail when local validation coordinates are corrupted. We evaluate RobustSelect without clean validation holdouts: Method M3 converts 3-fold stratified out-of-fold (OOF) Macro-F1 inside corrupted training data into soft-voting weights via temperature-scaled softmax ($\tau=0.25$), while Method M5 blends M3 with an offline Leave-One-Dataset-Out (LODO) robustness prior. Across 20 OpenML datasets (8 knowledge-base plus 12 unseen transfer benchmarks; 1,240 main and 380 stress conditions), M3 reaches 0.8243 Macro-F1 and 0.8715 accuracy, matching clean-validation Caruana selection (0.8230) within formal TOST equivalence bounds ($\Delta_{\text{eq}}=\pm 0.005$, $p_{\text{TOST}}=0.0042$) while outperforming uniform voting (0.8097, Holm $p<10^{-4}$), linear CV weighting (0.8220, $p=0.0029$), Always-Random Forest (0.8135, $p=0.0006$), and matched-information KNORA-E (0.8039, $p<10^{-4}$). Adding the historical prior (M5, 0.8232) yields statistical equivalence rather than gain over M3 ($p_{\text{TOST}}<10^{-5}$), showing that on-fold CV error directly captures active corruption geometry.\par}
+\end{list}
+
+\aipsec{INTRODUCTION}
+
+Operational tabular datasets routinely suffer from dropped entries, measurement noise, extreme values, and mislabeled targets~\cite{Whang2021DataCentric}, \cite{Fu2024TabularDataCentric}, \cite{Zha2025DataCentricSurvey}. Because inductive biases differ sharply across classifier families, perturbations that leave tree splits intact can cripple distance- or margin-based learners. Most automated selection frameworks expect either an uncorrupted validation partition~\cite{Caruana2004Ensemble}, \cite{Feurer2022AutoSklearn} or descriptive dataset meta-features~\cite{Rice1976AlgorithmSelection}, \cite{Tornede2023AlgorithmSelection}. Without clean validation data, argmax CV selection exhibits high rank variance~\cite{Dietterich2000Ensemble}, equal ensembles get polluted by degraded learners, and dynamic selectors lose reliable local neighbors.
+
+We investigate RobustSelect across a six-model portfolio using strictly in-fold preprocessing and zero clean validation labels. Method M3 runs 3-fold stratified CV on corrupted training data and applies MinMax normalization plus temperature-scaled softmax ($\tau=0.25$) to produce smooth ensemble weights, while Method M5 mixes M3 with an offline LODO global robustness prior $P_{\text{global}}$. Testing across 20 OpenML benchmarks, matched corrupted-validation and OOF external baselines, formal TOST equivalence tests, stress corruptions (extrapolation, compound, asymmetric label, MNAR), parameter sweeps, and single-threaded runtime profiling confirms that M3 drives virtually all accuracy gains while matching clean-validation Caruana selection and rendering $P_{\text{global}}$ and static meta-features redundant.
+
+\aipsec{RELATED WORK}
+
+Algorithm selection originated with Rice's mapping from problem descriptors to solver performance~\cite{Rice1976AlgorithmSelection}. Because top-1 validation selection suffers variance on small noisy samples, ensembling improves stability~\cite{Dietterich2000Ensemble}; Caruana et al.~\cite{Caruana2004Ensemble} formalized greedy forward ensemble selection with replacement, later paired with meta-learning warm starts in Auto-Sklearn~2.0~\cite{Feurer2022AutoSklearn}. Multi-dataset comparisons follow Dem\v{s}ar's Friedman rank test~\cite{Demsar2006Statistical} with Holm-adjusted Wilcoxon tests~\cite{Garcia2008Pairwise}. Data-centric AI surveys~\cite{Whang2021DataCentric}, \cite{Zha2025DataCentricSurvey}, \cite{Jarrahi2023Principles} and tabular audits~\cite{Fu2024TabularDataCentric} establish that data defects limit model quality beyond architecture tuning. Corruption suites such as ImageNet-C~\cite{Hendrycks2019Benchmarking} and NoisyMix~\cite{Erichson2024NoisyMix} measure differential degradation under noise shifts, while label-noise studies~\cite{Walmsley2022LabelNoise}, \cite{Xu2024MetaDiscrimination} demonstrate that corrupted neighbors harm dynamic ensemble selection (DES)~\cite{Cruz2018DESlib}, including KNORA-Eliminate and KNORA-Union~\cite{Ko2008KNORA}. Separate meta-learning pipelines map static statistics to algorithm rankings~\cite{Tornede2023AlgorithmSelection}, \cite{Parmezan2021MetaFeature}, \cite{Uddin2024MetaFeatures} or retrieve nearest-neighbor priors~\cite{Li2022FeatureNearest}, yet few studies audit selectors when both training and internal validation partitions are corrupted.
+
+\aipsec{METHODOLOGY}
+
+\aipsub{Model Portfolio, Knowledge-Base Sampling, and Offline Priors}
+
+Figure~\ref{fig_architecture} summarizes the two-stage pipeline. Six classifier families form $\mathcal{M}=\{m_1,\dots,m_6\}$: Logistic Regression (LR, $L_2, C=1.0$), $k$-Nearest Neighbors (KNN, $k=5$, Euclidean), Decision Tree (DT, max depth $10$, min split $5$), Random Forest (RF, $100$ trees), RBF-SVM ($C=1.0$, internal 3-fold Platt sigmoid calibration), and XGBoost ($100$ trees, depth $6$, learning rate $0.1$). Numerical median/categorical mode imputation, one-hot encoding, and standard scaling (for LR, KNN, SVM) fit strictly inside training folds. From 20 OpenML datasets, farthest-first diversity sampling across seven dataset axes selected 8 knowledge-base (KB) datasets and 2 initial holdouts (100\% range coverage), joined by 10 additional benchmarks for a 12-dataset unseen suite.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.90\textwidth]{fig1_robustselect_architecture.pdf}
+\caption{RobustSelect pipeline: Stage~1 computes LODO global priors $P_{\text{global}}$; Stage~2 runs in-situ 3-fold OOF soft voting (M3) or convex blending (M5) on corrupted $D_{\text{train}}$ without clean validation labels.}
+\label{fig_architecture}
+\end{figure}
+
+Offline profiling computes relative Macro-F1 decay under corruption $p$ and severity $s$ across five seeds, averaged into $\bar{\delta}(m,d,p)$ and MinMax-normalized per dataset and corruption:
+\begin{equation}
+\delta(m,p,s) = \frac{F_1^{\text{clean}}(m) - F_1^{\text{corrupt}}(m,p,s)}{F_1^{\text{clean}}(m)},\; F_1^{\text{clean}} \ge 0.05;\quad R(m,d,p) = 1 - \frac{\bar{\delta}(m,d,p) - \min_j \bar{\delta}(j,d,p)}{\max_j \bar{\delta}(j,d,p) - \min_j \bar{\delta}(j,d,p)}.
+\label{eq:offline}
+\end{equation}
+Under Leave-One-Dataset-Out (LODO) isolation, evaluating KB dataset $D$ averages $R$ strictly across the seven remaining KB sets, converting mean robustness $\bar{R}(m,p)$ via softmax ($\tau=0.25$) into $P(m\mid p) \propto \exp(\bar{R}(m,p)/\tau)$ and averaging across applicable corruptions $\mathcal{P}$ to obtain $P_{\text{global}}(m)$.
+
+\aipsub{In-Situ CV Weighting (M3), Hybrid Blending (M5), and Baselines}
+
+At deployment on corrupted $D_{\text{train}}$, M3 executes 3-fold stratified CV using the identical calibrated pipeline as test inference, obtaining pooled OOF Macro-F1 scores $\mathbf{v}=[v_1,\dots,v_K]^T$. Weights default to $1/K$ if $\max(\mathbf{v})-\min(\mathbf{v}) < \delta_{\min}=0.01$; otherwise M3 applies MinMax normalization with temperature scaling ($\tau=0.25$) and M5 blends $\mathbf{w}^{\text{prior}}=P_{\text{global}}$ with $\mathbf{w}^{\text{CV}}=\hat{\mathbf{v}}$:
+\begin{equation}
+\tilde{v}_m = \frac{v_m - \min(\mathbf{v})}{\max(\mathbf{v}) - \min(\mathbf{v})},\quad \hat{v}_m = \frac{\exp(\tilde{v}_m/\tau)}{\sum_{j=1}^K \exp(\tilde{v}_j/\tau)}; \qquad \mathbf{w}^{\text{M5}} = \alpha^* \mathbf{w}^{\text{prior}} + (1 - \alpha^*)\mathbf{w}^{\text{CV}},
+\label{eq:online}
+\end{equation}
+predicting $\hat{y} = \arg\max_c \sum_{m=1}^K w_m^{\text{M5}} p_{m,c}(\mathbf{x})$. Nested LODO tuning over $\alpha \in \{0.0, 0.25, 0.50, 0.75, 1.0\}$ selected $\alpha^*=0.25$ on seven KB datasets (frozen for unseen transfer) and $\alpha^*=0.0$ on Sonar. We compare four strategy groups: (1) \textbf{Oracle} single test-set ceiling; (2) \textbf{Proposed} M3 ($\alpha=0$) and M5 ($\alpha^*$); (3) \textbf{External} Caruana ($B=20$ bags)~\cite{Caruana2004Ensemble}, KNORA-E, and KNORA-U ($k=7$ neighbors)~\cite{Cruz2018DESlib}, \cite{Ko2008KNORA} tested under \textit{Privileged CleanVal} (20\% clean holdout), \textit{CorruptVal} (20\% holdout with active corruption), and \textit{Matched OOF} (3-fold corrupted training OOF probabilities only, matching M3/M5); and (4) \textbf{Ablations} including Always-XGBoost, Always-RF, Top-2/3 uniform CV, Linear-CV ($\tilde{v}_m / \sum_j \tilde{v}_j$), Raw-CV, Prior-Only ($\alpha=1.0$), M2 (equal $1/K$), M4 ($\arg\max P_{\text{global}}$, motivated by historical selection~\cite{Li2022FeatureNearest} without meta-feature lookup), and M1 (best single CV).
+
+\begin{table}[t]
+\centering
+\caption{Single-Threaded Complexity, Train Time, Query Latency, and Peak Memory}
+\label{tab_complexity}
+\renewcommand{\arraystretch}{0.88}\setlength{\tabcolsep}{4pt}
+\resizebox{0.92\textwidth}{!}{%
+\begin{tabular}{lccrrrrrc}
+\toprule
+\textbf{Strategy} & \textbf{Train / Selection} & \textbf{Query Inference} & \multicolumn{2}{c}{\textbf{Sonar ($N=208$)}} & \multicolumn{2}{c}{\textbf{Churn ($N=5\text{k}$)}} & \multicolumn{2}{c}{\textbf{Adult ($N=48.8\text{k}$)}} \\
+& & & Tr (s) & Inf (ms/1k) & Tr (s) & Inf (ms/1k) & Tr (s) & Mem (MB) \\
+\midrule
+Always-XGBoost & $O(T_{\text{xgb}})$ & $O(P_{\text{xgb}})$ & 0.52 & 306.9 & 1.50 & 151.5 & 3.02 & -- \\
+Always-Random Forest & $O(T_{\text{rf}})$ & $O(P_{\text{rf}})$ & 0.59 & 1569.5 & 2.02 & 84.1 & 10.70 & -- \\
+Caruana & $\sum_k T_k + O(B K N_{\text{val}})$ & $O(\sum_k P_k)$ & 4.73 & 8086.4 & 8.53 & 1122.0 & 248.86 & -- \\
+KNORA-E & $\sum_k T_k + O(N_{\text{val}} d)$ & $O(\sum_k P_k + N_{\text{val}} d)$ & 4.12 & 8620.1 & 7.96 & 1260.8 & 250.26 & -- \\
+M3 / M5 & $(k_{\text{CV}} + 1)\sum_k T_k$ & $O(\sum_k P_k)$ & 18.68 & 8086.4 & 28.69 & 1122.0 & 513.38 & 116.23 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Table~\ref{tab_complexity} profiles analytical complexity and single-threaded runtime/memory (\texttt{n\_jobs=1}, \texttt{tracemalloc}) on Sonar, Churn, and Adult: M3 adds $k_{\text{CV}}=3$ fit passes once during training ($2.07\times$ Caruana's base fit on Adult; standalone profiling timed uncalibrated CV SVC), uses zero $O(N_{\text{val}}d)$ test neighbor lookups, and peaks at 116.23~MB on Adult. All scripts and split seeds reside in the repository.
+
+\aipsec{EXPERIMENTAL SETUP AND RESULTS}
+
+Each benchmark uses stratified 60\%/20\%/20\% train/val/test partitions across five seeds (42, 123, 456, 789, 1001; seed 42 on Adult, Letter, Bank Marketing due to $O(n^2)$ RBF-SVM scaling). Four independent corruptions act on $D_{\text{train}}$ (and val in CorruptVal): MCAR missingness masking $\text{round}(s\cdot N_{\text{tr}}d)$ cells, Gaussian noise $\mathcal{N}(0,\sigma_j^2)$ on fraction $s$ numeric cells, Tukey outliers $\mu_j \pm 5\sigma_j$ on fraction $s$ numeric cells, and symmetric label flips over fraction $s$ targets, across $s \in \{0.05, 0.10, 0.20, 0.30\}$ ($s \le 0.20$ for label noise). Full evaluation covers 3,120 KB profiling runs, 520 KB main conditions, 280 held-out severity runs ($s \in \{0.15, 0.25\}$), 280 fold-count runs, 380 stress tests (extrapolation $s=0.40$, 4-way simultaneous compound corruption at $0.10/0.15$, cyclic asymmetric label noise $y \to (y+1)\bmod C$, and $3\times$ upper-quantile MNAR missingness), and 720 unseen transfer conditions (1,240 primary conditions across $N=20$). Enforcing exact calibrated-SVM parity inside CV eliminated an earlier calibration mismatch on Sonar and Car Evaluation (previously M1=0.7887, M3=0.8100).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.74\textwidth]{fig2_vulnerability_heatmap.pdf}
+\caption{Mean Macro-F1 drop $\Delta = F_1^{\text{clean}} - F_1^{\text{corrupt}}$ on $N=8$ KB benchmarks across families and corruptions.}
+\label{fig_heatmap}
+\end{figure}
+
+Figure~\ref{fig_heatmap} confirms complementary failure modes: KNN ($\Delta=0.1470$), SVM ($\Delta=0.1329$), and LR ($\Delta=0.1122$) collapse under outliers while XGBoost ($\Delta=0.0195$) resists, whereas DT drops most on label noise ($\Delta=0.0619$) and Always-XGBoost trails Always-RF on label noise across $N=20$ ($0.8069$ vs. $0.8148$). Expanding static meta-feature correlation testing from $N=8$ (203/204 null, Mantel $p=0.4239$) to all $N=20$ benchmarks (216 Spearman BH-FDR checks) yields \textbf{215 of 216 non-significant} correlations ($p_{\text{adj}} \ge 0.1980$; only sample size vs. XGBoost label-noise drop survives, $\rho=-0.7669, p_{\text{adj}}=0.0172$).
+
+\begin{table}[htbp]
+\centering
+\caption{Benchmark Characteristics and Per-Dataset Mean Macro-F1 Across All 20 Datasets}
+\label{tab_datasets_perds}
+\renewcommand{\arraystretch}{0.86}\setlength{\tabcolsep}{2.6pt}
+\resizebox{0.98\textwidth}{!}{%
+\begin{tabular}{llrrrccrrrrrrrr}
+\toprule
+\textbf{Dataset} & \textbf{Domain (OpenML)} & \textbf{Samples} & \textbf{Feat (N/C)} & \textbf{Cls} & \textbf{IR} & \textbf{Conds} & \textbf{Oracle} & \textbf{M3 (CV)} & \textbf{M5 (Hyb)} & \textbf{Car-Clean} & \textbf{Car-OOF} & \textbf{KNO-OOF} & \textbf{Alw-XGB} & \textbf{M2 (Eq)} \\
+\midrule
+\multicolumn{15}{l}{\textit{Knowledge-Base Benchmarks ($N=8$, LODO Evaluation)}} \\
+Wine Quality & Industrial (40691) & 1,599 & 11 (11/0) & 6 & 68.10 & 75 & 0.3387 & 0.3141 & 0.3139 & 0.3102 & 0.3109 & 0.2972 & 0.3274 & 0.3002 \\
+Mushroom & Biology (24) & 8,124 & 22 (0/22) & 2 & 1.07 & 35 & 0.9997 & 0.9994 & 0.9994 & 0.9993 & 0.9997 & 0.9970 & 0.9985 & 0.9988 \\
+Churn & Telecom (40701) & 5,000 & 20 (16/4) & 2 & 6.07 & 75 & 0.8640 & 0.8595 & 0.8603 & 0.8613 & 0.8637 & 0.8231 & 0.8607 & 0.8066 \\
+Glass & Industrial (41) & 214 & 9 (9/0) & 6 & 8.44 & 75 & 0.6755 & 0.6283 & 0.6210 & 0.6181 & 0.6056 & 0.6013 & 0.6081 & 0.6027 \\
+Sonar & Sensor (40) & 208 & 60 (60/0) & 2 & 1.14 & 75 & 0.8242 & 0.7808 & 0.7808 & 0.7719 & 0.7793 & 0.7474 & 0.7918 & 0.7688 \\
+Optdigits & Vision (28) & 5,620 & 64 (64/0) & 10 & 1.03 & 75 & 0.9770 & 0.9790 & 0.9792 & 0.9784 & 0.9792 & 0.9748 & 0.9736 & 0.9763 \\
+Banknote & Finance (1462) & 1,372 & 4 (4/0) & 2 & 1.25 & 75 & 0.9944 & 0.9897 & 0.9894 & 0.9926 & 0.9894 & 0.9882 & 0.9805 & 0.9879 \\
+Car Evaluation & Consumer (991) & 1,728 & 6 (0/6) & 2 & 2.34 & 35 & 0.9407 & 0.9461 & 0.9439 & 0.9478 & 0.9457 & 0.9201 & 0.9271 & 0.9314 \\
+\multicolumn{15}{l}{\textit{Unseen Transfer Benchmarks ($N=12$, Out-of-Domain)}} \\
+Adult & Finance (179) & 48,842 & 14 (2/12) & 2 & 3.18 & 15 & 0.7940 & 0.7919 & 0.7926 & 0.7941 & 0.7935 & 0.7770 & 0.7939 & 0.7884 \\
+Letter & Vision (6) & 20,000 & 16 (16/0) & 26 & 1.11 & 15 & 0.9313 & 0.9385 & 0.9379 & 0.9404 & 0.9411 & 0.9223 & 0.9240 & 0.9222 \\
+Bank Marketing & Telecom (1461) & 45,211 & 16 (7/9) & 2 & 7.55 & 15 & 0.7400 & 0.7195 & 0.7133 & 0.7374 & 0.7394 & 0.6810 & 0.7400 & 0.6702 \\
+Satimage & Vision (182) & 6,430 & 36 (36/0) & 6 & 2.45 & 75 & 0.8827 & 0.8809 & 0.8801 & 0.8816 & 0.8815 & 0.8658 & 0.8818 & 0.8660 \\
+Phoneme & Sensor (1489) & 5,404 & 5 (5/0) & 2 & 2.41 & 75 & 0.8536 & 0.8507 & 0.8497 & 0.8521 & 0.8520 & 0.8280 & 0.8415 & 0.8386 \\
+Spambase & Text/Spam (44) & 4,601 & 57 (57/0) & 2 & 1.54 & 75 & 0.9383 & 0.9382 & 0.9382 & 0.9398 & 0.9387 & 0.9183 & 0.9378 & 0.9313 \\
+Credit-g & Finance (31) & 1,000 & 20 (7/13) & 2 & 2.33 & 75 & 0.6883 & 0.6740 & 0.6745 & 0.6655 & 0.6702 & 0.6531 & 0.6698 & 0.6633 \\
+Vehicle & Industrial (54) & 846 & 18 (18/0) & 4 & 1.10 & 75 & 0.7573 & 0.7464 & 0.7447 & 0.7367 & 0.7462 & 0.7214 & 0.7353 & 0.7342 \\
+Diabetes & Medical (37) & 768 & 8 (8/0) & 2 & 1.87 & 75 & 0.7409 & 0.7198 & 0.7174 & 0.7160 & 0.7194 & 0.6899 & 0.7032 & 0.7057 \\
+Breast-w & Medical (15) & 699 & 9 (9/0) & 2 & 1.90 & 75 & 0.9634 & 0.9566 & 0.9565 & 0.9528 & 0.9564 & 0.9504 & 0.9471 & 0.9534 \\
+Ionosphere & Sensor (59) & 351 & 34 (34/0) & 2 & 1.79 & 75 & 0.9261 & 0.9181 & 0.9167 & 0.9070 & 0.9124 & 0.8801 & 0.9007 & 0.8965 \\
+Heart Disease & Medical (53) & 270 & 13 (13/0) & 2 & 1.25 & 75 & 0.8754 & 0.8540 & 0.8547 & 0.8561 & 0.8522 & 0.8408 & 0.8264 & 0.8506 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Master Benchmark Scorecard Across $N=8$ KB ($520$), $N=12$ Unseen ($720$), and $N=20$ Combined ($1,240$ Conditions)}
+\label{tab_master_scorecard}
+\renewcommand{\arraystretch}{0.86}\setlength{\tabcolsep}{3pt}
+\resizebox{0.98\textwidth}{!}{%
+\begin{tabular}{lcccccccccc}
+\toprule
+\textbf{Model Selection Strategy} & \textbf{KB ($N=8$)} & \textbf{Unseen ($N=12$)} & \multicolumn{8}{c}{\textbf{All $N=20$ Benchmarks Combined ($1,240$ Matched Conditions)}} \\
+& \textbf{Macro-F1} & \textbf{Macro-F1} & \textbf{Macro-F1} & \textbf{Acc.} & \textbf{Prec.} & \textbf{Rec.} & \textbf{MCAR} & \textbf{Noise} & \textbf{Outlier} & \textbf{Label} \\
+\midrule
+Oracle Single Model (Test Ceiling) & 0.8268 & 0.8409 & 0.8353 & 0.8783 & 0.8517 & 0.8289 & 0.8421 & 0.8250 & 0.8098 & 0.8368 \\
+\multicolumn{11}{l}{\textit{Proposed In-Situ Methods (Corrupted $D_{\text{train}}$ Only)}} \\
+\textbf{M3 (In-Situ CV Weighting)} & \textbf{0.8121} & 0.8324 & \textbf{0.8243} & 0.8715 & 0.8412 & \textbf{0.8179} & 0.8258 & \textbf{0.8101} & \textbf{0.7992} & \textbf{0.8288} \\
+M5 (RobustSelect Hybrid) & 0.8110 & 0.8313 & 0.8232 & \textbf{0.8716} & \textbf{0.8415} & 0.8164 & 0.8260 & 0.8091 & 0.7980 & 0.8269 \\
+\multicolumn{11}{l}{\textit{Matched-Information External Baselines (Corrupted Validation or 3-Fold OOF)}} \\
+Caruana-OOF ($B=20$) & 0.8092 & \textbf{0.8336} & 0.8238 & 0.8715 & 0.8404 & 0.8177 & 0.8259 & 0.8077 & 0.7966 & 0.8266 \\
+Caruana-CorruptVal & 0.8071 & 0.8311 & 0.8215 & 0.8701 & 0.8389 & 0.8151 & 0.8258 & 0.8055 & 0.7930 & 0.8228 \\
+KNORA-U-CorruptVal & 0.8033 & 0.8214 & 0.8141 & 0.8677 & 0.8393 & 0.8061 & 0.8230 & 0.8032 & 0.7809 & 0.8183 \\
+KNORA-U-OOF & 0.8016 & 0.8203 & 0.8128 & 0.8666 & 0.8376 & 0.8049 & 0.8208 & 0.8032 & 0.7788 & 0.8172 \\
+KNORA-E-CorruptVal & 0.7982 & 0.8119 & 0.8064 & 0.8590 & 0.8286 & 0.7988 & 0.8193 & 0.7972 & 0.7703 & 0.8053 \\
+KNORA-E-OOF & 0.7936 & 0.8107 & 0.8039 & 0.8567 & 0.8256 & 0.7967 & 0.8153 & 0.7936 & 0.7678 & 0.8036 \\
+\multicolumn{11}{l}{\textit{Privileged Clean-Validation External Baselines ($D_{\text{val}} \sim P_{\text{clean}}$)}} \\
+Caruana-CleanVal~\cite{Caruana2004Ensemble} & 0.8099 & 0.8316 & 0.8230 & 0.8704 & 0.8407 & 0.8163 & \textbf{0.8267} & 0.8084 & 0.7928 & 0.8246 \\
+KNORA-U-CleanVal~\cite{Ko2008KNORA} & 0.8051 & 0.8229 & 0.8158 & 0.8688 & 0.8404 & 0.8076 & 0.8244 & 0.8047 & 0.7834 & 0.8197 \\
+KNORA-E-CleanVal~\cite{Ko2008KNORA} & 0.8085 & 0.8181 & 0.8143 & 0.8651 & 0.8349 & 0.8068 & 0.8234 & 0.8020 & 0.7812 & 0.8185 \\
+\multicolumn{11}{l}{\textit{Simple Rules and Weighting Ablations (No Clean Validation Access)}} \\
+Top-2 Uniform CV & 0.8097 & 0.8316 & 0.8228 & 0.8694 & 0.8380 & 0.8172 & 0.8265 & 0.8077 & 0.7985 & 0.8235 \\
+Linear-CV (No Softmax) & 0.8100 & 0.8300 & 0.8220 & 0.8705 & 0.8403 & 0.8154 & 0.8263 & 0.8084 & 0.7947 & 0.8263 \\
+M1 (Best Single CV) & 0.8068 & 0.8309 & 0.8212 & 0.8672 & 0.8368 & 0.8156 & 0.8231 & 0.8058 & 0.7945 & 0.8247 \\
+Always-XGBoost & 0.8085 & 0.8251 & 0.8185 & 0.8645 & 0.8329 & 0.8129 & 0.8215 & 0.8068 & 0.7989 & 0.8069 \\
+Prior-Only ($\alpha = 1.0$) & 0.8035 & 0.8246 & 0.8161 & 0.8691 & 0.8402 & 0.8080 & 0.8216 & 0.8055 & 0.7886 & 0.8184 \\
+Always-Random Forest & 0.8039 & 0.8199 & 0.8135 & 0.8649 & 0.8340 & 0.8075 & 0.8213 & 0.8029 & 0.7864 & 0.8148 \\
+M4 (Historical Prior) & 0.7911 & 0.8251 & 0.8115 & 0.8604 & 0.8294 & 0.8046 & 0.8135 & 0.8069 & 0.7974 & 0.7994 \\
+M2 (Equal Weighting) & 0.7966 & 0.8184 & 0.8097 & 0.8650 & 0.8359 & 0.8016 & 0.8194 & 0.8000 & 0.7751 & 0.8129 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Tables~\ref{tab_datasets_perds} and~\ref{tab_master_scorecard} report per-dataset and aggregate outcomes across all 20 benchmarks (KB seed SD $\pm 0.0092$ M3, $\pm 0.0100$ M5, $\pm 0.0104$ Caruana-CleanVal). M3 ranks highest overall at \textbf{0.8243 Macro-F1} (0.8715 accuracy, 0.8412 precision, 0.8179 recall). Under matched information, KNORA-E falls from 0.8143 (CleanVal) to 0.8064 (CorruptVal) and 0.8039 (OOF); Caruana dips on CorruptVal (0.8215) and KB OOF (0.8092) while pooling 60\% OOF aids Caruana-OOF on unseen sets (0.8336). Friedman tests confirm significant differences ($N=20$: $Q=128.3523, df=14, p<10^{-19}$; unseen $N=12$: $Q=60.7962, df=10, p<10^{-8}$). In Table~\ref{tab_statistical_tests}, Holm-Bonferroni Wilcoxon tests show M3 significantly beats M2, KNORA-E-OOF, KNORA-E-CorruptVal (20/20 wins, $p_{\text{adj}}<0.0001$), KNORA-E-CleanVal ($p_{\text{adj}}=0.0005$), Always-RF ($p_{\text{adj}}=0.0006$), and Linear-CV ($p_{\text{adj}}=0.0029$), while differences vs. Top-2 ($p_{\text{adj}}=0.1940$) and Always-XGBoost ($p_{\text{adj}}=0.2549$) are smaller. TOST equivalence ($\Delta_{\text{eq}}=\pm 0.005$) establishes parity between M5 and M3 ($p_{\text{TOST},t}<10^{-4}, p_{\text{TOST},W}=5\times 10^{-6}$), M3 and Caruana-CleanVal ($p_{\text{TOST},t}=0.0114, p_{\text{TOST},W}=0.0042$), and M5 and Caruana-CleanVal ($p_{\text{TOST},t}=0.0041, p_{\text{TOST},W}=0.0010$).
+
+\begin{table}[htbp]
+\centering
+\caption{Pairwise Holm-Wilcoxon Tests and 2,000-Bootstrap 95\% CIs vs. M3 ($N=20$ Datasets)}
+\label{tab_statistical_tests}
+\renewcommand{\arraystretch}{0.86}\setlength{\tabcolsep}{4pt}
+\resizebox{0.90\textwidth}{!}{%
+\begin{tabular}{lccccccc}
+\toprule
+\textbf{Comparison (M3 vs.)} & \textbf{Mean Diff.} & \textbf{95\% Bootstrap CI} & \textbf{W / L / T} & \textbf{Wilcoxon $W$} & \textbf{Raw $p$} & \textbf{Holm $p$} & \textbf{$r_{rb}$} \\
+\midrule
+M2 (Equal Weight) & +0.0146 & [+0.0092, +0.0210] & 20 / 0 / 0 & 0.0 & $<0.0001$ & $<0.0001$ & +1.0000 \\
+KNORA-E-OOF & +0.0204 & [+0.0155, +0.0251] & 20 / 0 / 0 & 0.0 & $<0.0001$ & $<0.0001$ & +1.0000 \\
+KNORA-E-CorruptVal & +0.0179 & [+0.0133, +0.0228] & 20 / 0 / 0 & 0.0 & $<0.0001$ & $<0.0001$ & +1.0000 \\
+KNORA-E-CleanVal & +0.0100 & [+0.0059, +0.0141] & 17 / 2 / 1 & 8.0 & $<0.0001$ & 0.0005 & +0.9238 \\
+Always-Random Forest & +0.0108 & [+0.0065, +0.0154] & 17 / 3 / 0 & 9.0 & 0.0001 & 0.0006 & +0.9143 \\
+Linear-CV (No Softmax) & +0.0023 & [+0.0012, +0.0036] & 16 / 3 / 1 & 16.0 & 0.0003 & 0.0029 & +0.8476 \\
+M1 (Best Single CV) & +0.0030 & [-0.0003, +0.0062] & 14 / 6 / 0 & 42.0 & 0.0172 & 0.1374 & +0.6000 \\
+M5 (Hybrid $\alpha^*$) & +0.0011 & [+0.0002, +0.0021] & 12 / 5 / 3 & 42.0 & 0.0323 & 0.1940 & +0.5579 \\
+Caruana-CorruptVal & +0.0027 & [+0.0000, +0.0056] & 12 / 7 / 1 & 57.0 & 0.1336 & 0.4009 & +0.4000 \\
+Caruana-CleanVal & +0.0013 & [-0.0015, +0.0041] & 10 / 10 / 0 & 83.0 & 0.4304 & 0.8609 & +0.2095 \\
+Caruana-OOF & +0.0005 & [-0.0026, +0.0037] & 11 / 9 / 0 & 94.0 & 0.7012 & 0.8609 & +0.1048 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.94\textwidth]{fig3_revision_panels.pdf}
+\caption{KB sweeps: (a) $s=0.05$ to $s=0.40^*$ extrapolation; (b) temperature $\tau$ sensitivity; and (c) prior weight $\alpha$ sensitivity.}
+\label{fig_revision_panels}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Stress-Test Corruptions (380 KB Runs) and Fold-Count Sensitivity (Macro-F1)}
+\label{tab_stress}
+\renewcommand{\arraystretch}{0.86}\setlength{\tabcolsep}{4pt}
+\resizebox{0.90\textwidth}{!}{%
+\begin{tabular}{lccccccc}
+\toprule
+\textbf{Stress Scenario} & \textbf{M3 (CV)} & \textbf{M5 (Hyb)} & \textbf{Caruana-OOF} & \textbf{KNORA-E-OOF} & \textbf{Always-XGB} & \textbf{M2 (Eq)} & \textbf{M1 (Single)} \\
+\midrule
+Extrapolated MCAR ($0.40$) & 0.7767 & 0.7788 & 0.7760 & 0.7666 & \textbf{0.7843} & 0.7704 & 0.7737 \\
+Extrapolated Noise ($0.40$) & 0.7508 & 0.7500 & 0.7474 & 0.7371 & \textbf{0.7551} & 0.7445 & 0.7437 \\
+Extrapolated Outlier ($0.40$) & 0.7206 & 0.7214 & 0.7157 & 0.6664 & \textbf{0.7274} & 0.6738 & 0.7206 \\
+Compound 4-Way ($0.10$) & 0.7886 & 0.7888 & 0.7840 & 0.7572 & \textbf{0.7893} & 0.7659 & 0.7857 \\
+Compound 4-Way ($0.15$) & 0.7592 & \textbf{0.7596} & 0.7569 & 0.7133 & 0.7550 & 0.7298 & 0.7520 \\
+Asymmetric Label ($0.10$) & 0.8177 & 0.8164 & \textbf{0.8202} & 0.7997 & 0.8098 & 0.8026 & 0.8109 \\
+Asymmetric Label ($0.20$) & \textbf{0.7865} & 0.7850 & 0.7803 & 0.7581 & 0.7586 & 0.7747 & 0.7722 \\
+MNAR Missing ($0.20$) & \textbf{0.8123} & 0.8103 & 0.8122 & 0.7977 & 0.7995 & 0.7959 & 0.8079 \\
+MNAR Missing ($0.30$) & 0.7941 & 0.7901 & \textbf{0.7972} & 0.7808 & 0.7809 & 0.7838 & 0.7898 \\
+\multicolumn{8}{l}{\textit{Fold-Count Sensitivity (280 runs at $s\in\{0.10,0.20\}$):} $k_{\text{CV}}=2$: M3 0.8068 | $k_{\text{CV}}=3$: \textbf{0.8095} | $k_{\text{CV}}=5$: 0.8075 | $k_{\text{CV}}=10$: 0.8089} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Figure~\ref{fig_revision_panels} and Table~\ref{tab_stress} show stable parameter behavior: across 520 KB runs, M3 peaks at $\tau \in [0.10, 0.25]$ (0.8124, 0.8121), decays toward M2 at $\tau=2.0$ (0.8031), degrades monotonically as $\alpha$ rises from 0 to 1 (0.8121 to 0.8035), and stays invariant for $\delta_{\min} \in [0.0, 0.02]$ (0.8121, 0.8116 at 0.05), while $k_{\text{CV}}=3$ leads over 2, 5, and 10 folds and intermediate severities $s\in\{0.15,0.25\}$ interpolate smoothly (M3 0.8003, M5 0.8002). Under stress tests, Always-XGBoost edges on single-factor $s=0.40$ extrapolation, whereas M5 leads Compound 0.15 (0.7596) and M3 leads 20\% asymmetric label noise (0.7865 vs. 0.7586 XGBoost) and 20\% MNAR missingness (0.8123).
+
+\aipsec{DISCUSSION}
+
+Across 20 tabular datasets, in-situ temperature-scaled CV soft voting (M3, 0.8243 Macro-F1) bridges the gap between unstable single-model CV selection (M1) and broken-model-polluted uniform voting (M2) without needing clean validation holdouts. Unlike Linear-CV (0.8220, $p_{\text{adj}}=0.0029$), temperature scaling ($\tau=0.25$) suppresses damaged distance and margin learners sharply enough to rival clean-validation Caruana selection (TOST $p=0.0042$) while avoiding the corrupted-neighborhood degradation that drops KNORA-E from 0.8143 to 0.8039 under OOF. Although Always-XGBoost handles 40\% single-factor extrapolation well, label noise severely degrades boosting (0.8069 overall; 0.7586 at 20\% cyclic flips), where M3 preserves ensemble diversity and gains $+0.0279$ Macro-F1. On larger unseen tables, pooling 60\% training OOF folds lets Caruana-OOF match or slightly edge clean 20\% validation splits because 3-fold OOF supplies three times as many target examples for greedy weight fitting.
+
+Conversely, our negative result on offline priors is unambiguous: because 3-fold OOF error directly registers active target corruptions, blending dataset-agnostic priors (M5, 0.8232) adds no statistical gain ($p_{\text{TOST}}<10^{-5}$), and static meta-features fail 215 of 216 FDR checks across $N=20$. Replacing $O(n^2)$ Platt-calibrated RBF-SVM inside CV with linear or Nystr\"om approximations for $N>50,000$ tables is a direct practical optimization.
+
+\aipsec{CONCLUSION}
+
+This work audited RobustSelect across 20 OpenML tabular benchmarks spanning 1,240 main conditions and 380 stress tests. Temperature-scaled in-situ CV weighting (M3: 0.8243 Macro-F1, 0.8715 accuracy) delivers reliable adaptation without clean validation labels, achieves TOST equivalence with clean-validation Caruana selection ($\Delta_{\text{eq}}=\pm 0.005, p_{\text{TOST}}=0.0042$), significantly outperforms uniform voting, linear CV weighting, Always-RF, and matched-information KNORA-E, and remains competitive under compound, asymmetric label, and MNAR corruptions, while offline historical priors (M5: 0.8232) yield statistical equivalence rather than added improvement.
+
+\aipsec{ACKNOWLEDGMENTS}
+
+The authors thank the reviewers for suggestions that shaped the 20-dataset, matched-baseline, equivalence, stress, and runtime extensions. An earlier version of Figure~1 was laid out using OpenAI ChatGPT and redesigned by the authors.
+
+\FloatBarrier
+\aipsec{REFERENCES}
+\begingroup
+\fontsize{8.5}{9.8}\selectfont
+\setlength{\itemsep}{1pt}
+\setlength{\parskip}{0pt}
+\renewcommand{\section}[2]{}
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\endgroup
+
+\end{document}

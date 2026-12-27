@@ -1,0 +1,16 @@
+\begin{table*}[t]
+\centering
+\small
+\caption{Controlled Perturbation Taxonomy, Mathematical Operators, and Severity Grids.}
+\label{tab:perturbations}
+\begin{tabular}{lllccl}
+\toprule
+\textbf{Perturbation Modality} & \textbf{Target Axis} & \textbf{Mathematical Definition} & \textbf{Canonical Severities ($s$)} & \textbf{Held-Out ($s$)} & \textbf{Excluded Datasets} \\
+\midrule
+Missingness (MCAR) & Features & $x_{ij} \to \text{NaN}$ with probability $s$ & $\{0.05, 0.10, 0.20, 0.30\}$ & $\{0.15, 0.25\}$ & None (All 10 datasets) \\
+Gaussian Noise & Features & $\tilde{x}_{ij} = x_{ij} + \mathcal{N}(0, (s \cdot \sigma_j)^2)$ & $\{0.05, 0.10, 0.20, 0.30\}$ & $\{0.15, 0.25\}$ & \texttt{mushroom}, \texttt{car-evaluation} \\
+Tukey Outliers & Features & $\tilde{x}_{ij} \sim \text{Extremes}(\pm 1.5 \cdot \text{IQR}_j)$ & $\{0.05, 0.10, 0.20, 0.30\}$ & $\{0.15, 0.25\}$ & \texttt{mushroom}, \texttt{car-evaluation} \\
+Label Noise & Targets & $\tilde{y}_i \sim \text{Uniform}(\mathcal{Y} \setminus \{y_i\})$ with prob $s$ & $\{0.05, 0.10, 0.20\}$ & $\{0.15, 0.25\}$ & None (All 10 datasets) \\
+\bottomrule
+\end{tabular}
+\end{table*}

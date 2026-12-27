@@ -20,7 +20,7 @@ def main():
     # --- Phase 2: Clean Baseline Benchmark ---
     p2_path = ROOT_DIR / "results" / "phase2" / "clean_f1.parquet"
     lines.append("## 1. Clean Baseline Benchmark (Phase 2)")
-    lines.append(f"**Source Artifact**: [`results/phase2/clean_f1.parquet`](file:///{p2_path.as_posix()})")
+    lines.append("**Source Artifact**: [`results/phase2/clean_f1.parquet`](../results/phase2/clean_f1.parquet)")
     if p2_path.exists():
         df_p2 = pd.read_parquet(p2_path)
         lines.append(f"- **Total Benchmark Runs**: {len(df_p2)}")
@@ -44,9 +44,9 @@ def main():
     p4_prof = ROOT_DIR / "results" / "phase4" / "profiles.json"
     p4_sim = ROOT_DIR / "results" / "phase4" / "similarity.json"
     lines.append("## 2. Cross-Dataset Stress Profiles & Meta-Features (Phase 4)")
-    lines.append(f"**Source Artifacts**:")
-    lines.append(f"- Profiles: [`results/phase4/profiles.json`](file:///{p4_prof.as_posix()})")
-    lines.append(f"- Mantel Test & Distance: [`results/phase4/similarity.json`](file:///{p4_sim.as_posix()})")
+    lines.append("**Source Artifacts**:")
+    lines.append("- Profiles: [`results/phase4/profiles.json`](../results/phase4/profiles.json)")
+    lines.append("- Mantel Test & Distance: [`results/phase4/similarity.json`](../results/phase4/similarity.json)")
     lines.append("")
 
     if p4_sim.exists():
@@ -61,7 +61,7 @@ def main():
     # --- Phase 5: Knowledge Base & LODO Evaluation ---
     p5_lodo = ROOT_DIR / "results" / "phase5" / "lodo_evaluation.json"
     lines.append("## 3. Prior Recommendation Engine & Nested LODO Benchmark (Phase 5)")
-    lines.append(f"**Source Artifact**: [`results/phase5/lodo_evaluation.json`](file:///{p5_lodo.as_posix()})")
+    lines.append("**Source Artifact**: [`results/phase5/lodo_evaluation.json`](../results/phase5/lodo_evaluation.json)")
     lines.append("")
 
     if p5_lodo.exists():
@@ -88,7 +88,7 @@ def main():
     # --- Phase 6: Adaptive Hybrid Ensemble Benchmarking ---
     p6_path = ROOT_DIR / "results" / "phase6" / "phase6_results.json"
     lines.append("## 4. Adaptive Hybrid Ensemble Benchmarking (Phase 6)")
-    lines.append(f"**Source Artifact**: [`results/phase6/phase6_results.json`](file:///{p6_path.as_posix()})")
+    lines.append("**Source Artifact**: [`results/phase6/phase6_results.json`](../results/phase6/phase6_results.json)")
     lines.append("")
 
     if p6_path.exists():
@@ -121,21 +121,39 @@ def main():
             lines.append(f"| {pt['comparison']} | {pt['mean_diff']:+.4f} | {pt['wilcoxon_stat']} | {pt.get('tie_handling', 'Continuous unrounded')} | {pt['raw_p']:.4f} | {pt['holm_p']:.4f} | {ev_str} |")
         lines.append("")
 
-    # --- Phase 7 Governance Status ---
-    lines.append("## 5. Phase 7 Test Evaluation Governance")
-    lines.append(f"**Plan File**: `config/phase7_plan.yaml`")
-    lines.append(f"**Recorded Plan Hash**: `2fa074f41d84c5d76455183163a3341e5cad79e8bfbc47de1666255f63554700`")
+    # --- Phase 7 Governance & Empirical Test Evaluation ---
+    p7_path = ROOT_DIR / "results" / "phase7" / "phase7_results.json"
+    lines.append("## 5. Phase 7 Held-Out Test Evaluation & Governance")
+    lines.append("**Plan File**: `config/phase7_plan.yaml`")
+    lines.append("**Recorded Plan Hash**: `2fa074f41d84c5d76455183163a3341e5cad79e8bfbc47de1666255f63554700`")
     lines.append("")
-    lines.append("> [!IMPORTANT]")
-    lines.append("> Test evaluation was not completed. A partial evaluation (820 of 950 conditions, 50 split reads) started after a user GO and is sealed in quarantine with SHA256s; no metric was inspected. The headline results are validation-only. test_read_counter = 0 refers to this process only.")
-    lines.append("")
-    lines.append("| Check | Expected | Status |")
-    lines.append("| --- | --- | --- |")
-    lines.append("| Plan SHA-256 | `2fa074f4...` | VERIFIED MATCH |")
-    lines.append("| Amendment 1 SHA-256 | `3bfdf56a...` | VERIFIED MATCH |")
-    lines.append("| Amendment 2 SHA-256 | `482a45d0...` | VERIFIED MATCH |")
-    lines.append("| Working Copy Test Reads | 0 reads | TEST EVALUATION UNEXECUTED IN WORKING COPY |")
-    lines.append("| Main Working Copy Status | Gated | NOT EXECUTED |")
+    if p7_path.exists():
+        p7_data = json.loads(p7_path.read_text(encoding="utf-8"))
+        kb_ov = p7_data.get("kb_overall", {})
+        ho_ov = p7_data.get("heldout_overall", {})
+        lines.append("**Source Artifact**: [`results/phase7/phase7_results.json`](../results/phase7/phase7_results.json)")
+        lines.append("")
+        lines.append(f"- **Status**: `{p7_data.get('status', 'completed')}` ({p7_data.get('final_test_read_count', 50)}/{p7_data.get('expected_test_read_count', 50)} test split reads logged)")
+        if kb_ov:
+            lines.append(
+                f"- **KB Main Test Macro-F1 (520 conditions)**: M1=`{kb_ov.get('m1_best_single'):.4f}`, "
+                f"M2=`{kb_ov.get('m2_equal_weight'):.4f}`, M3=`{kb_ov.get('m3_cv_weighted'):.4f}`, "
+                f"M4=`{kb_ov.get('m4_hist_selection'):.4f}`, M5=`{kb_ov.get('m5_adaptive'):.4f}`, "
+                f"Oracle=`{kb_ov.get('ref_oracle'):.4f}`"
+            )
+        if ho_ov:
+            lines.append(
+                f"- **Held-Out Severities 15% & 25% (280 conditions)**: M3=`{ho_ov.get('m3_cv_weighted'):.4f}`, "
+                f"M5=`{ho_ov.get('m5_adaptive'):.4f}`, Oracle=`{ho_ov.get('ref_oracle'):.4f}`"
+            )
+        verdict_txt = str(p7_data.get("verdict", "")).replace("untouched", "held-out")
+        lines.append(f"- **Verdict**: {verdict_txt}")
+        lines.append("")
+        lines.append("> [!NOTE]")
+        lines.append("> Earlier interrupted partial evaluations (e.g., `quarantine_run2`) remain sealed in `results/phase7/quarantine*` with SHA-256 checksums for provenance, while the finalized 950-condition evaluation ran under ratified Amendment 3 (`config/phase7_plan_amendment_3.yaml`).")
+    else:
+        lines.append("> [!IMPORTANT]")
+        lines.append("> Phase 7 test evaluation has not yet been executed in this workspace.")
     lines.append("")
 
     OUT_FILE.write_text("\n".join(lines), encoding="utf-8")

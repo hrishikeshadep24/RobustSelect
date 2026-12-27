@@ -293,7 +293,7 @@ export default function RecommenderPage() {
                       </span>
                     ) : inspection ? (
                       <span className="text-[11px] text-amber-400 font-medium">
-                        No valid classification target · Suggested to bin: {inspection.columns_info?.filter((c: any) => c.name !== 'Country/Territory').slice(0, 3).map((c: any) => c.name).join(', ')}
+                        No valid classification target · {inspection.binning_candidates?.length > 0 ? `Suggested to bin: ${inspection.binning_candidates.slice(0, 3).map((c: any) => c.column).join(', ')}` : 'Consider providing a discrete target column'}
                       </span>
                     ) : null}
                   </div>

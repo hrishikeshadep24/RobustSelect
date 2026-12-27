@@ -1,0 +1,4 @@
+dataset,n_samples,n_features,n_test,fit_all6_s,cv3_all6_s,m3_m5_total_train_s,m3_m5_inf_ms_per_1k,always_rf_train_s,always_rf_inf_ms_per_1k,always_xgb_train_s,always_xgb_inf_ms_per_1k,caruana_sel_s,caruana_inf_ms_per_1k,knora_e_query_s,knora_e_inf_ms_per_1k,knora_u_query_s,knora_u_inf_ms_per_1k,peak_mem_mb
+sonar,208,60,42,4.0951,14.5853,18.6805,8086.42,0.5901,1569.51,0.5165,306.94,0.6388,8086.42,0.0224,8620.13,0.0217,8604.05,1.31
+churn,5000,20,1000,7.8255,20.8691,28.6946,1121.99,2.0222,84.1,1.5043,151.49,0.7053,1121.99,0.1388,1260.83,0.1815,1303.46,4.06
+adult,48842,14,9769,247.9456,265.435,513.3806,6826.61,10.7037,62.54,3.0216,16.25,0.9176,6826.61,2.3139,7063.48,1.754,7006.16,116.23

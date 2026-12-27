@@ -1,0 +1,155 @@
+# ROBUSTSELECT AMENDMENT 4: DEDICATED EXTERNAL TEST BENCHMARK PROTOCOL
+# Document ID: RS-AMEND-04
+# Timestamp: 2026-10-31T11:55:00+05:30
+# Repository: C:\Users\hrish\Desktop\3rd year\1st sem\DS\cp\DS_CP\DS_CP
+# Isolation Root: results/external_benchmark/
+
+amendment_id: "AMENDMENT-4-EXTERNAL-BENCHMARK"
+ratification_status: "RATIFIED"
+created_at: "2026-10-31T11:55:00+05:30"
+author: "Antigravity Pair-Programming Agent (Google DeepMind)"
+objective: "Scientifically rigorous, leakage-free empirical benchmark of RobustSelect against KNORA-E, KNORA-U, and Caruana Greedy Ensembling under identical experimental conditions."
+
+datasets:
+  knowledge_base:
+    - "wine-quality"
+    - "mushroom"
+    - "churn"
+    - "glass"
+    - "sonar"
+    - "optdigits"
+    - "banknote"
+    - "car-evaluation"
+  count: 8
+  zero_numeric_guard:
+    datasets:
+      - "mushroom"
+      - "car-evaluation"
+    prohibited_perturbations:
+      - "feature_noise"
+      - "outlier"
+    rule: "Categorical-only datasets skip numeric noise and outlier runs (35 runs each instead of 75)."
+
+partitions:
+  split_ratio:
+    train: 0.60
+    val: 0.20
+    test: 0.20
+  seeds:
+    - 42
+    - 123
+    - 456
+    - 789
+    - 1001
+  source_cache: "results/phase7/recovery_cache/"
+  total_physical_partitions: 40
+
+perturbations:
+  families:
+    - "missing_mcar"
+    - "feature_noise"
+    - "outlier"
+    - "label_noise"
+  severities:
+    missing_mcar: [0.05, 0.10, 0.20, 0.30]
+    feature_noise: [0.05, 0.10, 0.20, 0.30]
+    outlier: [0.05, 0.10, 0.20, 0.30]
+    label_noise: [0.05, 0.10, 0.20]
+  parameters:
+    noise_sigma: 1.0
+    outlier_k: 5.0
+    pollution_mode: "train"
+
+base_models:
+  algorithms:
+    - "Logistic Regression"
+    - "KNN"
+    - "Decision Tree"
+    - "Random Forest"
+    - "SVM (RBF)"
+    - "XGBoost"
+  count: 6
+  hyperparameters:
+    Random Forest:
+      n_estimators: 100
+      random_state: 42
+      n_jobs: 1
+    XGBoost:
+      n_estimators: 100
+      max_depth: 6
+      random_state: 42
+      n_jobs: 1
+    SVM (RBF):
+      C: 1.0
+      kernel: "rbf"
+      probability: true
+      random_state: 42
+    KNN:
+      n_neighbors: 5
+      n_jobs: 1
+    Logistic Regression:
+      max_iter: 1000
+      random_state: 42
+    Decision Tree:
+      random_state: 42
+
+evaluated_methods:
+  external_baselines:
+    knora_e:
+      name: "KNORA-E"
+      citation: "Ko et al. (2008), Pattern Recognition; Cruz et al. (2018), JMLR"
+      dsel_source: "clean_val"
+      k_neighbors: 7
+      metric: "euclidean"
+      standardization: "StandardScaler fit on X_train"
+      selection_rule: "Classifiers with 100% accuracy on k neighbors"
+      relaxation_rule: "If empty, decrement k to k-1 down to 1"
+      fallback_rule: "If empty at k=1, fallback to uniform voting across all 6 models"
+    knora_u:
+      name: "KNORA-U"
+      citation: "Ko et al. (2008), Pattern Recognition; Cruz et al. (2018), JMLR"
+      dsel_source: "clean_val"
+      k_neighbors: 7
+      metric: "euclidean"
+      standardization: "StandardScaler fit on X_train"
+      selection_rule: "Classifiers with >= 1 correct neighbor"
+      weighting_rule: "Vote weight equals number of correct neighbors; normalized to sum to 1.0"
+      fallback_rule: "If all 0 correct, fallback to uniform voting across all 6 models"
+    caruana_greedy:
+      name: "Caruana Greedy Ensemble"
+      citation: "Caruana et al. (2004), ICML"
+      val_source: "clean_val"
+      iterations: 20
+      target_metric: "Macro-F1"
+      replacement: true
+      weighting_rule: "Integer bag weights: count(model in E) / 20"
+  internal_baselines:
+    m1_best_single: "In-Situ Best Single Model (by 3-fold CV on corrupted train)"
+    m2_equal_weight: "Equal-Weight Uniform Soft Voting"
+    m3_cv_weighted: "Continuous Softmax Validation-Weighted Ensembling (alpha = 0.0)"
+    m4_hist_selection: "Historical Selection (LODO P_global prior, inspired by Li et al. 2022)"
+    m5_adaptive: "RobustSelect Hybrid Ensembling (alpha* P_global + (1-alpha*) v_hat)"
+  references:
+    ref_oracle: "Best Single Model on Test Split (Upper Bound Ceiling)"
+    ref_prior_only: "Pure Historical Prior Soft Voting (alpha = 1.0)"
+
+primary_metric:
+  name: "Macro-F1"
+  formula: "unweighted class arithmetic mean: (1/C) * sum(2*P_c*R_c / (P_c + R_c))"
+  zero_division: 0
+
+leakage_safeguards:
+  rule_1: "Base models fit strictly on df_pert_train (train split)."
+  rule_2: "Validation split (df_val) is strictly used for KNORA DSEL, Caruana greedy search, and CV weighting."
+  rule_3: "Test features (X_test) are used strictly as query inputs for forward probability inference and k-NN query."
+  rule_4: "Test labels (y_test) are strictly quarantined until predictions for all methods are finalized."
+  rule_5: "All 520 conditions execute under memory-cached partitions (exactly 40 physical partition reads)."
+  rule_6: "Separate audit log maintained in results/external_benchmark/audit/read_log.jsonl."
+  rule_7: "Phase 7 frozen results are strictly read-only and preserved."
+
+statistical_protocol:
+  omnibus_test: "Friedman non-parametric test over N=8 dataset means (alpha = 0.05)"
+  paired_tests: "Two-tailed Wilcoxon signed-rank tests over N=8 datasets"
+  multiplicity_control: "Holm-Bonferroni step-down correction"
+  bootstrap_ci: "2,000 resamples for paired difference 95% confidence intervals"
+  reference_handling: "Oracle upper bound is strictly reported as a benchmark ceiling, excluded from competing method rank tests"

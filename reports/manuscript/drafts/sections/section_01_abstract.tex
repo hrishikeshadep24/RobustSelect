@@ -1,0 +1,11 @@
+% ==============================================================================
+% ABSTRACT AND INDEX TERMS
+% ==============================================================================
+
+\begin{abstract}
+Selecting reliable classifiers for tabular data is challenging when training data contain unobserved quality defects, including missing values, feature noise, outliers, and label noise. Under these conditions, standard discrete model selection exhibits ranking instability across cross-validation folds. We introduce RobustSelect, an adaptive framework that formulates offline historical robustness profiling across knowledge-base datasets alongside online in-situ competence estimation via 3-fold stratified cross-validation on corrupted training folds. Candidate classifiers are weighted via temperature-scaled softmax functions and blended with historical priors through convex combination for soft-voting inference without clean validation access. Across eight knowledge-base benchmarks, six classifier families, four corruptions, and multiple severities, in-situ cross-validation weighting alone (Method M3, Macro-F1 = 0.8100) supplies the primary discriminative signal and matches clean-validation post-hoc Caruana selection (0.8099) without clean validation data, while adding the historical prior (Method M5, 0.8098) achieves empirical parity rather than statistical improvement over M3 ($p_{\text{adj}} = 1.0$). An omnibus Friedman test confirms significant ranking variance ($Q = 20.8331, df = 7, p = 0.004025$). Held-out severity evaluations show smooth monotonic interpolation, and two unseen transfer benchmarks provide descriptive evidence of out-of-domain stability.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Robust model selection, tabular classification, data quality, ensemble learning, classifier robustness, meta-learning, data corruption.
+\end{IEEEkeywords}

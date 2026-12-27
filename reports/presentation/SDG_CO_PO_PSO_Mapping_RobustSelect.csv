@@ -1,0 +1,42 @@
+Group ID,GR. No,Name of student(As per VIERP),Project Guide Name,,Project Title,,,SDGs Mapped with Project,,,,,,
+Group 3,,Abhishek Eknath Jadhav,Prof. Nilam Honmane,,ROBUSTSELECT: Adaptive Model Selection Under Data Quality Variations,,,SDG 9: Industry Innovation and Infrastructure; SDG 12: Responsible Consumption and Production; SDG 3: Good Health and Well-being,,,,,,
+Group 3,,Hrishikesh Sanjay Adep,Prof. Nilam Honmane,,ROBUSTSELECT: Adaptive Model Selection Under Data Quality Variations,,,,,,,,,,
+Group 3,,Adhiraj Rajesh Patil,Prof. Nilam Honmane,,ROBUSTSELECT: Adaptive Model Selection Under Data Quality Variations,,,,,,,,,,
+Group 3,,Abhay Raju Gunjal,Prof. Nilam Honmane,,ROBUSTSELECT: Adaptive Model Selection Under Data Quality Variations,,,,,,,,,,
+,,,,,,,,,,,,,,
+SDG Performance Matrix,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,
+SDG/Quality Factor,Environment,Sustainability,Safety,Security,Ethics,Cost,Average,,,,,,,
+SDG 1 – No Poverty,,,,,,,,,,,,,,
+SDG 2 – Zero Hunger,,,,,,,,,,,,,,
+SDG 3 – Good Health & Well-being,,2,3,2,3,2,2.4,,,,,,,
+SDG 4 – Quality Education,,,,,,,,,,,,,,
+SDG 5 – Gender Equality,,,,,,,,,,,,,,
+SDG 6 – Clean Water & Sanitation,,,,,,,,,,,,,,
+SDG 7 – Affordable & Clean Energy,,,,,,,,,,,,,,
+SDG 8 – Decent Work & Economic Growth,,,,,,,,,,,,,,
+"SDG 9 – Industry, Innovation & Infrastructure",2,3,3,3,3,3,2.8,,,,,,,
+SDG 10 – Reduced Inequalities,,,,,,,,,,,,,,
+SDG 11 – Sustainable Cities & Communities,,,,,,,,,,,,,,
+SDG 12 – Responsible Consumption & Production,2,3,2,,2,3,2.4,,,,,,,
+SDG 13 – Climate Action,,,,,,,,,,,,,,
+SDG 14 – Life Below Water,,,,,,,,,,,,,,
+SDG 15 – Life on Land,,,,,,,,,,,,,,
+"SDG 16 – Peace, Justice & Strong Institutions",,,,,,,,,,,,,,
+SDG 17 – Partnerships for the Goals,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,
+CO-PO-PSO Mapping,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,
+CO \ PO/PSO,PO1,PO2,PO3,PO4,PO5,PO6,PO7,PO8,PO9,PO10,PO11,PSO1,PSO2,PSO3
+CO1  (Problem Identification),3,3,1,2,1,2,,2,2,2,1,3,2,1
+CO2  (Requirements & Feasibility),2,3,2,3,2,1,,1,2,2,2,2,2,2
+CO3  (Team Formation & Responsibility),,1,,1,,,,3,3,3,3,,,1
+CO4  (System & Software Design),3,2,3,2,3,1,1,2,2,2,2,3,3,3
+CO5  (Software Development),3,2,3,3,3,,,2,3,2,2,3,3,3
+CO6  (Verification & Validation),3,3,2,3,3,2,1,3,2,3,2,3,3,2
+,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,
+Guide Name and Sign,Prof. Nilam Honmane,,,,,,,,,,,,,

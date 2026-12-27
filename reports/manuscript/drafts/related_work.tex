@@ -1,0 +1,33 @@
+% ==============================================================================
+% SECTION II: RELATED WORK
+% ==============================================================================
+
+\section{Related Work}
+\label{sec:related_work}
+
+\subsection{Ensemble Learning and Model Selection}
+\label{subsec:rw_ensemble_selection}
+
+Algorithm selection maps dataset characteristics to optimal learners~\cite{Rice1976AlgorithmSelection}. 
+While single-model selection via cross-validation suffers from finite-sample variance under noisy distributions, ensemble methods combine diverse hypotheses to reduce statistical and representational vulnerabilities~\cite{Dietterich2000Ensemble}. 
+Caruana et al.~\cite{Caruana2004Ensemble} introduced post-hoc greedy forward selection with replacement, iteratively aggregating models that maximize validation performance—a paradigm foundational to automated machine learning systems such as Auto-Sklearn 2.0~\cite{Feurer2022AutoSklearn}. 
+Evaluating model selection across benchmarks requires non-parametric statistical tests to determine whether performance differences exceed chance expectation~\cite{Demsar2006Statistical,Garcia2008Pairwise}. 
+However, standard ensemble selection assumes that validation partitions remain uncorrupted and reflect test distributions.
+
+\subsection{Learning Under Data Corruption}
+\label{subsec:rw_data_quality}
+
+Data-centric artificial intelligence emphasizes that predictive performance depends as fundamentally on data quality as on model architecture~\cite{Whang2021DataCentric,Jarrahi2023Principles,Zha2025DataCentricSurvey}. 
+Real-world tabular data routinely exhibit missing entries, outliers, additive feature noise, and label corruption~\cite{Fu2024TabularDataCentric}. 
+Systematic benchmarking of model degradation under controlled perturbations~\cite{Hendrycks2019Benchmarking,Erichson2024NoisyMix} shows that algorithmic inductive biases respond disparately across corruption modalities. 
+In particular, label noise severely degrades margin-sensitive classifiers~\cite{Walmsley2022LabelNoise,Xu2024MetaDiscrimination}, whereas decision trees are sensitive to split-threshold corruption. 
+Nevertheless, model selection procedures are commonly evaluated on clean benchmarks, obscuring candidate vulnerability when training data are corrupted.
+
+\subsection{Dynamic Selection and Meta-Learning}
+\label{subsec:rw_dynamic_selection}
+
+To adapt model combinations to varying input contexts, dynamic selection evaluates competence locally for each test instance~\cite{Cruz2018DESlib}. 
+The $k$-Nearest Oracle (KNORA) family~\cite{Ko2008KNORA} selects classifiers based on local validation neighborhood accuracy. 
+Complementarily, meta-learning predicts algorithm performance using statistical and information-theoretic dataset descriptors~\cite{Tornede2023AlgorithmSelection,Parmezan2021MetaFeature,Uddin2024MetaFeatures}, such as feature-nearest neighbor retrieval for classifier recommendation~\cite{Li2022FeatureNearest}. 
+However, dynamic selection degrades when local validation references contain noise~\cite{Walmsley2022LabelNoise,Xu2024MetaDiscrimination}, and static meta-features frequently fail to correlate with empirical degradation under unobserved corruptions. 
+RobustSelect bridges this gap by combining historical robustness priors with online in-situ cross-validation weighting computed directly on corrupted training partitions without clean validation feedback.

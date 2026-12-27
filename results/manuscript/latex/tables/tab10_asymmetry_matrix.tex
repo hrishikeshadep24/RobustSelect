@@ -1,0 +1,18 @@
+\begin{table*}[t]
+\centering
+\small
+\caption{Methodological and Architectural Asymmetry Matrix Between Proposed Methods and External Baselines.}
+\label{tab:asymmetry_matrix}
+\begin{tabular}{llll}
+\toprule
+\textbf{Methodological Dimension} & \textbf{RobustSelect (M5) \& M3} & \textbf{Caruana Greedy Selection} & \textbf{Dynamic Selection (KNORA-E / U)} \\
+\midrule
+\textbf{Validation Split Partition} & Corrupted Training Folds (In-Situ) & Uncorrupted Clean Validation (20\%) & Uncorrupted Clean Validation (20\%) \\
+\textbf{Validation Cleanliness Assumption} & None (Evaluates directly on degraded data) & Strict ground-truth cleanliness required & Strict ground-truth cleanliness required \\
+\textbf{Aggregation Level} & Dataset-level corpus weighting & Dataset-level corpus weighting & Instance-level query neighborhood ($k=7$) \\
+\textbf{Weighting Formulation} & Continuous convex combination ($\alpha=0.25$) & Integer step-forward bagging ($B=20$) & Binary subset inclusion / vote summation \\
+\textbf{Ensemble Pruning} & Soft pruning via softmax temperature ($\tau=0.25$) & Hard exclusion (non-selected models receive 0) & Hard exclusion (incompetent models receive 0) \\
+\textbf{Historical Knowledge Transfer} & Offline robustness prior ($P_{\text{global}}$) & None (Zero historical transfer) & None (Zero historical transfer) \\
+\bottomrule
+\end{tabular}
+\end{table*}
